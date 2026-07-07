@@ -1,0 +1,357 @@
+{
+ "name": "ck25",
+ "dataset_id": "https://text2sparql.aksw.org/2025/corporate/",
+ "agent": "corporate",
+ "questions": [
+  {
+   "id": 1,
+   "texts": {
+    "en": "In which department is Ms. Brant?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/empl-Karen.Brant%40company.org> pv:memberOf ?result .\n  ?result a pv:Department .\n}\n"
+  },
+  {
+   "id": 2,
+   "texts": {
+    "en": "What is the telephone of Baldwin Dirksen?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/empl-Baldwin.Dirksen%40company.org> pv:phone ?result .\n}\n"
+  },
+  {
+   "id": 3,
+   "texts": {
+    "en": "Who is the manager of Heinrich Hoch?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/empl-Heinrich.Hoch%40company.org> pv:hasManager ?result .\n}\n"
+  },
+  {
+   "id": 4,
+   "texts": {
+    "en": "What is the email of Sabrina from Marketing?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?department pv:name \"Marketing\" .\n  ?person pv:memberOf ?department .\n  ?person pv:email ?result .\n  ?person pv:name ?name .\n  FILTER (CONTAINS(?name, \"Sabrina\"))\n}\n"
+  },
+  {
+   "id": 5,
+   "texts": {
+    "en": "Who has expertise in Transistors?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:areaOfExpertise <http://ld.company.org/prod-instances/prod-cat-Transistor> .\n}\n"
+  },
+  {
+   "id": 6,
+   "texts": {
+    "en": "Who is our Sensor expert?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:areaOfExpertise <http://ld.company.org/prod-instances/prod-cat-Sensor> .\n}\n"
+  },
+  {
+   "id": 7,
+   "texts": {
+    "en": "Who is the manager of the Data Services department?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?person pv:memberOf <http://ld.company.org/prod-instances/dept-41622> .\n  ?person pv:hasManager ?result .\n}\n"
+  },
+  {
+   "id": 8,
+   "texts": {
+    "en": "Which department is responsible for the Sensor Switch M558-2275045?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:responsibleFor <http://ld.company.org/prod-instances/hw-M558-2275045> .\n}\n"
+  },
+  {
+   "id": 9,
+   "texts": {
+    "en": "How many Sensor Switches do we offer?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT (COUNT(?resultR) as ?result)\nWHERE\n{\n  ?resultR pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Sensor> .\n  ?resultR pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Switch> .\n}\n"
+  },
+  {
+   "id": 10,
+   "texts": {
+    "en": "What is the name of the Network expert from the Marketing Department?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?employee pv:memberOf <http://ld.company.org/prod-instances/dept-85880> .\n  ?employee pv:areaOfExpertise <http://ld.company.org/prod-instances/prod-cat-Network> .\n  ?employee pv:name ?result .\n}\n"
+  },
+  {
+   "id": 11,
+   "texts": {
+    "en": "Which departments have Transducer Experts?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?employee pv:memberOf ?result .\n  ?employee pv:areaOfExpertise <http://ld.company.org/prod-instances/prod-cat-Transducer> .\n}\n"
+  },
+  {
+   "id": 12,
+   "texts": {
+    "en": "Which supplier are available to deliver Compensators?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?hardware pv:hasSupplier ?result .\n  ?hardware pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Compensator> .\n}\n"
+  },
+  {
+   "id": 13,
+   "texts": {
+    "en": "How many suppliers do we have in France?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT (COUNT(DISTINCT ?supplier) as ?result)\nWHERE\n{\n  ?product pv:hasSupplier ?supplier .\n  ?supplier pv:addressCountry \"France\" .\n}\n"
+  },
+  {
+   "id": 14,
+   "texts": {
+    "en": "Which supplier in France delivers Compensators?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?product pv:hasSupplier ?result .\n  ?product pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Compensator> .\n  ?result pv:addressCountry \"France\" .\n}\n"
+  },
+  {
+   "id": 15,
+   "texts": {
+    "en": "What is the cheapest Encoder we can get from a french or german supplier?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Encoder> .\n  ?result pv:price ?priceR .\n  ?priceR pv:amount ?price .\n  ?result pv:hasSupplier ?supplier .\n  ?supplier pv:addressCountry ?country .\n  FILTER ( (?country = \"France\") ||  (?country = \"Germany\") )\n}\nORDER BY ASC(?price)\nLIMIT 1\n"
+  },
+  {
+   "id": 16,
+   "texts": {
+    "en": "Do we have suppliers in Toulouse?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nASK\nWHERE\n{\n  ?product pv:hasSupplier ?supplier .\n  ?supplier pv:addressLocality \"Toulouse\" .\n}\n"
+  },
+  {
+   "id": 17,
+   "texts": {
+    "en": "Which suppliers do we have in Toulouse?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?product pv:hasSupplier ?result .\n  ?result pv:addressLocality \"Toulouse\" .\n}\n"
+  },
+  {
+   "id": 18,
+   "texts": {
+    "en": "What is the cheapest Oscillator we have?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Oscillator> .\n  ?result pv:price ?priceR .\n  ?priceR pv:amount ?price .\n}\nORDER BY ASC(?price)\nLIMIT 1\n"
+  },
+  {
+   "id": 19,
+   "texts": {
+    "en": "What is the most expensive service we offer?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result a pv:Service .\n  ?result pv:price ?priceR .\n  ?priceR pv:amount ?price .\n}\nORDER BY DESC(?price)\nLIMIT 1\n"
+  },
+  {
+   "id": 20,
+   "texts": {
+    "en": "Who is responsible for the most expensive service we offer?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?service a pv:Service .\n  ?service pv:hasProductManager ?result .\n  ?service pv:price ?priceR .\n  ?priceR pv:amount ?price .\n}\nORDER BY DESC(?price)\nLIMIT 1\n"
+  },
+  {
+   "id": 21,
+   "texts": {
+    "en": "What is the heaviest coil that does not exceed a base area of 15x15 milimeter?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Coil> .\n  ?result pv:weight_g ?weight_g .\n  ?result pv:width_mm ?width_mm .\n  ?result pv:depth_mm ?depth_mm .\n  FILTER (?width_mm <= 15)\n  FILTER (?depth_mm <= 15)\n}\nORDER BY DESC(?weight_g)\nLIMIT 1\n"
+  },
+  {
+   "id": 22,
+   "texts": {
+    "en": "What products are compatible with the U990 LCD Inductor?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/hw-U990-5234138> pv:compatibleProduct ?result .\n}\n"
+  },
+  {
+   "id": 23,
+   "texts": {
+    "en": "What products can I get from US suppliers that are compatible with the U990 LCD Inductor?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/hw-U990-5234138> pv:compatibleProduct ?result .\n  ?result pv:hasSupplier ?supplier .\n  ?supplier pv:country <http://dbpedia.org/resource/United_States> .\n}\n"
+  },
+  {
+   "id": 24,
+   "texts": {
+    "en": "What is the pontiometer with the smallest volume?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Potentiometer> .\n  ?result pv:width_mm ?width_mm .\n  ?result pv:depth_mm ?depth_mm .\n  ?result pv:height_mm ?height_mm .\n  BIND(?width_mm * ?depth_mm * ?height_mm as ?volume)\n}\nORDER BY ASC(?volume)\nLIMIT 1\n"
+  },
+  {
+   "id": 25,
+   "texts": {
+    "en": "Which coil has the highest density?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Coil> .\n  ?result pv:width_mm ?width_mm .\n  ?result pv:depth_mm ?depth_mm .\n  ?result pv:height_mm ?height_mm .\n  ?result pv:weight_g ?weight_g .\n  BIND(?width_mm * ?depth_mm * ?height_mm / 1000000000 AS ?volume_m3)\n  BIND(?weight_g / 1000 AS ?weight_kg)\n  BIND(?weight_kg / ?volume_m3 AS ?density)\n}\nORDER BY DESC(?density)\nLIMIT 1\n"
+  },
+  {
+   "id": 26,
+   "texts": {
+    "en": "In which cities are our US suppliers for LCDs?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?product pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-LCD> .\n  ?product pv:hasSupplier ?supplier .\n  ?supplier pv:country <http://dbpedia.org/resource/United_States> .\n  ?supplier pv:addressLocality ?result .\n}\n"
+  },
+  {
+   "id": 27,
+   "texts": {
+    "en": "Give me a phone directory of everyone on staff who does not manage anyone, I need name, email, and phone, sorted by name?"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?empl ?name ?email ?phone\nWHERE {\n  ?emplClass rdfs:subClassOf* pv:Employee .\n  ?empl a ?emplClass ;\n      pv:name ?name ;\n      pv:email ?email .\n  OPTIONAL { ?empl pv:phone ?phone }\n  FILTER NOT EXISTS { [] pv:hasManager ?empl . }\n}\nORDER BY ?name\n"
+  },
+  {
+   "id": 28,
+   "texts": {
+    "en": "Do we have any service that does apply to a BOM where parts are sourced from Russia?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nASK\nWHERE {\n  { # all BOMs with parts from russia\n    SELECT ?bom\n    WHERE {\n      ?bom pv:hasBomPart ?bomPart .\n      ?bomPart pv:hasPart ?hw .\n      ?hw pv:hasSupplier ?suppl .\n      ?suppl pv:addressCountry ?country .\n      FILTER (CONTAINS(LCASE(?country), LCASE(\"Russia\")))\n    }\n  }\n\n  # services eligible for parts associated with these BOMs?\n  ?s a pv:Service .\n  ?s pv:eligibleFor ?hw .\n  ?bom pv:hasBomPart ?bomPart .\n  ?bomPart pv:hasPart ?hw .\n}\n"
+  },
+  {
+   "id": 29,
+   "texts": {
+    "en": "What suppliers - I need name, country and price - deliver the 6th to 10th most expensive hardware items."
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?name ?country ?price\nWHERE {\n  ?sup a pv:Supplier ;\n    pv:addressCountry ?country ;\n  pv:name ?name .\n  ?hw a pv:Hardware ;\n  pv:price/pv:amount ?price ;\n    pv:price/pv:currency \"EUR\" ;\n    pv:hasSupplier ?sup .\n}\nORDER BY DESC(?price)\nLIMIT 5 OFFSET 10\n"
+  },
+  {
+   "id": 30,
+   "texts": {
+    "en": "Which department have more than 5 employees? I need their names and the number of employees."
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?name (COUNT(?emp) AS ?numEmployees)\nWHERE {\n  ?dept a pv:Department ;\n    pv:name ?name .\n  ?emp a pv:Employee ;\n    pv:memberOf ?dept .\n}\nGROUP BY ?depty ?name\nHAVING (COUNT(?emp) > 5)\n"
+  },
+  {
+   "id": 31,
+   "texts": {
+    "en": "Per product category, what's our lightest and heaviest hardware item?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?cat (MIN(?w) AS ?minWeight) (MAX(?w) AS ?maxWeight)\nWHERE {\n  ?catItem a pv:ProductCategory ;\n    pv:name ?cat .\n  ?hw a pv:Hardware ;\n    pv:hasCategory ?catItem ;\n    pv:weight_g ?w .\n}\nGROUP BY ?cat\n"
+  },
+  {
+   "id": 32,
+   "texts": {
+    "en": "For each supplier, what's the average price (in EUR) of what they sell, round reasonably?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?name (ROUND(AVG(?amt) * 100) / 100 AS ?avgEur) WHERE {\n  ?sup a pv:Supplier ;\n    pv:name ?name .\n  ?hw pv:hasSupplier ?sup ;\n    pv:price/pv:amount ?amt ;\n    pv:price/pv:currency \"EUR\" .\n}\nGROUP BY ?sup ?name\n"
+  },
+  {
+   "id": 33,
+   "texts": {
+    "en": "Are there departments with no manager assigned?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nASK\nWHERE {\n  ?dept a pv:Department .\n  FILTER NOT EXISTS {\n    ?m pv:memberOf ?dept .\n    ?m a pv:Manager .\n  }\n}\n"
+  },
+  {
+   "id": 34,
+   "texts": {
+    "en": "I need to update my supplier rolodex, give me every supplier's name and all address details."
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?name ?locality ?ccode ?country\nWHERE {\n  ?sup a pv:Supplier ;\n    pv:name ?name .\n  OPTIONAL { ?sup pv:addressLocality ?locality . }\n  OPTIONAL { ?sup pv:addressCountryCode ?ccode . }\n  OPTIONAL { ?sup pv:addressCountry ?country . }\n}\n"
+  },
+  {
+   "id": 35,
+   "texts": {
+    "en": "For every product, list what other products it is compatible with and the price differences between both."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv:    <http://ld.company.org/prod-vocab/>\n\nSELECT ?prod ?compatible (?prodAmount - ?compatibleAmount AS ?priceDiff)\nWHERE {\n  ?prodClass rdfs:subClassOf* pv:Product .\n  ?prod a ?prodClass ;\n    pv:compatibleProduct ?compatible .\n  ?prod pv:price/pv:amount ?prodAmount ;\n    pv:price/pv:currency \"EUR\" .\n  ?compatible pv:price/pv:amount ?compatibleAmount ;\n    pv:price/pv:currency \"EUR\" .\n}\n"
+  },
+  {
+   "id": 36,
+   "texts": {
+    "en": "Which area of expertise is most relevant among our products, what are the top three skills?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?cat ?name\nWHERE {\n  ?hw a pv:Hardware ;\n    pv:hasCategory ?cat .\n  ?cat pv:name ?name .\n}\nGROUP BY ?cat ?name\nORDER BY DESC(COUNT(*))\nLIMIT 3\n"
+  },
+  {
+   "id": 37,
+   "texts": {
+    "en": "For each Bill of Material, how many parts does it contain and what is the total material quantity — show me only those BOMs exceeding 600 total items and order them descending."
+   },
+   "gold_sparql": "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?bom (COUNT(?part) AS ?partCount) (SUM(?qty) AS ?totalQty)\nWHERE {\n  ?bom a pv:BillOfMaterial ;\n    pv:hasBomPart ?part .\n  ?part pv:quantity ?qty_ .\n  BIND(xsd:int(?qty_) AS ?qty)\n}\nGROUP BY ?bom\nHAVING (SUM(?qty) > 600)\nORDER BY DESC(SUM(?qty))\n"
+  },
+  {
+   "id": 38,
+   "texts": {
+    "en": "I want to update my contact list, for each Employee give me name, email, phone number and the department they belong to as well as their direct report."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?name ?email ?phone ?dept ?manager\nWHERE {\n  ?agentClass rdfs:subClassOf* pv:Agent .\n  ?empl a ?agentClass ;\n    pv:name ?name .\n  OPTIONAL { ?empl pv:email ?email . }\n  OPTIONAL { ?empl pv:phone ?phone . }\n  OPTIONAL { ?empl pv:memberOf/pv:name ?dept . }\n  OPTIONAL { ?empl pv:hasManager/pv:name ?manager . }\n}\n"
+  },
+  {
+   "id": 39,
+   "texts": {
+    "en": "Which hardware items are wider than they are tall, and have a depth under 50 mm? List their dimensions."
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?hw ?width ?height ?depth\nWHERE {\n  ?hw a pv:Hardware ;\n    pv:width_mm ?width ;\n    pv:height_mm ?height ;\n    pv:depth_mm ?depth .\n  FILTER (?width > ?height && ?depth < 50)\n}\n"
+  },
+  {
+   "id": 40,
+   "texts": {
+    "en": "Which hardware items - list id and name - have no active product manager?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?hw ?id ?name\nWHERE {\n  ?hw a pv:Hardware ;\n    pv:id ?id ;\n    pv:name ?name .\n  FILTER NOT EXISTS { ?hw pv:hasProductManager/pv:name [] . }\n}\n"
+  },
+  {
+   "id": 41,
+   "texts": {
+    "en": "For each manager, what percentage of their entire team work in the same department as the manager?"
+   },
+   "gold_sparql": "PREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?m ?name (?deptTeam / ?fullteam * 100 AS ?pct)\nWHERE {\n\n  ?m pv:name ?name .\n\n  { # full team\n    SELECT ?m (COUNT(*) AS ?fullteam) WHERE {\n      ?e pv:hasManager ?m .\n    } GROUP BY ?m\n  }\n\n  { # team in same dept\n    SELECT ?m (COUNT(*) AS ?deptTeam) WHERE {\n      ?m pv:memberOf ?dept .\n      ?e pv:hasManager ?m .\n      ?e pv:memberOf ?dept .\n    } GROUP BY ?m\n  }\n}\n"
+  },
+  {
+   "id": 42,
+   "texts": {
+    "en": "Which Bill-of-Material has the highest average unit cost of its hardware parts, and what is that average?"
+   },
+   "gold_sparql": "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX prodi: <http://ld.company.org/prod-instances/>\nPREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?bom (ROUND(AVG(?spst / ?sq) * 100) / 100 AS ?avgUnitCost)\nWHERE {\n  {\n    SELECT ?bom (SUM(?partSubTotal) AS ?spst) (SUM(xsd:int(?quant)) AS ?sq)\n    WHERE {\n      ?bom a pv:BillOfMaterial ;\n        pv:hasBomPart ?part .\n      ?part pv:quantity ?quant .\n      ?part pv:hasPart/pv:price/pv:amount ?amount .\n      ?part pv:hasPart/pv:price/pv:currency \"EUR\" .\n      BIND(xsd:int(?quant) * ?amount AS ?partSubTotal)\n    }\n    GROUP BY ?bom\n  }\n}\nGROUP BY ?bom\nORDER BY DESC(?avgUnitCost)\nLIMIT 1\n"
+  },
+  {
+   "id": 43,
+   "texts": {
+    "en": "Show me any cycles of product compatibility — i.e. product A says it's compatible with B, and B says it's compatible with A (mutual pairs)."
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?a ?b\nWHERE {\n  ?a pv:compatibleProduct ?b .\n  FILTER (STR(?a) < STR(?b))\n}\n"
+  },
+  {
+   "id": 44,
+   "texts": {
+    "en": "Which hardware items have dimensions in the top 10 % of all widths, and what are their IDs, names and widths?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\n\nSELECT ?id ?name ?width\nWHERE {\n  { # get min-max range\n    SELECT (MIN(?width) AS ?minW) (MAX(?width) AS ?maxW)\n    WHERE {\n      ?hw a pv:Hardware ;\n        pv:width_mm ?width .\n    }\n  }\n\n  # get 90. percentile\n  BIND(?minW + (0.9 * (?maxW - ?minW)) AS ?pct90)\n\n  ?hw a pv:Hardware ;\n    pv:id ?id ;\n    pv:name ?name ;\n    pv:width_mm ?width .\n\n  FILTER(?width >= ?pct90)\n}\nORDER BY DESC(?width)\n"
+  },
+  {
+   "id": 45,
+   "texts": {
+    "en": "Which supplier delivers the most reliable Inductor?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?hardware pv:hasCategory <http://ld.company.org/prod-instances/prod-cat-Inductor> .\n  ?hardware pv:reliabilityIndex ?reliabilityIndex .\n  ?hardware pv:hasSupplier ?result .\n}\nORDER BY DESC(?reliabilityIndex)\nLIMIT 1\n"
+  },
+  {
+   "id": 46,
+   "texts": {
+    "en": "What are the top 5 suppliers with best average reliability over their products."
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result (AVG(?reliabilityIndex) AS ?averageReliabilityIndex)\nWHERE\n{\n  ?hardware pv:reliabilityIndex ?reliabilityIndex .\n  ?hardware pv:hasSupplier ?result .\n}\nGROUP BY ?result\nORDER BY DESC(?averageReliabilityIndex)\nLIMIT 5\n"
+  },
+  {
+   "id": 47,
+   "texts": {
+    "en": "From which countries are the BOM parts of our SkySync MechWave delivered?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  <http://ld.company.org/prod-instances/bom-17> pv:hasBomPart ?bomPart .\n  ?bomPart pv:hasPart ?product .\n  ?product pv:hasSupplier ?supplier .\n  ?supplier pv:country ?result\n}\n"
+  },
+  {
+   "id": 48,
+   "texts": {
+    "en": "Show me all BOMs which have at least on part from a polish supplier."
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result\nWHERE\n{\n  ?result a pv:BillOfMaterial .\n  ?result pv:hasBomPart ?bomPart .\n  ?bomPart pv:hasPart ?product .\n  ?product pv:hasSupplier ?supplier .\n  ?supplier pv:country <http://dbpedia.org/resource/Poland> .\n}\n"
+  },
+  {
+   "id": 49,
+   "texts": {
+    "en": "How many suppliers can deliver alternative compatible products for the K367 Strain Encoder?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT (COUNT(?supplier) AS ?result)\nWHERE\n{\n  <http://ld.company.org/prod-instances/hw-K367-1320550> pv:compatibleProduct ?alternative .\n  ?alternative pv:hasSupplier ?supplier .\n}\n"
+  },
+  {
+   "id": 50,
+   "texts": {
+    "en": "Which department is resposible for the most product and how many product are this?"
+   },
+   "gold_sparql": "PREFIX pv: <http://ld.company.org/prod-vocab/>\nSELECT DISTINCT ?result (COUNT(?result) AS ?count)\nWHERE\n{\n  ?result pv:responsibleFor ?product .\n}\nGROUP BY ?result\nORDER BY DESC(?count)\nLIMIT 1\n"
+  }
+ ]
+}

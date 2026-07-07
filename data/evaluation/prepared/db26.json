@@ -1,0 +1,407 @@
+{
+ "name": "db26",
+ "dataset_id": "https://text2sparql.aksw.org/2026/dbpedia/",
+ "agent": "dbpedia",
+ "questions": [
+  {
+   "id": 1,
+   "texts": {
+    "en": "Who are all the Presidents of France?",
+    "es": "¿Quiénes son todos los Presidentes de Francia?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX onto: <http://dbpedia.org/ontology/>\nPREFIX res: <http://dbpedia.org/resource/>\nPREFIX prop: <http://dbpedia.org/property/>\n\nSELECT DISTINCT ?uri\nWHERE \n{\n  {\n    ?uri rdf:type onto:President .\n    ?uri onto:country res:France .\n  }\n  UNION\n  {\n    ?uri rdf:type onto:Person .\n    ?uri prop:title res:President_of_France .\n  }\n}\n"
+  },
+  {
+   "id": 2,
+   "texts": {
+    "en": "Which actor appeared in the most films in a single decade?",
+    "es": "¿Qué actor apareció en la mayor cantidad de películas en una sola década?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?actor\nWHERE {\n  {\n    SELECT ?actor ((FLOOR(?year/10)*10) AS ?decade) ?film\n    WHERE {\n      ?film a dbo:Film ;\n            dbo:starring ?actor ;\n            dbo:releaseDate ?date .\n      BIND (xsd:integer(SUBSTR(STR(?date),1,4)) AS ?year)\n    }\n  }\n}\nGROUP BY ?actor ?decade\nORDER BY DESC(COUNT(DISTINCT ?film))\nLIMIT 1\n"
+  },
+  {
+   "id": 3,
+   "texts": {
+    "en": "Who (either an actor or a musician) has received the highest number of awards?",
+    "es": "¿Quién (ya sea un actor o un músico) ha recibido el mayor número de premios?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nSELECT ?person\nWHERE {\n  {\n    ?person a dbo:Actor .\n  }\n  UNION\n  {\n    ?person a dbo:MusicalArtist .\n  }\n\n  ?person dbo:award ?award .\n}\nGROUP BY ?person\nORDER BY DESC(COUNT(DISTINCT ?award))\nLIMIT 1\n"
+  },
+  {
+   "id": 4,
+   "texts": {
+    "en": "Which are the 5 bands or musicians who have produced the highest number of albums?",
+    "es": "¿Cuáles son las 5 bandas o músicos que han producido el mayor número de álbumes?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\n\nSELECT ?artist\nWHERE {\n  {\n    ?artist a dbo:MusicalArtist .\n  }\n  UNION\n  {\n    ?artist a dbo:Band .\n  }\n\n  ?album dbo:artist ?artist .\n}\nGROUP BY ?artist\nORDER BY DESC(COUNT(DISTINCT ?album))\nLIMIT 5\n"
+  },
+  {
+   "id": 5,
+   "texts": {
+    "en": "Which are the top 3 taxonomic kingdoms that have the largest number of endangered species?",
+    "es": "¿Cuáles son los 3 reinos taxonómicos con el mayor número de especies en peligro de extinción?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?kingdom\nWHERE {\n  {\n    SELECT ?species ?kingdom\n    WHERE {\n      ?species a dbo:Species ;\n              dbo:conservationStatus ?status ;\n              dbo:kingdom ?kingdom .\n      FILTER (regex(str(?status), \"Endangered|Critically endangered\", \"i\"))\n    }\n  }\n}\nGROUP BY ?kingdom\nORDER BY DESC(COUNT(DISTINCT ?species))\nLIMIT 3\n"
+  },
+  {
+   "id": 6,
+   "texts": {
+    "en": "Was Sasha Banks trained by Booker T?",
+    "es": "¿Sasha Banks fue entrenada por Booker T?"
+   },
+   "gold_sparql": "ASK WHERE {\n  <http://dbpedia.org/resource/Sasha_Banks> <http://dbpedia.org/property/trainer> <http://dbpedia.org/resource/Booker_T_(wrestler)>\n}\n"
+  },
+  {
+   "id": 7,
+   "texts": {
+    "en": "Does Watervliet have a junction on the New York State Route 470?",
+    "es": "¿Watervliet tiene una intersección en la Ruta Estatal de Nueva York 470?"
+   },
+   "gold_sparql": "ASK WHERE {\n  <http://dbpedia.org/resource/New_York_State_Route_470> <http://dbpedia.org/ontology/routeJunction> <http://dbpedia.org/resource/Watervliet,_New_York>\n}\n"
+  },
+  {
+   "id": 8,
+   "texts": {
+    "en": "Did Clyde Tombaugh discover Pluto?",
+    "es": "¿Descubrió Clyde Tombaugh a Plutón?"
+   },
+   "gold_sparql": "ASK WHERE {\n  <http://dbpedia.org/resource/Pluto> <http://dbpedia.org/property/discoverer> <http://dbpedia.org/resource/Clyde_Tombaugh>\n}\n"
+  },
+  {
+   "id": 9,
+   "texts": {
+    "en": "Was Bret Easton Ellis the author of American Psycho?",
+    "es": "¿Fue Bret Easton Ellis el autor de American Psycho?"
+   },
+   "gold_sparql": "ASK WHERE {\n  <http://dbpedia.org/resource/American_Psycho> <http://dbpedia.org/property/author> <http://dbpedia.org/resource/Bret_Easton_Ellis>\n}\n"
+  },
+  {
+   "id": 10,
+   "texts": {
+    "en": "Is Blender released under the GNU license?",
+    "es": "¿Blender se publica bajo la licencia GNU?"
+   },
+   "gold_sparql": "ASK WHERE {\n  <http://dbpedia.org/resource/Blender_(software)> <http://dbpedia.org/ontology/license> <http://dbpedia.org/resource/GNU_General_Public_License>\n}\n"
+  },
+  {
+   "id": 11,
+   "texts": {
+    "en": "Who are the prime ministers of the United Kingdom?",
+    "es": "¿Quiénes son los primeros ministros del Reino Unido?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX yago: <http://dbpedia.org/class/yago/>\nPREFIX onto: <http://dbpedia.org/ontology/>\nPREFIX res: <http://dbpedia.org/resource/>\nPREFIX prop: <http://dbpedia.org/property/>\nSELECT DISTINCT ?uri\nWHERE\n{\n  {\n    ?uri rdf:type yago:PrimeMinistersOfTheUnitedKingdom .\n  }\n  UNION\n  {\n    ?uri rdf:type onto:PrimeMinister .\n    ?uri prop:title res:Prime_Minister_of_the_United_Kingdom .\n  }\n}\n"
+  },
+  {
+   "id": 12,
+   "texts": {
+    "en": "What are the 10 oldest works by Mark Twain?",
+    "es": "¿Cuáles son las 10 obras más antiguas de Mark Twain?"
+   },
+   "gold_sparql": "SELECT ?uri WHERE {\n  ?uri <http://dbpedia.org/property/author> <http://dbpedia.org/resource/Mark_Twain> ;\n      <http://dbpedia.org/property/releaseDate> ?date .\n}\nORDER BY ASC(?date)\nLIMIT 10\n"
+  },
+  {
+   "id": 13,
+   "texts": {
+    "en": "In which settlement was the wife of Barack Obama born?",
+    "es": "¿En qué asentamiento nació la esposa de Barack Obama?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX res: <http://dbpedia.org/resource/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nSELECT DISTINCT ?uri\nWHERE {\n  res:Barack_Obama dbo:spouse ?x .\n  ?x dbo:birthPlace ?uri .\n  ?uri rdf:type dbo:Settlement .\n}\n"
+  },
+  {
+   "id": 14,
+   "texts": {
+    "en": "Where was the badminton player who won the silver medal at the 2012 Summer Olympics Women's doubles badminton event born at?",
+    "es": "¿Dónde nació la jugadora de bádminton que ganó la medalla de plata en la prueba de dobles femeninos de los Juegos Olímpicos de Verano de 2012?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Badminton_at_the_2012_Summer_Olympics_–_Women's_doubles> <http://dbpedia.org/ontology/silverMedalist> ?x .\n  ?x <http://dbpedia.org/property/placeOfBirth> ?uri .\n}\n"
+  },
+  {
+   "id": 15,
+   "texts": {
+    "en": "Name some comic characters created by Stan Lee?",
+    "es": "¿Nombra algunos personajes de cómic creados por Stan Lee?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?uri <http://dbpedia.org/ontology/creator> <http://dbpedia.org/resource/Stan_Lee> .\n  ?uri a <http://dbpedia.org/ontology/ComicsCharacter> .\n}\n"
+  },
+  {
+   "id": 16,
+   "texts": {
+    "en": "Which artist created American IV: The Man Comes Around and also performed Hurt at least once?",
+    "es": "¿Qué artista creó American IV: The Man Comes Around y también interpretó Hurt al menos una vez?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/American_IV:_The_Man_Comes_Around> <http://dbpedia.org/property/artist> ?uri .\n  <http://dbpedia.org/resource/Hurt_(Nine_Inch_Nails_song)> <http://dbpedia.org/property/artist> ?uri .\n}\n"
+  },
+  {
+   "id": 17,
+   "texts": {
+    "en": "Stephen Merchant is the executive producer of the series having how many fictional characters?",
+    "es": "Stephen Merchant es el productor ejecutivo de la serie que tiene ¿cuántos personajes ficticios?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?uri) AS ?count) WHERE {\n  ?x <http://dbpedia.org/ontology/executiveProducer> <http://dbpedia.org/resource/Stephen_Merchant> .\n  ?uri <http://dbpedia.org/ontology/series> ?x .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/FictionalCharacter> .\n}\n"
+  },
+  {
+   "id": 18,
+   "texts": {
+    "en": "In which countries are the children peaks from Denali located and what are them?",
+    "es": "¿En qué países se encuentran los picos secundarios del Denali y cuáles son?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri ?x WHERE {\n  ?x <http://dbpedia.org/property/parentPeak> <http://dbpedia.org/resource/Denali> .\n  ?x <http://dbpedia.org/property/location> ?y .\n  ?y <http://dbpedia.org/ontology/country> ?uri .\n}\n"
+  },
+  {
+   "id": 19,
+   "texts": {
+    "en": "Who are footballers coached by Pep Guardiola?",
+    "es": "¿Qué futbolistas han sido entrenados por Pep Guardiola?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Pep_Guardiola> <http://dbpedia.org/ontology/managerClub> ?x .\n  ?uri <http://dbpedia.org/ontology/team> ?x .\n  ?uri a <http://dbpedia.org/ontology/SoccerPlayer> .\n}\n"
+  },
+  {
+   "id": 20,
+   "texts": {
+    "en": "Through which cities do the rivers originating in Yellowstone National Park flow?",
+    "es": "¿Por qué ciudades fluyen los ríos que se originan en el Parque Nacional de Yellowstone?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?x <http://dbpedia.org/ontology/sourcePlace> <http://dbpedia.org/resource/Yellowstone_National_Park> .\n  ?x <http://dbpedia.org/ontology/city> ?uri .\n  ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/River> .\n}\n"
+  },
+  {
+   "id": 21,
+   "texts": {
+    "en": "Which alliance has the most member airlines?",
+    "es": "¿Qué alianza tiene la mayor cantidad de aerolíneas miembros?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbp: <http://dbpedia.org/property/>\nSELECT ?uri\nWHERE {\n  ?airline a dbo:Airline .\n  ?airline dbp:alliance ?uri .\n}\nGROUP BY ?uri\nORDER BY DESC(COUNT(DISTINCT ?airline))\nOFFSET 0 LIMIT 1\n"
+  },
+  {
+   "id": 22,
+   "texts": {
+    "en": "Which companies built the stadium whose tenant was the BC Lions?",
+    "es": "¿Qué empresas construyeron el estadio cuyo inquilino eran los BC Lions?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?x <http://dbpedia.org/ontology/tenant> <http://dbpedia.org/resource/BC_Lions> .\n  ?x <http://dbpedia.org/ontology/builder> ?uri .\n  ?x a <http://dbpedia.org/ontology/Stadium> .\n  ?uri a <http://dbpedia.org/ontology/Company> .\n}\n"
+  },
+  {
+   "id": 23,
+   "texts": {
+    "en": "Which artists were influenced by Pablo Picasso?",
+    "es": "¿Qué artistas fueron influenciados(as) por Pablo Picasso?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?uri <http://dbpedia.org/ontology/influencedBy> <http://dbpedia.org/resource/Pablo_Picasso> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Artist> .\n}\n"
+  },
+  {
+   "id": 24,
+   "texts": {
+    "en": "What was the party of the predecessor from Yingluck Shinawatra?",
+    "es": "¿Cuál era el partido del predecesor de Yingluck Shinawatra?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  <http://dbpedia.org/resource/Yingluck_Shinawatra> <http://dbpedia.org/property/predecessor> ?x .\n  ?x <http://dbpedia.org/ontology/party> ?uri .\n}\n"
+  },
+  {
+   "id": 25,
+   "texts": {
+    "en": "Which television shows were produced through a collaboration between HBO and BBC?",
+    "es": "¿Qué programas de televisión fueron producidos mediante una colaboración entre HBO y la BBC?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  ?uri <http://dbpedia.org/ontology/company> <http://dbpedia.org/resource/HBO> .\n  ?uri <http://dbpedia.org/ontology/company> <http://dbpedia.org/resource/BBC> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow> .\n}\n"
+  },
+  {
+   "id": 26,
+   "texts": {
+    "en": "List all the publishers of the Oddworld series.",
+    "es": "¿Cuáles son todos los editores de la serie Oddworld?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  ?x <http://dbpedia.org/ontology/series> <http://dbpedia.org/resource/Oddworld> .\n  ?x <http://dbpedia.org/ontology/publisher> ?uri .\n}\n"
+  },
+  {
+   "id": 27,
+   "texts": {
+    "en": "What are the films whose music was composed by Ennio Morricone?",
+    "es": "¿Cuáles son las películas cuya música fue compuesta por Ennio Morricone?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE\n{\n  ?uri <http://dbpedia.org/property/music> <http://dbpedia.org/resource/Ennio_Morricone> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Film> .\n}\n"
+  },
+  {
+   "id": 28,
+   "texts": {
+    "en": "Name some television shows related to the one whose opening theme was composed by Bear McCreary.",
+    "es": "Nombra algunos programas de televisión relacionados con aquel cuya música de apertura fue compuesta por Bear McCreary."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?x <http://dbpedia.org/property/themeMusicComposer> <http://dbpedia.org/resource/Bear_McCreary> .\n  ?uri <http://dbpedia.org/ontology/related> ?x .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow> .\n}\n"
+  },
+  {
+   "id": 29,
+   "texts": {
+    "en": "Where was the song 'Imagine' recorded?",
+    "es": "¿Dónde fue grabada la canción 'Imagine'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Imagine_(John_Lennon_song)> <http://dbpedia.org/ontology/recordedIn> ?uri\n}\n"
+  },
+  {
+   "id": 30,
+   "texts": {
+    "en": "Where did the spouse of Aung San Suu Kyi go to school?",
+    "es": "¿Dónde estudió el cónyuge de Aung San Suu Kyi?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Aung_San_Suu_Kyi> <http://dbpedia.org/ontology/spouse> ?x .\n  ?x <http://dbpedia.org/property/almaMater> ?uri .\n}\n"
+  },
+  {
+   "id": 31,
+   "texts": {
+    "en": "What is the birthplace of Barack Obama that is also the location of the University of Hawaii at Manoa?",
+    "es": "¿Cuál es el lugar de nacimiento de Barack Obama que también es la ubicación de la Universidad de Hawái en Mānoa?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nSELECT DISTINCT ?uri\nWHERE {\n  <http://dbpedia.org/resource/Barack_Obama> dbo:birthPlace ?uri .\n  <http://dbpedia.org/resource/University_of_Hawaii_at_Manoa> dbo:city ?uri .\n}\n"
+  },
+  {
+   "id": 32,
+   "texts": {
+    "en": "How many rivers do structures designed by Gustave Eiffel cross?",
+    "es": "¿Cuántos ríos cruzan las estructuras diseñadas por Gustave Eiffel?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?river) AS ?count)\nWHERE\n{\n  ?structure <http://dbpedia.org/property/designer> <http://dbpedia.org/resource/Gustave_Eiffel> .\n  ?structure <http://dbpedia.org/property/crosses> ?river .\n}\n"
+  },
+  {
+   "id": 33,
+   "texts": {
+    "en": "Where did the musical styles originate that are associated with Back to Black?",
+    "es": "¿Dónde se originaron los estilos musicales asociados con Back to Black?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbp: <http://dbpedia.org/property/>\nSELECT DISTINCT ?uri\nWHERE {\n  <http://dbpedia.org/resource/Back_to_Black> dbp:genre ?x .\n  ?x dbo:stylisticOrigin ?uri .\n}\n"
+  },
+  {
+   "id": 34,
+   "texts": {
+    "en": "What other countries speak the same language as Brazil's official one?",
+    "es": "¿Qué otros países hablan el mismo idioma que el oficial de Brasil?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Brazil> <http://dbpedia.org/property/officialLanguages> ?x .\n  ?x <http://dbpedia.org/ontology/spokenIn> ?uri .\n}\n"
+  },
+  {
+   "id": 35,
+   "texts": {
+    "en": "Name the island that is part of the Tuamotus archipelago and has its largest city named Rotoava.",
+    "es": "Nombra la isla que forma parte del archipiélago de Tuamotu y cuya ciudad más grande se llama Rotoava."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  ?uri <http://dbpedia.org/ontology/largestCity> <http://dbpedia.org/resource/Rotoava> .\n  ?uri <http://dbpedia.org/property/archipelago> <http://dbpedia.org/resource/Tuamotus> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Island> .\n}\n"
+  },
+  {
+   "id": 36,
+   "texts": {
+    "en": "What is the land size of the country where the University of Oxford is located?",
+    "es": "¿Cuál es la superficie terrestre del país donde se encuentra la Universidad de Oxford?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\nPREFIX dbp: <http://dbpedia.org/property/>\nSELECT ?area WHERE {\n  dbr:University_of_Oxford dbo:country ?c .\n  ?c dbp:areaKm ?area .\n}\n"
+  },
+  {
+   "id": 37,
+   "texts": {
+    "en": "What is the motto of the military unit in which Stewart Bovell served?",
+    "es": "¿Cuál es el lema de la unidad militar en la que sirvió Stewart Bovell?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Stewart_Bovell> <http://dbpedia.org/ontology/militaryBranch> ?x .\n  ?x <http://dbpedia.org/property/motto> ?uri .\n  ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/MilitaryUnit> .\n}\n"
+  },
+  {
+   "id": 38,
+   "texts": {
+    "en": "Which person has been married to both Jennifer Aniston and Angelina Jolie?",
+    "es": "¿Qué persona ha estado casada con Jennifer Aniston y Angelina Jolie?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/Jennifer_Aniston> <http://dbpedia.org/ontology/spouse> ?uri .\n  <http://dbpedia.org/resource/Angelina_Jolie> <http://dbpedia.org/ontology/spouse> ?uri .\n}\n"
+  },
+  {
+   "id": 39,
+   "texts": {
+    "en": "List all the software that works on Linux and MacOS operating systems.",
+    "es": "¿Qué programas informáticos funcionan tanto en Linux como en MacOS?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE\n{\n  ?uri <http://dbpedia.org/ontology/operatingSystem> <http://dbpedia.org/resource/Linux> .\n  ?uri <http://dbpedia.org/ontology/operatingSystem> <http://dbpedia.org/resource/Mac_OS> .\n  ?uri a <http://dbpedia.org/ontology/Software> .\n}\n"
+  },
+  {
+   "id": 40,
+   "texts": {
+    "en": "What academic affiliations can be found at universities in Metro Manila?",
+    "es": "¿Qué afiliaciones académicas se pueden encontrar en las universidades de Metro Manila?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE\n{\n  ?x <http://dbpedia.org/property/state> <http://dbpedia.org/resource/Metro_Manila> .\n  ?x <http://dbpedia.org/property/affiliations> ?uri .\n  ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/University> .\n}\n"
+  },
+  {
+   "id": 41,
+   "texts": {
+    "en": "Which other firearms were designed by the creator of the AK-47?",
+    "es": "¿Qué otras armas de fuego fueron diseñadas por el creador del AK-47?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbp: <http://dbpedia.org/property/>\nPREFIX res: <http://dbpedia.org/resource/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?uri WHERE {\n  ?uri rdf:type dbo:Weapon .\n  ?uri dbp:designer ?x .\n  res:AK-47 dbp:designer ?x .\n  FILTER (?uri != res:AK-47)\n}\n"
+  },
+  {
+   "id": 42,
+   "texts": {
+    "en": "Which band's former members are Nick Jonas and Joe Jonas?",
+    "es": "¿De qué banda fueron exmiembros Nick Jonas y Joe Jonas?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  ?uri <http://dbpedia.org/ontology/formerBandMember> <http://dbpedia.org/resource/Nick_Jonas> .\n  ?uri <http://dbpedia.org/property/pastMembers> <http://dbpedia.org/resource/Joe_Jonas> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Band> .\n}\n"
+  },
+  {
+   "id": 43,
+   "texts": {
+    "en": "What is the birth place of the athlete trained by Ring of Honor?",
+    "es": "¿Cuál es el lugar de nacimiento del atleta entrenado por Ring of Honor?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE\n{\n  ?x <http://dbpedia.org/property/trainer> <http://dbpedia.org/resource/Ring_of_Honor> .\n  ?x <http://dbpedia.org/property/birthPlace> ?uri .\n  ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Athlete> .\n}\n"
+  },
+  {
+   "id": 44,
+   "texts": {
+    "en": "What other honors have recipients of the Presidential Medal of Freedom received?",
+    "es": "¿Qué otros honores han recibido los destinatarios de la Medalla Presidencial de la Libertad?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  ?x <http://dbpedia.org/ontology/award> <http://dbpedia.org/resource/Presidential_Medal_of_Freedom> .\n  ?x <http://dbpedia.org/property/awards> ?uri .\n}\n"
+  },
+  {
+   "id": 45,
+   "texts": {
+    "en": "Which saints were venerated in Christianity?",
+    "es": "¿Qué santos fueron venerados en el cristianismo?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE\n{\n  ?uri <http://dbpedia.org/ontology/veneratedIn> <http://dbpedia.org/resource/Christianity> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Saint> .\n}\n"
+  },
+  {
+   "id": 46,
+   "texts": {
+    "en": "Which city is the radio station located in that is a sister station of WXME?",
+    "es": "¿En qué ciudad está ubicada la emisora de radio que es una estación hermana de WXME?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {\n  <http://dbpedia.org/resource/WXME> <http://dbpedia.org/property/sisterStations> ?x .\n  ?x <http://dbpedia.org/property/city> ?uri .\n  ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/RadioStation> .\n}\n"
+  },
+  {
+   "id": 47,
+   "texts": {
+    "en": "What is the name of the river that has its source in Lake Itasca and its river mouth located in Gulf of Mexico?",
+    "es": "¿Cuál es el nombre del río que nace en el lago Itasca y desemboca en el Golfo de México?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri\nWHERE {\n  ?uri <http://dbpedia.org/ontology/riverMouth> <http://dbpedia.org/resource/Gulf_of_Mexico> .\n  ?uri <http://dbpedia.org/ontology/source> <http://dbpedia.org/resource/Lake_Itasca> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/River> .\n}\n"
+  },
+  {
+   "id": 48,
+   "texts": {
+    "en": "For how many other teams have the members of HC Slovan Bratislava played?",
+    "es": "¿Para cuántos otros equipos han jugado los miembros del HC Slovan Bratislava?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?uri) as ?uriCount) WHERE {\n  ?x <http://dbpedia.org/property/playedFor> <http://dbpedia.org/resource/HC_Slovan_Bratislava> .\n  ?x <http://dbpedia.org/ontology/formerTeam> ?uri .\n}\n"
+  },
+  {
+   "id": 49,
+   "texts": {
+    "en": "What is the population difference between Tokyo and Delhi?",
+    "es": "¿Cuál es la diferencia de población entre Tokio y Delhi?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/>\nSELECT DISTINCT (?p2 - ?p1 AS ?result)\nWHERE {\n  <http://dbpedia.org/resource/Tokyo> dbo:populationTotal ?p1 .\n  <http://dbpedia.org/resource/Delhi> dbo:populationTotal ?p2 .\n}\n"
+  },
+  {
+   "id": 50,
+   "texts": {
+    "en": "How many movies there are in French language?",
+    "es": "¿Cuántas películas hay en idioma francés?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?uri) as ?uriCount) WHERE {\n  ?uri <http://dbpedia.org/property/language> <http://dbpedia.org/resource/French_language> .\n  ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Film>\n}\n"
+  }
+ ]
+}

@@ -19,7 +19,12 @@ app = FastAPI(
 
 KNOWN_DATASETS: List[str] = [
     "https://text2sparql.aksw.org/2025/dbpedia/",
-    "https://text2sparql.aksw.org/2025/corporate/"
+    "https://text2sparql.aksw.org/2025/corporate/",
+    "https://text2sparql.aksw.org/2026/dbpedia/",
+    "https://text2sparql.aksw.org/2026/corporate/",
+    # pseudo ids for local benchmark runs; "dbpedia" in the id routes them to the DBpedia agent
+    "urn:kgqa:qald-9-plus-test-dbpedia",
+    "urn:kgqa:lc-quad-1-test-dbpedia",
 ]
 
 dbpedia_agent = LLMAgentDBpedia()

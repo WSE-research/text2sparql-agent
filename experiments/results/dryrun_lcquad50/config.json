@@ -1,0 +1,14 @@
+{
+ "run_id": "dryrun_lcquad50",
+ "dataset": "lcquad50",
+ "dataset_id": "urn:kgqa:lc-quad-1-test-dbpedia",
+ "agent": "dbpedia",
+ "lang": "en",
+ "limit": 2,
+ "model": "openrouter/free",
+ "llm_base_url": "https://openrouter.ai/api/v1",
+ "dbpedia_sparql_endpoint": "https://dbpedia.org/sparql",
+ "service": "http://127.0.0.1:8001",
+ "started": "2026-07-08T01:01:35",
+ "n_questions": 2
+}

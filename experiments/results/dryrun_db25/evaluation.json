@@ -1,0 +1,37 @@
+{
+ "summary": {
+  "run_id": "dryrun_db25",
+  "dataset": "db25",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 2,
+  "n_scored": 2,
+  "n_gold_failed": 0,
+  "n_valid": 2,
+  "n_fallback": 0,
+  "macro_precision": 0.2,
+  "macro_recall": 0.2,
+  "macro_f1": 0.2
+ },
+ "per_question": [
+  {
+   "id": "1",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "2",
+   "fallback": false,
+   "valid": true,
+   "p": 0.4,
+   "r": 0.4,
+   "f1": 0.4000000000000001,
+   "error": null
+  }
+ ]
+}

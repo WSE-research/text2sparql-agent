@@ -174,3 +174,5 @@ cython_debug/
 .pypirc
 
 *.db
+data/evaluation/gold-cache/
+

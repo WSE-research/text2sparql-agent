@@ -1,0 +1,37 @@
+{
+ "summary": {
+  "run_id": "dryrun_qald9plus",
+  "dataset": "qald9plus",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 2,
+  "n_scored": 2,
+  "n_gold_failed": 0,
+  "n_valid": 2,
+  "n_fallback": 0,
+  "macro_precision": 0.5,
+  "macro_recall": 0.5,
+  "macro_f1": 0.5
+ },
+ "per_question": [
+  {
+   "id": "99",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "98",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  }
+ ]
+}

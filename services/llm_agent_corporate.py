@@ -10,7 +10,11 @@ from typing import List
 import os
 import json
 import logging
+import time
 
+from langchain_community.callbacks import get_openai_callback
+
+from services.tracing import trace_event
 from services.llm_utils import el_corporate, rel_corporate, Plan
 from services.llm_config import build_chat_llm, get_agent_prompt, get_model_name
 from services.ld_utils import execute, post_process
@@ -187,6 +191,7 @@ class LLMAgentCorporate:
         Returns:
             A SPARQL query string
         """
+        t_start = time.time()
         try:
             if self.app is None:
                 self._init_workflow()
@@ -209,25 +214,50 @@ class LLMAgentCorporate:
                 
                 example += "--- End example ---"
 
-            agent_result = self.app.invoke(
-                {"input": input_question, "chat_history": [SystemMessage(content=f"""{system_prompt[self.lang]}      
-                {example}""")],
-                "gave_feedback": False}
-            )
-        
+            with get_openai_callback() as token_cb:
+                agent_result = self.app.invoke(
+                    {"input": input_question, "chat_history": [SystemMessage(content=f"""{system_prompt[self.lang]}
+                    {example}""")],
+                    "gave_feedback": False}
+                )
+
             sparql_result = agent_result['chat_history'][-1].content
 
             generated_query = post_process(sparql_result)
 
+            trace_event({
+                "agent": "corporate",
+                "model": self.openai_model_name,
+                "question": input_question,
+                "plan": agent_result.get("plan"),
+                "past_steps": agent_result.get("past_steps"),
+                "intermediate_steps": agent_result.get("intermediate_steps"),
+                "feedback_task": agent_result.get("feedback_task"),
+                "final_query": generated_query,
+                "duration_s": round(time.time() - t_start, 2),
+                "prompt_tokens": token_cb.prompt_tokens,
+                "completion_tokens": token_cb.completion_tokens,
+                "error": None,
+            })
+
             return generated_query
         except Exception as e:
             logging.error(f"Error in generate_sparql: {e}")
-            return """PREFIX pv: <http://ld.company.org/prod-vocab/>
-SELECT ?hardware 
-WHERE { 
-    ?hardware a pv:Hardware . 
+            fallback_query = """PREFIX pv: <http://ld.company.org/prod-vocab/>
+SELECT ?hardware
+WHERE {
+    ?hardware a pv:Hardware .
 }
 """
+            trace_event({
+                "agent": "corporate",
+                "model": self.openai_model_name,
+                "question": input_question,
+                "final_query": fallback_query,
+                "duration_s": round(time.time() - t_start, 2),
+                "error": str(e),
+            })
+            return fallback_query
 
 
 

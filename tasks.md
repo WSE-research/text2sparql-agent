@@ -47,18 +47,18 @@ in the report). All T3 result collection targets the DBpedia-related datasets, a
   * [x] T1.5: Start the service (`uvicorn main:app`), smoke test: `GET /api?question=What is the capital of France?&dataset=https://text2sparql.aksw.org/2025/dbpedia/` returns syntactically valid SPARQL.
   * Acceptance: preflight green (corporate check may warn); smoke test returns a parseable `SELECT`/`ASK` query that is not the hardcoded fallback `SELECT ?s ?p ?o … LIMIT 10`.
 
-* [ ] T2: As a researcher, I want the datasets and the experiment harness prepared locally.
-  * [ ] T2.1: Download question sets into `data/evaluation/`:
+* [x] T2: As a researcher, I want the datasets and the experiment harness prepared locally. _(done 2026-07-08; CK25 questions come from https://github.com/eccenca/ck25-dataset, not the AKSW repo; dry-run acceptance passed for the four DBpedia-related sets, corporate sets prepared but not runnable without VPN)_
+  * [x] T2.1: Download question sets into `data/evaluation/`:
     - DB25 (100 q, en/es) + CK25: `https://raw.githubusercontent.com/AKSW/text2sparql.aksw.org/2025/docs/benchmark/questions_db25.yaml` / `questions_ck25.yaml`
     - DB26 (50 q, en/es): `.../2026/docs/results/db26/questions_db26.yml` (dataset id `https://text2sparql.aksw.org/2026/dbpedia/`)
     - CK26 (50 q, en/de): `.../2026/docs/results/ck26/questions_ck26.yml` (dataset id `https://text2sparql.aksw.org/2026/corporate/`)
     - QALD-9-plus test DBpedia (~150 q, multilingual incl. en/de/ru): `https://github.com/KGQA/QALD_9_plus` (`data/qald_9_plus_test_dbpedia.json`)
     - LC-QuAD 1.0 test (en): `https://github.com/AskNowQA/LC-QuAD` (`test-data.json`), downsampled to 50 random questions (seed 42)
-  * [ ] T2.2: Convert all sets to the TEXT2SPARQL YAML question format (like `data/evaluation/dbpedia.yaml`), keeping gold SPARQL and per-language question texts.
-  * [ ] T2.3: Register the 2026 dataset IDs in `main.py` `KNOWN_DATASETS` (DB26 → DBpedia agent, CK26 → corporate agent); route QALD-9-plus and LC-QuAD questions through the DBpedia agent.
-  * [ ] T2.4: Add trace logging to the agents: per request append plan, intermediate steps, feedback, final query, timings, token usage to the file named by env `EXP_TRACE_FILE` (JSONL; disabled when unset).
-  * [ ] T2.5: Build `experiments/run_experiment.py`: iterates dataset × language, queries the running service via `GET /api` (protocol-compatible with the official `text2sparql-client`), checkpoints after every question, resumes on restart, backs off on 429/5xx.
-  * [ ] T2.6: Build `experiments/evaluate.py`: executes gold and generated queries against `DBPEDIA_SPARQL_ENDPOINT` (throttled), compares result sets, computes per-question precision/recall/F1 and macro averages (challenge metric), plus a syntactic-validity flag per query.
+  * [x] T2.2: Convert all sets to the TEXT2SPARQL YAML question format (like `data/evaluation/dbpedia.yaml`), keeping gold SPARQL and per-language question texts.
+  * [x] T2.3: Register the 2026 dataset IDs in `main.py` `KNOWN_DATASETS` (DB26 → DBpedia agent, CK26 → corporate agent); route QALD-9-plus and LC-QuAD questions through the DBpedia agent.
+  * [x] T2.4: Add trace logging to the agents: per request append plan, intermediate steps, feedback, final query, timings, token usage to the file named by env `EXP_TRACE_FILE` (JSONL; disabled when unset).
+  * [x] T2.5: Build `experiments/run_experiment.py`: iterates dataset × language, queries the running service via `GET /api` (protocol-compatible with the official `text2sparql-client`), checkpoints after every question, resumes on restart, backs off on 429/5xx.
+  * [x] T2.6: Build `experiments/evaluate.py`: executes gold and generated queries against `DBPEDIA_SPARQL_ENDPOINT` (throttled), compares result sets, computes per-question precision/recall/F1 and macro averages (challenge metric), plus a syntactic-validity flag per query.
   * Acceptance: dry run of 2 questions per dataset completes end-to-end (run → trace → evaluate) without manual intervention; question counts verified (DB25=100, DB26=50, CK26=50, QALD-9-plus≈150, LC-QuAD=1000).
 
 * [ ] T3: As a researcher, I want to collect the results for all DBpedia-related experiments using `openrouter/free`, with all intermediate information stored, and a markdown report.

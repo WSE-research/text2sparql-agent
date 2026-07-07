@@ -1,0 +1,2093 @@
+{
+ "name": "qald9plus",
+ "dataset_id": "urn:kgqa:qald-9-plus-test-dbpedia",
+ "agent": "dbpedia",
+ "questions": [
+  {
+   "id": "99",
+   "texts": {
+    "en": "What is the time zone of Salt Lake City?",
+    "de": "Was ist die Zeitzone von Salt Lake City?",
+    "ru": "В каком часовом поясе расположен Солт-Лейк-Сити?",
+    "uk": "Який часовий пояс у Солт-Лейк Сіті?",
+    "lt": "Kokia laiko juosta yra Solt Leik Sityjes",
+    "be": "Які гадзінны пояс у Солт-Лэйк-Сіці",
+    "ba": "Ниндей вакыт поясы Солт-Лейк-Ситила",
+    "es": "¿En qué zona horaria se encuentra Salt Lake City?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { res:Salt_Lake_City <http://dbpedia.org/ontology/timeZone> ?uri }"
+  },
+  {
+   "id": "98",
+   "texts": {
+    "en": "Who killed Caesar?",
+    "de": "Wer hat Cäsar getötet?",
+    "ru": "Кто убил Цезаря",
+    "uk": "Хто вбив Цезаря?",
+    "lt": "Kas nužudė Cezarį?",
+    "be": "Хто забіў Цэзара",
+    "ba": "Кем Цезарьзы ултергэн?",
+    "es": "¿Quién mató a César?"
+   },
+   "gold_sparql": "PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> SELECT DISTINCT ?uri WHERE { ?uri dct:subject dbc:Assassins_of_Julius_Caesar }"
+  },
+  {
+   "id": "86",
+   "texts": {
+    "en": "What is the highest mountain in Germany?",
+    "de": "Wie heißt der höchste Berg in Deutschland?",
+    "ru": "Какая гора является самой высокой в Германии?",
+    "uk": "Яка найвища гора у Німеччині?",
+    "be": "Самая высокая гара ў Германіі?",
+    "lt": "Aukščiausias kalnas Vokietijoje?",
+    "ba": "Германияла иң бейек тау?",
+    "es": "¿Cuál es la montaña más alta de Alemania?"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?uri WHERE { ?uri rdf:type onto:Mountain ; onto:elevation ?elevation ; onto:locatedInArea <http://dbpedia.org/resource/Germany> } ORDER BY DESC(?elevation) LIMIT 1"
+  },
+  {
+   "id": "84",
+   "texts": {
+    "en": "Which American presidents were in office during the Vietnam War?",
+    "de": "Welche amerikanischen Präsidenten waren während des Vietnamkrieges im Amt?",
+    "ru": "Каких американских президентов застала война во Вьетнаме?",
+    "uk": "Які американські президенти були на посаді під час війни у В'єтнамі?",
+    "be": "Амерыканскі прэзідэнт, які быў падчас вайны ў В'етнаме?",
+    "ba": "Ниндей американский президент икенсе хугыш булган вакытта Вьетнамда?",
+    "es": "¿Qué presidentes estadounidenses estuvieron en el cargo durante la Guerra de Vietnam?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> SELECT ?uri WHERE { ?uri dct:subject dbc:Presidents_of_the_United_States . res:Vietnam_War dbo:commander ?uri }"
+  },
+  {
+   "id": "81",
+   "texts": {
+    "en": "Butch Otter is the governor of which U.S. state?",
+    "de": "Butch Otter ist der Gouverneur welches US-Staates?",
+    "ru": "Губернатором какого штата США является Бутч Оттер?",
+    "uk": "Губернатором якого американського штату був Бутч Оттер?",
+    "be": "Губернатарам якога штата з'яўляецца Бутч Оттэр?",
+    "lt": "Kurios valstijos gubernatorius yra Butchas Otteris?",
+    "ba": "Штат губернаторы, Бутч Оттер ниндәй була?",
+    "es": "¿De qué estado americano es gobernador Butch Otter?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/class/yago/WikicatStatesOfTheUnitedStates> ; <http://dbpedia.org/property/governor> <http://dbpedia.org/resource/Butch_Otter> }"
+  },
+  {
+   "id": "73",
+   "texts": {
+    "en": "How many gold medals did Michael Phelps win at the 2008 Olympics?",
+    "de": "Wie viele Goldmedaillen hat Michael Phelps bei den Olympischen Spielen 2008 gewonnen?",
+    "ru": "Сколько золотых медалей выйграл Майкл Фелпс в Олимпиаде-2008?",
+    "uk": "Скільки золотих медалей виграв Майкл Фелпс на Олімпіаді 2008 року?",
+    "be": "Колькі залатых медалёў выйграў Міхаэль Фелпс на Алімпійскіх гульнях у 2008 годзе?",
+    "lt": "Kiek aukso medalių Michaelas Phelpsas iškovojo 2008 m. olimpinėse žaidynėse?",
+    "ba": "Михаэль Фелпс олимпия уйындарында алтын миҙал 2008 йылда ниндәй яулаусы?",
+    "es": "¿Cuántas medallas de oro ganó Michael Phelps durante los juegos olímpicos de 2008?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT Count(?sub) as ?c WHERE { ?sub dbo:goldMedalist dbr:Michael_Phelps . filter (contains (str(?sub), \"2008\") && contains (str(?sub), \"Olympics\")) }"
+  },
+  {
+   "id": "66",
+   "texts": {
+    "en": "Which artists were born on the same date as Rachel Stevens?",
+    "de": "Welche Künstler sind am gleichen Tag wie Rachel Stevens geboren?",
+    "ru": "Кто из артистов родился в один день с Рэйчел Стивенс?",
+    "uk": "Які художники народилися того ж самого дня, що і Рейчел Стівенс?",
+    "be": "Якія акцёры нарадзіліся ў адзiн дзень з Рэйчэл Стывенс?",
+    "lt": "Kurie aktoriai gimė tą pačią dieną kaip Rachel Stevens?",
+    "ba": "Тыуған көнөң менән рейчел стивенс актер ҙа ниндәй?",
+    "es": "¿Qué artistas nacieron en la misma fecha que Rachel Stevens?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri a dbo:Artist . dbr:Rachel_Stevens dbo:birthDate ?birthdate . ?uri dbo:birthDate ?birthdate }"
+  },
+  {
+   "id": "64",
+   "texts": {
+    "en": "What is the profession of Frank Herbert?",
+    "de": "Welchen Beruf hat Frank Herbert?",
+    "ru": "Кем является Франк Герберт?",
+    "uk": "Яка професія Френка Герберта?",
+    "be": "Прафесія Фрэнка Герберта? ",
+    "lt": "Franko Herberto profesija?",
+    "ba": "Герберт Френк професия ниндәй?",
+    "es": "¿Cuál es la profesión de Frank Herbert? "
+   },
+   "gold_sparql": "PREFIX dbpedia2: <http://dbpedia.org/property/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?string WHERE { res:Frank_Herbert dbpedia2:occupation ?string }"
+  },
+  {
+   "id": "6",
+   "texts": {
+    "en": "Are Taiko some kind of Japanese musical instrument?",
+    "de": "Sind Taiko eine Art von japanischen Musikinstrument?",
+    "ru": "Таико это некий японский музыкальный инструмент?",
+    "uk": "Чи тайко є різновидом японського музичного інструменту?",
+    "be": "Ці з'яўляецца Тайко японскім музычным інструментам?",
+    "lt": "Taiko yra japonų muzikos instrumentas?",
+    "ba": "Тайко япон музыка ҡоралы булып бармы?",
+    "es": "¿Es el Taiko un tipo de instrumento musical japonés?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Taiko> a <http://dbpedia.org/class/yago/WikicatJapaneseMusicalInstruments> }"
+  },
+  {
+   "id": "56",
+   "texts": {
+    "en": "How many seats does the home stadium of FC Porto have?",
+    "de": "Wie viele Sitzplätze hat das Heimstadion vom FC Porto?",
+    "ru": "Какая вместимость стадиона футбольного клуба Порто?",
+    "uk": "Скільки вміщує домашній стадіон футбольного клубу Порту?",
+    "be": "Колькі месцаў на дамашнім стадыёне футбольнага клуба Порту?",
+    "lt": "Kiek vietų yra FC Porto stadione?",
+    "ba": "Порт стадионында футбол клубы өй урындар күпме?",
+    "es": "¿Cuántos asientos tiene el estadio del FC Porto?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX db: <http://dbpedia.org/> SELECT ?capacity WHERE { { dbr:FC_Porto dbo:ground ?ground . ?ground dbo:capacity ?capacity } UNION { dbr:FC_Porto dbo:ground ?ground . ?ground dbp:capacity ?capacity } }"
+  },
+  {
+   "id": "49",
+   "texts": {
+    "en": "Which frequent flyer program has the most airlines?",
+    "de": "Welches Vielfliegerprogramm hat die meisten Fluglinien?",
+    "ru": "Какая бонусная программа есть у большинства авиакомпаний?",
+    "uk": "Яку бонусну програму мають більшість авіакомпаній?",
+    "be": "У якой праграме для пасажыраў, якія часта лятаюць, больш за ўсё авіякампаній?",
+    "lt": "Kurioje nuolatinių skrydžių programoje yra daugiausia oro linijų?",
+    "es": "¿Qué programa de viajero frecuente tiene más aerolíneas? "
+   },
+   "gold_sparql": "SELECT ?uri WHERE { ?airline <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Airline> . ?airline <http://dbpedia.org/property/frequentFlyer> ?uri. } GROUP BY ?uri ORDER BY DESC(COUNT(DISTINCT ?airline)) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "44",
+   "texts": {
+    "en": "Which European countries have a constitutional monarchy?",
+    "de": "Welche europäischen Länder haben eine parlamentarische Monarchie?",
+    "ru": "В каких европейских страна установлена конституционная монархия?",
+    "uk": "Які європейські країни мають конституційну монархію?",
+    "be": "У якой еўрапейскай краіне канстытуцыйная манархія?",
+    "es": "¿Qué países europeos tienen una monarquía constitucional?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dbr: <http://dbpedia.org/resource/> SELECT ?uri WHERE { ?uri dct:subject dbc:Countries_in_Europe ; dbo:governmentType dbr:Constitutional_monarchy }"
+  },
+  {
+   "id": "42",
+   "texts": {
+    "en": "Which countries have places with more than two caves?",
+    "de": "Welche Länder haben Orte mit mehr als zwei Höhlen?",
+    "ru": "В каких странах есть, имеющие более двух пещер?",
+    "uk": "У яких країнах є місця з більш ніж двома печерами",
+    "be": "У якіх краінах ёсць месцы з больш чым двума пячорамі",
+    "lt": "Kuriose šalyse yra vietų, kuriose yra daugiau nei du urvai",
+    "ba": "Ҡайһы илдәрҙә ике мәмерйәнән дә күберәк урындар бар?",
+    "es": "¿Qué países tienen lugares con más de dos cuevas?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?cave rdf:type dbo:Cave ; dbo:location ?uri . ?uri rdf:type dbo:Country } GROUP BY ?uri HAVING ( COUNT(?cave) > 2 )"
+  },
+  {
+   "id": "4",
+   "texts": {
+    "en": "Which airports are located in California, USA?",
+    "de": "Welche Flughäfen gibt es in Kalifornien, USA?",
+    "ru": "Какие аэропорты находятся в Калифорнии (США)?",
+    "uk": "Які аеропорти знаходяться в Калфорнії, США?",
+    "be": "Якiя аэрапорты знаходзяцца ў Калiфорнii, ЗША?",
+    "lt": "Kokie oro uostai yra JAV Kalifornijos valstijoje?",
+    "es": "¿Qué aeropuertos hay en California?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Airport> { ?uri <http://dbpedia.org/ontology/location> <http://dbpedia.org/resource/California> } UNION { ?uri <http://dbpedia.org/ontology/city> <http://dbpedia.org/resource/California> } UNION { ?uri <http://dbpedia.org/ontology/city> ?city . ?city <http://dbpedia.org/ontology/isPartOf> <http://dbpedia.org/resource/California> } UNION { ?uri <http://dbpedia.org/ontology/operator> <http://dbpedia.org/resource/California> } }"
+  },
+  {
+   "id": "37",
+   "texts": {
+    "en": "What are the nicknames of San Francisco?",
+    "de": "Was sind die Spitznamen von San Francisco?",
+    "ru": "Какие прозвища есть у Сан-Франциско?",
+    "uk": "Як ще називають Сан-Франциско?",
+    "be": "Якія прозвiшча ў Сан-Францыска?",
+    "lt": "Kokie yra San Francisko slapyvardžiai?",
+    "es": "¿Qué apodos tiene San Francisco?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX foaf:<http://xmlns.com/foaf/0.1/> SELECT DISTINCT ?string WHERE { res:San_Francisco foaf:nick ?string }"
+  },
+  {
+   "id": "32",
+   "texts": {
+    "en": "What is Angela Merkel’s birth name?",
+    "de": "Wie ist Angela Merkels Geburtsname?",
+    "ru": "Как звали Ангелу Меркель при рождении?",
+    "uk": "Яке ім'я мала Ангела Меркель при народженні?",
+    "be": "Якое імя было дадзена Ангеле Меркель пры нараджэнні?",
+    "lt": "Koks vardas Angela Merkel buvo suteikta gimus?",
+    "es": "¿Cuál es el nombre de nacimiento de Angela Merkel?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?string WHERE { res:Angela_Merkel dbp:birthName ?string }"
+  },
+  {
+   "id": "31",
+   "texts": {
+    "en": "Who is the mayor of Berlin?",
+    "de": "Wer ist Bürgermeister von Berlin?",
+    "ru": "Кто мэр Берлина?",
+    "uk": "Хто є мером Берліну?",
+    "be": "Хто мэр Берліна?",
+    "lt": "Kas yra Berlyno meras?",
+    "ba": "Берлин ҡалаһының мэры кем?",
+    "es": "¿Quién es el alcalde de Berlín?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:Berlin dbp:leader ?uri }"
+  },
+  {
+   "id": "29",
+   "texts": {
+    "en": "Which countries in the European Union adopted the Euro?",
+    "de": "Welche Länder der Europäischen Union haben den Euro?",
+    "ru": "Какие страны Европейского союза перешли на евро?",
+    "uk": "Яки країни ЄС прийняли євро?",
+    "be": "Якія краіны Еўрапейскага Саюза сталі выкарыстоўваць Еўра?",
+    "lt": "Kurios Europos Sąjungos šalys pradėjo naudoti eurą?",
+    "es": "¿Qué países de la Unión Europea utilizan el euro como su moneda?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Country> { ?uri <http://dbpedia.org/ontology/currency> <http://dbpedia.org/resource/Euro> } UNION { ?uri <http://dbpedia.org/property/currencyCode> \"EUR\"@en } }"
+  },
+  {
+   "id": "23",
+   "texts": {
+    "en": "Which software has been published by Mean Hamster Software?",
+    "de": "Welche Software wurde durch Mean Hamster Software veröffentlicht?",
+    "ru": "Какое программное обеспечение опубликовано компанией Mean Hamster Software?",
+    "uk": "Яке програмне забезпечення опубліковало Mean Hamster Software?",
+    "lt": "Kokią programinę įrangą išleido „Mean Hamster Software“?",
+    "es": "¿Qué productos de software publicó Mean Hamster Software?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX onto: <http://dbpedia.org/ontology/> PREFIX prop: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { ?uri rdf:type onto:Software { ?uri prop:publisher \"Mean Hamster Software\"@en } UNION { ?uri onto:publisher res:Mean_Hamster_Software } }"
+  },
+  {
+   "id": "68",
+   "texts": {
+    "en": "Which country was Bill Gates born in?",
+    "de": "In welchen Land wurde Bill Gates geboren?",
+    "ru": "Из какой страны родом Билл Гейтс?",
+    "uk": "У якій країні народився Білл Гейтс?",
+    "be": "У якой краіне нарадзіўся Біл Гейтс?",
+    "lt": "Kokioje šalyje gimė Billas Gatesas?",
+    "ba": "Билл гейтс тыуған илде ниндәй?",
+    "es": "¿En qué país nació Bill Gates?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?country WHERE { { dbr:Bill_Gates dbo:birthPlace ?birthPlace . ?birthPlace dbo:country ?country } UNION { dbr:Bill_Gates dbo:birthPlace ?birthPlace . ?birthPlace dbo:isPartOf ?place . ?place dbo:country ?country } }"
+  },
+  {
+   "id": "22",
+   "texts": {
+    "en": "How many grand-children did Jacques Cousteau have?",
+    "de": "Wie viele Enkelkinder hatte Jacques Cousteau?",
+    "ru": "Сколько внуков было у Жак-Ива Кусто?",
+    "uk": "Скількі внуків мав Жак-Ів Кусто?",
+    "be": "Колькі ўнукаў было ў Жака Іва Кусто?",
+    "lt": "Kiek anūkų turėjo Jacques'as Yves'as Kusto?",
+    "es": "¿Cuántos nietos tuvo Jacques Cousteau?"
+   },
+   "gold_sparql": "SELECT COUNT(DISTINCT ?y AS ?y) WHERE { <http://dbpedia.org/resource/Jacques_Cousteau> <http://dbpedia.org/ontology/child> ?x . ?x <http://dbpedia.org/ontology/child> ?y . }"
+  },
+  {
+   "id": "214",
+   "texts": {
+    "en": "Give me all professional skateboarders from Sweden.",
+    "de": "Liste alle professionellen Skater aus Schweden auf.",
+    "ru": "Назовите всех профессиональных скейтбордистов из Швеции.",
+    "uk": "Перерахуйте мені усіх професійних скейтбордистів зі Швеції.",
+    "be": "Пералічыце ўсіх прафесійных скейтбардыстаў Швецыі.",
+    "lt": "Išvardykite visus profesionalius riedlentininkus Švedijoje.",
+    "es": "¿Qué skaters profesionales son de Suecia?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri dbo:occupation dbr:Skateboarder { ?uri dbo:birthPlace dbr:Sweden } UNION { ?uri dbo:birthPlace ?place . ?place dbo:country dbr:Sweden } }"
+  },
+  {
+   "id": "210",
+   "texts": {
+    "en": "Which monarchs of the United Kingdom were married to a German?",
+    "de": "Welche Monarchen aus dem Vereinigten Königreich waren mit einem Deutschen verheiratet?",
+    "ru": "Кто их монархов Соединенного королевства имели жен германского происхождения?",
+    "uk": "Хто з монархів Сполученого Королівства мав шлюб з німецькими?",
+    "be": "Хто з манархаў Злучанага Каралеўства быў жанаты на немцы?",
+    "lt": "Kuris iš Jungtinės Karalystės monarchų buvo vedęs vokietę?",
+    "es": "¿Qué monarcas del Reino Unido estaban casados con una persona alemana?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX yago: <http://dbpedia.org/class/yago/> PREFIX res: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type yago:WikicatMonarchsOfTheUnitedKingdom ; dbo:spouse ?spouse . ?spouse dbo:birthPlace res:Germany }"
+  },
+  {
+   "id": "199",
+   "texts": {
+    "en": "Give me all Argentine films.",
+    "de": "Liste alle argentinischen Filme auf.",
+    "ru": "Перечислите все аргентинские фильмы.",
+    "uk": "Перелічіть усі аргентинські фільми.",
+    "be": "Пералічыце аргентынскія фільмы",
+    "lt": "Argentinos filmų sąrašas",
+    "es": "Dame todas las películas argentinas."
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX yago: <http://dbpedia.org/class/yago/> PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { { ?uri rdf:type yago:ArgentineFilms } UNION { ?uri rdf:type dbo:Film { ?uri dbo:country res:Argentina } UNION { ?uri dbp:country \"Argentina\"@en } } }"
+  },
+  {
+   "id": "203",
+   "texts": {
+    "en": "How did Michael Jackson die?",
+    "de": "Wie ist Michael Jackson gestorben?",
+    "ru": "Как умер Майкл Джексон?",
+    "uk": "Як помер Майкл Джексон?",
+    "be": "Як памёр Майкл Джэксан?",
+    "lt": "Kaip mirė Maiklas Džeksonas?",
+    "ba": "Майкл Джек он нисек улгэн? ",
+    "es": "¿Cómo murió Michael Jackson?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?s WHERE { <http://dbpedia.org/resource/Michael_Jackson> <http://dbpedia.org/property/deathCause> ?s }"
+  },
+  {
+   "id": "197",
+   "texts": {
+    "en": "Which U.S. state has been admitted latest?",
+    "de": "Welcher US-Bundesstaat wurde als letzter anerkannt?",
+    "ru": "Какое штат США был включен последним?",
+    "uk": "Який штат увійшов до складу США останнім?",
+    "be": "Які са штатаў ЗША быў утвораны пазней за ўсіх?",
+    "lt": "Kuri iš JAV valstijų susikūrė vėliau už visas kitas?",
+    "ba": "Боьэхенэн дэ хонорак ниндэй США штаты ойошторолган? ",
+    "es": "¿Qué estado americano fue el último en ser admitido?"
+   },
+   "gold_sparql": "PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dct: <http://purl.org/dc/terms/> SELECT DISTINCT ?uri WHERE { ?uri dct:subject dbc:States_of_the_United_States ; <http://dbpedia.org/property/admittancedate> ?x } ORDER BY DESC(?x) LIMIT 1"
+  },
+  {
+   "id": "196",
+   "texts": {
+    "en": "Which classes does the Millepede belong to?",
+    "de": "Zu welcher Klasse gehört der Tausendfüßler?",
+    "ru": "К какому классу относятся многоножки?",
+    "uk": "До якого класу відносяться Millepede?",
+    "be": "Да якога класа адносяцца шматножкі?",
+    "lt": "Kokiai klasei priklauso šimtakojai?",
+    "ba": "Купаяклылыр ниндэй класка инэ? ",
+    "es": "¿A qué clases pertenece el milpiés?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?String WHERE { res:Millipede dbp:taxon ?String }"
+  },
+  {
+   "id": "188",
+   "texts": {
+    "en": "Give me the homepage of Forbes.",
+    "de": "Gib mir die Internetpräsenz von Forbes?",
+    "ru": "Дайте мне домашнюю страницу Forbes.",
+    "uk": "Покажіть мені домашню сторінку \"Форбс\".",
+    "be": "Адрас хатняй старонкі выдання Форбс?",
+    "lt": "„Forbes“ pagrindinio puslapio adresas?",
+    "ba": "Форбс нэшриэтенен ой бите адрес? ",
+    "es": "Dame la página web de Forbes."
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT DISTINCT ?string WHERE { res:Forbes foaf:homepage ?string }"
+  },
+  {
+   "id": "187",
+   "texts": {
+    "en": "Who is the husband of Amanda Palmer?",
+    "de": "Wie heißt der Ehemann von Amanda Palmer?",
+    "ru": "Кто является мужем Аманды Палмер?",
+    "uk": "Хто чоловік Аманди Палмер?",
+    "lt": "Kas yra Amandos Palmer vyras?",
+    "ba": " А анда Палмерзын Ире кем? ",
+    "es": "¿Quién es el marido de Amanda Palmer?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/spouse> <http://dbpedia.org/resource/Amanda_Palmer> }"
+  },
+  {
+   "id": "176",
+   "texts": {
+    "en": "Who painted The Storm on the Sea of Galilee?",
+    "de": "Wer hat den Sturm im Meer von Galiläa gemalt?",
+    "ru": "Кто написал картину \"Христос во время шторма на море Галилейском\"?",
+    "uk": "Хто намалював картину \"Христос під час шторму на морі Галілейському\"?",
+    "be": "Хто з'яўляецца мастаком карціны \"Бура на галілейскім моры\"?",
+    "lt": "Kas yra paveikslo 'Audra Galilėjo jūroje\" autorius?",
+    "ba": "Галилей дингезендэге дауыл картинахынын художницы кем? ",
+    "es": "¿Quién pintó La Tormenta en el mar de Galilea?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { res:The_Storm_on_the_Sea_of_Galilee dbo:author ?uri }"
+  },
+  {
+   "id": "62",
+   "texts": {
+    "en": "What is the highest place of Karakoram?",
+    "de": "Wie heißt der höchste Ort von Karakoram?",
+    "ru": "Какая точка горной цепи Каракорума является самой высокой?",
+    "uk": "Яка найвища точка Каракоруму?",
+    "be": "Найвышэйшы пункт Каракоруму?",
+    "lt": "Auksčiausias Karokorumo taškas?",
+    "ba": "Карокаруманын ин бейек ноктэхе? ",
+    "es": "¿Cuál es el punto más alto del Karakorum?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:Karakoram dbp:highest ?uri }"
+  },
+  {
+   "id": "173",
+   "texts": {
+    "en": "When did Finland join the EU?",
+    "de": "Wann ist Finnland der EU beigetreten?",
+    "ru": "Когда Финляндия присоединилась к ЕС?",
+    "uk": "Коли Фінляндія приєдналася до ЄС?",
+    "be": "Калі Фінляндыя далучылася да Еўрасаюзу? ",
+    "lt": "Kada Suomija prisijungė prie Europos Sąjungos?",
+    "ba": "Финляндия касан Евросоюза ккшылды? ",
+    "es": "¿Cuándo se unió Finlandia a la Unión Europea?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?date WHERE { res:Finland dbp:accessioneudate ?date }"
+  },
+  {
+   "id": "168",
+   "texts": {
+    "en": "Which actors play in Big Bang Theory?",
+    "de": "Welche Schauspieler spielen in der Urknalltheorie?",
+    "ru": "Какие актеры играют в Теории большого взрыва?",
+    "hy": "Ո՞ր դերասաններն են խաղում Մեծ պայթյունի տեսություն ֆիլմում:",
+    "fr": "Quels acteurs jouent dans la Théorie du Big Bang?",
+    "uk": "Які актори грають у \"Теорії великого вибуху\"?",
+    "be": "Якія акцёры гулялі ў тэорыі Вялікага Выбуху?",
+    "lt": "Kokie aktoriai vaidino Didžiojo sprogimo teorijoje?",
+    "ba": "Зур шартлау теорияхында ниндэй актерзар уцнаны? ",
+    "es": "¿Qué actores participan en The Big Bang Theory?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/The_Big_Bang_Theory> <http://dbpedia.org/ontology/starring> ?uri }"
+  },
+  {
+   "id": "166",
+   "texts": {
+    "en": "Which computer scientist won an oscar?",
+    "de": "Wer von den Experten auf dem Gebiet der Informatik hat den Oscar gewonnen?",
+    "ru": "Кто из специалистов в области компьютерных наук выиграл Оскар?",
+    "hy": "Համակարգչային ո՞ր գիտնականն է շահել օսկար:",
+    "fr": "Lequel des spécialistes en informatique a remporté un Oscar?",
+    "uk": "Який інформатик виграв Оскар?",
+    "be": "Які вучоны ў галіне інфармацыйных тэхналогій выйграў оскар?",
+    "lt": "Koks mokslininkas iš informacinių technologijų srities laimėjo oskarą?",
+    "ba": "Ниндэй укымышлы кеше хэбэрлэр технология олкэхендэ Оскар алды? ",
+    "es": "¿Qué ingeniero informático ganó un Oscar?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/field> <http://dbpedia.org/resource/Computer_science> ; <http://dbpedia.org/ontology/award> <http://dbpedia.org/resource/Academy_Award> }"
+  },
+  {
+   "id": "160",
+   "texts": {
+    "en": "Who wrote Harry Potter?",
+    "de": "Wer hat Harry Potter geschrieben?",
+    "ru": "Кто написал Гарри Поттера?",
+    "hy": "Ո՞վ է գրել Հարի Փոթերին:",
+    "fr": "Qui a écrit Harry Potter?",
+    "uk": "Хто написав \"Гаррі Поттера\"?",
+    "be": "Хто напісаў Гары Потэра?",
+    "lt": "Kas parašė Harį Poterį?",
+    "ba": "Гарри Поттер кем яҙған?",
+    "es": "¿Quién escribió Harry Potter?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Harry_Potter> <http://dbpedia.org/property/author> ?uri }"
+  },
+  {
+   "id": "158",
+   "texts": {
+    "en": "Give me all writers that won the Nobel Prize in literature.",
+    "de": "Geben Sie mir alle Schriftsteller, die den Literaturnobelpreis erhalten haben",
+    "ru": "Выдай мне всех писателей, которые получили Нобелевскую премию по литературе.",
+    "hy": "Տվեք ինձ բոլոր գրողներին, ովքեր գրականության ոլորտում ստացել են Նոբելյան մրցանակ:",
+    "fr": "Quels sont tous les écrivains Prix Nobel de Littérature ?",
+    "uk": "Перерахуйте усіх письменників, які виграли Нобелевську премію з літератури",
+    "be": "Пералічыце ўсіх пісьменнікаў, якія атрымалі Нобелеўскую прэмію па літаратуры.",
+    "lt": "Išvardykite visus rašytojus, gavusius Nobelio literatūros premiją.",
+    "es": "¿Qué escritores ganaron el premio Nobel de Literatura?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Writer> ; <http://dbpedia.org/ontology/award> <http://dbpedia.org/resource/Nobel_Prize_in_Literature> }"
+  },
+  {
+   "id": "157",
+   "texts": {
+    "en": "Give me English actors starring in Lovesick.",
+    "de": "Geben Sie mir englische Schauspieler spielen \" Erinnern Sie sich an alle Verbindungen»",
+    "ru": "Дайте мне английских актеров, играющих в «Вспомнить все связи»",
+    "hy": "Տվեք ինձ անգլիացի դերասաններ, ովքեր խաղում են Լովսիկում:",
+    "fr": "Donnez-moi des acteurs anglais jouant dans \" Remember All Links»",
+    "uk": "Перерахуйте усіх акторів, які грали у \"Lovesick\"",
+    "be": "Пералічыце ўсіх англійскіх акцёраў, якія здымаліся ў \"Смуце ад кахання\"",
+    "lt": "Išvardykite visus anglų aktorius, vaidinusius filme Meilės ilgesys",
+    "es": "¿Qué actores ingleses protagonizan Lovesick?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Lovesick_(1983_film)> dbo:starring ?uri . ?uri dbo:birthPlace ?city . ?city dbo:country <http://dbpedia.org/resource/United_Kingdom> }"
+  },
+  {
+   "id": "155",
+   "texts": {
+    "en": "What is the nick name of Baghdad?",
+    "de": "Wie heißt Bagdad?",
+    "ru": "Как называют Багдад?",
+    "hy": "Ո՞րն է Բաղդադի մականունը:",
+    "fr": "Comment s'appelle Bagdad?",
+    "uk": "Як ще називають місто Багдад?",
+    "be": "Якое яшчэ называюць Багдад?",
+    "lt": "Kaip dar yra vadinamas Bagdadas?",
+    "ba": "Багладты тагы нисек атайзар",
+    "es": "¿Cuál es el apodo de Bagdad?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT ?nm WHERE { dbr:Baghdad foaf:nick ?nm }"
+  },
+  {
+   "id": "150",
+   "texts": {
+    "en": "In which city was the president of Montenegro born?",
+    "de": "In welcher Stadt wurde der Präsident von Montenegro geboren?",
+    "ru": "В каком городе родился президент Черногории?",
+    "hy": "Ո՞ր քաղաքում է ծնվել Չեռնոգորիայի նախագահը:",
+    "fr": "Dans quelle ville est né le président du Monténégro?",
+    "uk": "У якому місті народився президент Чорногорії?",
+    "be": "У якім горадзе нарадзіўся прэзідэнт Мантэнегра?",
+    "lt": "Kokiam mieste gimė Juodkalnijos prezidentas?",
+    "ba": "Президент Монтенегро кайхы калала тыуган",
+    "es": "¿En qué ciudad nació el presidente de Montenegro?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/title> dbr:President_of_Montenegro ; dbo:birthPlace ?uri . ?uri dbo:type dbr:Capital_city }"
+  },
+  {
+   "id": "149",
+   "texts": {
+    "en": "Which U.S. state has the highest population density?",
+    "de": "Welcher US-Bundesstaat hat die höchste Bevölkerungsdichte?",
+    "ru": "Какой штат США имеет самую высокая плотность населения?",
+    "hy": "ԱՄՆ ո՞ր նահանգն ունի բնակչության ամենամեծ խտությունը:",
+    "fr": "Quel état américain a la densité de population la plus élevée?",
+    "uk": "Який штат Америки має найбільшу густоту населення?",
+    "be": "Які штат ЗША мае самую высокую шчыльнасць насельніцтва?",
+    "lt": "Kurioje JAV valstijoje gyventojų tankumas didžiausias?",
+    "ba": "Ин куп туплпюанган халыклы США да ниндэй штат",
+    "es": "¿Qué estado de los Estados Unidos de América tiene la mayor densidad poblacional?"
+   },
+   "gold_sparql": "SELECT ?uri WHERE { ?uri <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/United_States> . ?uri <http://dbpedia.org/ontology/capital> ?capital . ?uri <http://dbpedia.org/property/densityrank> ?density . OPTIONAL {?uri <http://www.w3.org/2000/01/rdf-schema#label> ?string. FILTER (lang(?string) = 'en') } } ORDER BY ASC(?density) LIMIT 1"
+  },
+  {
+   "id": "25",
+   "texts": {
+    "en": "What is the longest river in China?",
+    "de": "Welcher Fluss ist der längste in China?",
+    "ru": "Какая река самая длинная в Китае?",
+    "hy": "Ո՞րն է Չինաստանի ամենաերկար գետը:",
+    "fr": "Quelle est la rivière la plus longue de Chine?",
+    "uk": "Яка найдовша річка Китаю?",
+    "be": "Якая самая доўгая рака Кітая?",
+    "lt": "Kokia yra ilgiausia upė Kinijoje",
+    "ba": "Кытай за ин озон йылга ниндэй",
+    "es": "¿Cuál es el río más largo de China?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/River> ; <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/China> ; <http://dbpedia.org/property/length> ?l } ORDER BY DESC(?l) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "143",
+   "texts": {
+    "en": "What is the area code of Berlin?",
+    "de": "Welche Vorwahl hat Berlin?",
+    "ru": "Какой код города у Берлина?",
+    "hy": "Ո՞րն է Բեռլինի տարածքային ծածկագիրը:",
+    "fr": "Quel est l'indicatif régional de Berlin?",
+    "uk": "Який телефонний код Берліну?",
+    "be": "Які код горада ў Берліна?",
+    "lt": "Koks yra Berlyno miesto kodas?",
+    "ba": "Берлин калахы нын коды ниндэй",
+    "es": "¿Cuál es el código de área de Berlín?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?string WHERE { res:Berlin dbo:areaCode ?string }"
+  },
+  {
+   "id": "140",
+   "texts": {
+    "en": "How many scientists graduated from an Ivy League university?",
+    "de": "Wie viele Wissenschaftler haben ihren Abschluss an der Ivy League University gemacht?",
+    "ru": "Сколько ученых выпустилось из университетов Лиги Плюша?",
+    "uk": "Скільки вчених було випускниками університетів Ліги плюща?",
+    "lt": "Kiek mokslininkų baigė Ivy League universitetą",
+    "be": "Колькі навукоўцаў скончылі універсітэт Лігі плюшчу",
+    "ba": "Лиги плюща университеты нисэ укымышлы кеше тамамлаган",
+    "es": "¿Cuántos científicos se han graduado de una Universidad de la Ivy League?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?uri) AS ?c) WHERE { ?uri a <http://dbpedia.org/ontology/Scientist> ; <http://dbpedia.org/ontology/almaMater> ?university . ?university <http://dbpedia.org/ontology/affiliation> <http://dbpedia.org/resource/Ivy_League> ; a <http://dbpedia.org/ontology/University> }"
+  },
+  {
+   "id": "139",
+   "texts": {
+    "en": "Which professional surfers were born in Australia?",
+    "de": "Welche Profisurfer wurden in Australien geboren?",
+    "ru": "Какие профессиональные серферы родились в Австралии",
+    "uk": "Які професійні серфери народилися в Австралії?",
+    "lt": "Kokie profesionalūs banglentininkai gimė Australijoje?",
+    "be": "Якія прафесійныя серферы нарадзіліся ў Аўстраліі",
+    "ba": "Австралия ла ниндэй хонэри серферзар туган? ",
+    "es": "¿Qué surfistas profesionales nacieron en Australia?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { { ?uri dbo:occupation res:Surfer ; dbo:birthPlace res:Australia } UNION { ?uri dbo:occupation res:Surfer ; dbo:birthPlace ?place . ?place dbo:country res:Australia } }"
+  },
+  {
+   "id": "137",
+   "texts": {
+    "en": "Give me all Dutch parties.",
+    "de": "Gib mir alle niederländischen Parteien.",
+    "ru": "Перечислите все голландские партии",
+    "uk": "Перерахуйте мені усі партії Нідерландів.",
+    "lt": "Išvardykite visas olandų partijas",
+    "be": "Пералічыце ўсе галандскія партыі",
+    "ba": "Бөтә һанап партия голланд",
+    "es": "Dame todos los partidos políticos holandeses"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/PoliticalParty> ; <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/Netherlands> }"
+  },
+  {
+   "id": "136",
+   "texts": {
+    "en": "How many moons does Mars have?",
+    "de": "Wie viele Monde hat der Mars?",
+    "ru": "Сколько спутников у Марса",
+    "uk": "Скільки супутників має Марс?",
+    "lt": "Kiek palydovų turi Marsas",
+    "be": "Колькі спадарожнікаў у Марса",
+    "ba": "Марс күпме юлдаш булһаң",
+    "es": "¿Cuántas lunas tiene Marte?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?n WHERE { <http://dbpedia.org/resource/Mars> <http://dbpedia.org/property/satellites> ?n }"
+  },
+  {
+   "id": "134",
+   "texts": {
+    "en": "What is Batman's real name?",
+    "de": "Wie heißt Batman wirklich?",
+    "ru": "Какое настоящее имя Бэтмена?",
+    "uk": "Яке справжне ім'я Бетмена?",
+    "lt": "Koks yra tikrasis Betmeno vardas",
+    "be": "Якое сапраўднае імя ў Бэтмэна",
+    "ba": "Уның ысын исемен, ниндәй Бэтмен",
+    "es": "¿Cuál es el verdadero nombre de Batman?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?label WHERE { <http://dbpedia.org/resource/Batman> <http://xmlns.com/foaf/0.1/name> ?label FILTER ( str(?label) != \"Batman\" ) }"
+  },
+  {
+   "id": "132",
+   "texts": {
+    "en": "What is Elon Musk famous for?",
+    "de": "Wofür ist Elon Musk berühmt?",
+    "ru": "За что известнен Илон Маск?",
+    "uk": "Чим відомий Ілон Маск?",
+    "lt": "Kuo žinomas Elonas Maskas?",
+    "be": "Чым знакаміты Ілан Маск",
+    "es": "¿Por qué es famoso Elon Musk?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Elon_Musk> <http://dbpedia.org/ontology/knownFor> ?uri }"
+  },
+  {
+   "id": "128",
+   "texts": {
+    "en": "Who is the author of WikiLeaks?",
+    "de": "Wer ist der Autor von WikiLeaks?",
+    "ru": "Кто создалтель WikiLeaks?",
+    "uk": "Хто є автором WikiLeaks?",
+    "lt": "Kas sukūrė WikiLeaks",
+    "be": "Хто стварыў WikiLeaks",
+    "ba": "Кем булдыра Викиликс",
+    "es": "¿Quién es el autor de WikiLeaks?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?uri WHERE { res:WikiLeaks onto:author ?uri }"
+  },
+  {
+   "id": "126",
+   "texts": {
+    "en": "Sean Parnell was the governor of which U.S. state?",
+    "de": "Sean Parnell war der Gouverneur in welchem US Bundesstaat?",
+    "ru": "Губернатором какого штата США был Шон Парнелл",
+    "uk": "Губернатором якого американського штату був Шон Парнелл?",
+    "lt": "Kurios JAV valstijos gubernatorius buvo Seanas Parnellas",
+    "be": "Губернатарам якога штата ЗША быў Шон Парнэл",
+    "ba": "Аҡш штаты губернаторы ниндәй булырға парнелл шон",
+    "es": "¿De qué estado americano fue gobernador Sean Parnell?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:Sean_Parnell dbo:region ?uri }"
+  },
+  {
+   "id": "125",
+   "texts": {
+    "en": "How many years was the Ford Model T manufactured?",
+    "de": "Wie viele Jahre wurde das Modell T von Ford hergestellt?",
+    "ru": "Сколько лет производился автомобиль Ford Model T?",
+    "uk": "Скільки років випускався Ford Model T?",
+    "lt": "Kiek metų buvo gaminamas „Ford Model T“?",
+    "be": "Колькі гадоў выпускаўся Ford Model T",
+    "ba": "Күпме йылда Ford T сығарыу Model",
+    "es": "¿Cuántos años se fabricó el Ford Modelo T?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> PREFIX res: <http://dbpedia.org/resource/> SELECT ?years WHERE { res:Ford_Model_T dbo:productionEndYear ?end ; dbo:productionStartYear ?start. BIND ( ( year(xsd:date(?end)) - year(xsd:date(?start)) ) AS ?years) }"
+  },
+  {
+   "id": "124",
+   "texts": {
+    "en": "When was Carlo Giuliani shot?",
+    "de": "Wann wurd Carlo Giuliani erschossen?",
+    "ru": "Когда был застрелен Карло Джулиани",
+    "uk": "Коли був застрелений Карло Джуліані?",
+    "lt": "Kai Carlo Giuliani buvo nušautas",
+    "be": "Калі быў застрэлены Карла Джуліані",
+    "ba": "Карло Джулиани ҡасан атырға була.",
+    "es": "¿Cuándo le dispararon a Carlo Giuliani?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT xsd:date(?date) WHERE { res:Death_of_Carlo_Giuliani dbo:deathDate ?date }"
+  },
+  {
+   "id": "123",
+   "texts": {
+    "en": "Give me all animals that are extinct.",
+    "de": "Liste alle ausgestorbenen Tiere auf.",
+    "ru": "Выдай мне всех вымерших животных.",
+    "uk": "Перехуйте мені усіх вимерлих тварин.",
+    "be": "Назавіце ўсіх памерлых жывёл.",
+    "lt": "Išvardinkite visus išnykusius gyvūnus",
+    "ba": "Юҡҡа бөтә хайуан тип атала.",
+    "es": "¿Qué animales están extintos?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Animal> ; <http://dbpedia.org/ontology/conservationStatus> \"EX\" }"
+  },
+  {
+   "id": "122",
+   "texts": {
+    "en": "Who was the wife of President Lincoln?",
+    "de": "Wer war die Ehefrau von Präsident Lincoln?",
+    "ru": "Кто была жена президента Линкольна?",
+    "uk": "Хто був дружиною президента Лінкольна?",
+    "be": "Хто быў жонкай прэзідэнта Лінкальна?",
+    "lt": "Kas buvo prezidento Linkolno žmona?",
+    "ba": "Линкольн президент булып кемдең ҡатыны?",
+    "fr": "Qui était l'épouse du président américain Lincoln ?",
+    "es": "¿Quién era la esposa del presidente Lincoln?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?uri ?string WHERE { dbr:Abraham_Lincoln onto:spouse ?uri }"
+  },
+  {
+   "id": "111",
+   "texts": {
+    "en": "How many awards has Bertrand Russell?",
+    "de": "Wie viele Preise hat Bertrand Russell gewonnen?",
+    "ru": "Сколько наград у Бертранда Рассела?",
+    "uk": "Скільки нагород мав Бертран Рассел?",
+    "be": "Колькі ўзнагарод у Бертрана Расэла?",
+    "lt": "Kiek apdovanojimų turi Bertrandas Russellas?",
+    "ba": "Бертрана Расселдың нисә миҙалы бар?",
+    "es": "¿Cuántos premios tiene Bertrand Russell?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT (COUNT(?Awards) AS ?Counter) WHERE { dbr:Bertrand_Russell dbp:awards ?Awards }"
+  },
+  {
+   "id": "117",
+   "texts": {
+    "en": "Is Pamela Anderson a vegan?",
+    "de": "Ist Pamela Anderson Veganerin?",
+    "ru": "Памела Андерсон веган?",
+    "uk": "Чи Памела Андерсон є веганкою?",
+    "be": "Ці з'яляецца  Памэла Андэрсан веганам? ",
+    "es": "¿Es Pamela Anderson vegana?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> ASK WHERE { dbr:Pamela_Anderson a <http://dbpedia.org/class/yago/WikicatAmericanVegans> }"
+  },
+  {
+   "id": "59",
+   "texts": {
+    "en": "Which space probes were sent into orbit around the sun?",
+    "de": "Welche Weltraumsonden wurden in den Orbit der Sonne geschickt?",
+    "ru": "Какие космические аппараты были отправлены на орбиту вокруг Солнца?",
+    "uk": "Які космічні зонди були відправлені на орбіту навколо Сонця?",
+    "be": "Якія зонды былі адпраўлены на сонечную арбіту?",
+    "lt": "Kokie zondai buvo išsiūsti į saules orbitą?",
+    "es": "¿Qué sondas espaciales fueron enviadas en órbita alrededor del sol?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dct: <http://purl.org/dc/terms/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?s WHERE { ?s dct:subject dbc:Missions_to_the_Sun ; rdf:type ?type FILTER ( ?type IN (dbo:Satellite, dbo:ArtificialSatellite) ) }"
+  },
+  {
+   "id": "113",
+   "texts": {
+    "en": "Which German cities have more than 250000 inhabitants?",
+    "de": "Welche deutschen Städte haben mehr als 250000 Einwohner?",
+    "ru": "В каких городах Германии более 250 000 жителей?",
+    "uk": "Населення яких німецьких міст перевищує 250000 мешканців?",
+    "be": "Якія нямецкія гарады маюць насельніцтва больш за 25000 жыхароў?",
+    "lt": "Kokie Vokietijos miestai turi daugiau nei 25000 gyventoju?",
+    "ba": "Ниндәй немец ҡалаларында 25000 кеше йәшәй?",
+    "es": "¿Qué ciudades alemanas tienen más de 250000 habitantes?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { { ?uri a <http://dbpedia.org/ontology/City> } UNION { ?uri a <http://dbpedia.org/ontology/Town> } ?uri <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/Germany> ; <http://dbpedia.org/ontology/populationTotal> ?population FILTER ( ?population > 250000 ) }"
+  },
+  {
+   "id": "104",
+   "texts": {
+    "en": "Who is the daughter of Robert Kennedy married to?",
+    "de": "Mit wem ist die Tochter von Robert Kennedy verheiratet?",
+    "ru": "За кого вышла замуж дочка Роберта Кеннеди?",
+    "uk": "З ким одружилася донька Роберта Кеннеді?",
+    "be": "Хто муж дачкі Роберта Кэнэдзі?",
+    "lt": "Kas yra Roberto Kennedy dukters vyras?",
+    "ba": "Роберт Кеннединың ҡыҙың ире кем?",
+    "es": "¿Con quién está casada la hija de Robert Kennedy?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Robert_F._Kennedy> <http://dbpedia.org/ontology/child> ?child . ?child <http://dbpedia.org/ontology/spouse> ?uri }"
+  },
+  {
+   "id": "10",
+   "texts": {
+    "en": "How many students does the Free University of Amsterdam have?",
+    "de": "Wie viele Studenten hat die freie Universität Amsterdam?",
+    "ru": "Сколько студентов учится в Free University of Amsterdam?",
+    "uk": "Скільки студентів навчається в Амстердамському вільному університеті?",
+    "be": "Колькі студэнтаў вучыцца ў Свабодным Універсітэце Амстэрдаму?",
+    "lt": "Kiek studentu mokosi Laisvame Amsterdamo Universitete ",
+    "ba": "Амстердам ҡалаһындағы ирекле университет студенттарының күпме уҡыуы?",
+    "es": "¿Cuántos estudiantes tiene la Universidad Libre de Ámsterdam?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?num WHERE { dbr:Vrije_Universiteit_Amsterdam <http://dbpedia.org/ontology/numberOfStudents> ?num }"
+  },
+  {
+   "id": "1",
+   "texts": {
+    "en": "What is the revenue of IBM?",
+    "de": "Welchen Umsatz macht IBM?",
+    "ru": "Какая прибыль у IBM?",
+    "uk": "Які доходи у IBM?",
+    "be": "Якая выручка ў IBM?",
+    "lt": "Koks pelnas pas IBM?",
+    "ba": "IBM ниндәй табыш алына?",
+    "es": "¿Cuáles son los ingresos generados por IBM?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?number WHERE { res:IBM onto:revenue ?number }"
+  },
+  {
+   "id": "178",
+   "texts": {
+    "en": "How many James Bond movies do exist?",
+    "de": "Wie viele James Bond Filme gibt es?",
+    "ru": "Сколько снято фильмов о Джеймсе Бонде?",
+    "uk": "Скільки існує фільмів про Джеймса Бонда?",
+    "be": "Колькі ёсць фільмаў пра Джэймса Бонда?",
+    "lt": "Kiek yra filmu apie Džeimsą Bondą?",
+    "ba": "Джемс Бонд тураһында күпме кинолар бар?",
+    "es": "¿Cuántas películas de James Bond existen?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?uri) AS ?c) WHERE { ?uri dct:subject <http://dbpedia.org/resource/Category:James_Bond_films> }"
+  },
+  {
+   "id": "129",
+   "texts": {
+    "en": "Who does the voice of Bart Simpson?",
+    "de": "Wer spricht Bart Simpson?",
+    "ru": "Кто озвучивал Берта Симпсона?",
+    "uk": "Хто озвучує Барта Сімпсона?",
+    "be": "Хто агучвае Барта Сімпсана?",
+    "lt": "Kas įgarsina Bartą Simpsoną?",
+    "es": "¿Quién interpreta la voz de Bart Simpson?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Bart_Simpson> <http://dbpedia.org/property/voiceactor> ?uri }"
+  },
+  {
+   "id": "183",
+   "texts": {
+    "en": "Who was Tom Hanks married to?",
+    "de": "Mit wem war Tom Hanks verheiratet?",
+    "ru": "На ком был женат Том Хенкс?",
+    "uk": "З ким був одружений Том Генкс?",
+    "be": "На кім ажаніўся Том Хэнкс?",
+    "lt": "Ką buvo vędes Tomas Henksas?",
+    "ba": "Том Хэнксты ҡатыны кем?",
+    "es": "¿Con quién estuvo casado Tom Hanks?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT DISTINCT ?uri WHERE { dbr:Tom_Hanks dbo:spouse ?uri }"
+  },
+  {
+   "id": "181",
+   "texts": {
+    "en": "Through which countries does the Yenisei river flow?",
+    "de": "Durch welche Länder fließt der Yenisei?",
+    "ru": "Через какие страны протекает река Енисей?",
+    "uk": "Через які країни протікає Єнісей?",
+    "be": "Праз якія краіны працякае Енісей?",
+    "lt": "Per kokias šalis teka Jenisejus?",
+    "ba": "Ниндәй илдә Йәнәсәй аша аға?",
+    "es": "¿Por qué países fluye el río Yenisei?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { res:Yenisei_River <http://dbpedia.org/ontology/country> ?uri }"
+  },
+  {
+   "id": "7",
+   "texts": {
+    "en": "Give me all cars that are produced in Germany.",
+    "de": "Liste alle Autos auf, die in Deutschland produziert werden.",
+    "ru": "Выдай мне все автомобили, производящиеся в Германии.",
+    "uk": "Перерахуйте мені усі автомобілі, що виробляються у Німеччині.",
+    "be": "Пералічыце ўсе маркі аўтамабіляў, производящихся ў Германіі?",
+    "lt": "Išvardykite visas Vokietijoje pagamintų automobilių markes?",
+    "ba": "Бөтә һанап автомобилдең маркаһын, Германияла етештерелгән?",
+    "es": "¿Qué autos son producidos en Alemania?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Automobile> { ?uri <http://dbpedia.org/ontology/assembly> <http://dbpedia.org/resource/Germany> } UNION { ?uri <http://dbpedia.org/property/assembly> <http://dbpedia.org/resource/Germany> } UNION { { ?uri <http://dbpedia.org/ontology/manufacturer> ?x } UNION { ?uri <http://dbpedia.org/property/manufacturer> ?x } { ?x <http://dbpedia.org/ontology/locationCountry> <http://dbpedia.org/resource/Germany> } UNION { ?x <http://dbpedia.org/ontology/location> <http://dbpedia.org/resource/Germany> } } }"
+  },
+  {
+   "id": "135",
+   "texts": {
+    "en": "When did Michael Jackson die?",
+    "de": "Wann ist Michael Jackson gestorben?",
+    "ru": "Когда умер Майкл Джексон?",
+    "uk": "Коли помер Майкл Джексон?",
+    "be": "Калі памёр Майкл Джэксан?",
+    "lt": "Kada mire Maiklas Dzeksonas?",
+    "ba": "Майкл джексон ҡасан вафат була?",
+    "es": "¿Cuándo murió Michael Jackson?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?date WHERE { <http://dbpedia.org/resource/Michael_Jackson> <http://dbpedia.org/ontology/deathDate> ?date }"
+  },
+  {
+   "id": "50",
+   "texts": {
+    "en": "What is the highest volcano in Africa?",
+    "de": "Wie heißt der höchste Vulkan in Afrika?",
+    "ru": "Какой вулкан Африки самый высокий?",
+    "uk": "Який найбільший вулкан в Африці?",
+    "be": "Самы высокі вулкан Афрыкі?",
+    "lt": "Pats auksciausias afrikos vulkanas ?",
+    "ba": "Африканың иң бейек вулкан?",
+    "es": "¿Cuál es el volcán más alto en África?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Volcano> ; <http://dbpedia.org/ontology/locatedInArea> ?area . ?area dct:subject dbc:Countries_in_Africa . ?uri <http://dbpedia.org/ontology/elevation> ?elevation } ORDER BY DESC(?elevation) LIMIT 1"
+  },
+  {
+   "id": "39",
+   "texts": {
+    "en": "Which poet wrote the most books?",
+    "de": "Welcher Dichter hat die meisten Bücher geschrieben?",
+    "ru": "Какой писатель написал больше всего книг?",
+    "uk": "Який поет написав найбільшу кількість книжок?",
+    "be": "Які паэт напісаў найбольшая колькасць кніг?",
+    "lt": "Kuris poetas yra parašęs daugiausiai knygų?",
+    "es": "¿Qué poeta ha escrito el mayor número de libros?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/occupation> <http://dbpedia.org/resource/Poet> . ?x <http://dbpedia.org/ontology/author> ?uri . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Book> . } ORDER BY DESC(COUNT(?x)) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "83",
+   "texts": {
+    "en": "Give me all gangsters from the prohibition era.",
+    "de": "Liste alle Gangster aus der Zeit der Prohibition auf.",
+    "ru": "Выдай мне всех гангстеров эпохи сухого закона.",
+    "uk": "Перерахуйте мені усіх гангстерів, які існували в часи Сухого закону.",
+    "be": "Пералічыце ўсіх гангстэраў з эпохі сухога закона.",
+    "lt": "Išvardykite visus draudimo eros gangsterius.",
+    "es": "Dame todos los mafiosos de la era de la prohibición."
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri dbo:occupation dbr:Gangster ; dct:subject dbc:Prohibition-era_gangsters }"
+  },
+  {
+   "id": "71",
+   "texts": {
+    "en": "Give me all spacecrafts that flew to Mars.",
+    "de": "Liste alle Rahmfahrzeuge auf, die zum Mars geflogen sind.",
+    "ru": "Выдай мне все космические аппараты летавшие на Марс.",
+    "uk": "Перерахуйте мені усі космічні апарати, які полетіли на Марс.",
+    "be": "Пералічыце ўсе касмічныя караблі, якія здзейснілі палёт на Марс.",
+    "lt": "Išvardykite visus erdvėlaivius, kurie skrido į Marsą",
+    "es": "¿Qué naves espaciales volaron a Marte?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dct: <http://purl.org/dc/terms/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?s WHERE { ?s dct:subject dbc:Mars_rovers ; rdf:type ?type FILTER ( ?type IN (dbo:Satellite, dbo:ArtificialSatellite) ) }"
+  },
+  {
+   "id": "213",
+   "texts": {
+    "en": "Show me all Czech movies.",
+    "de": "Liste alle tschechischen Filme auf.",
+    "ru": "Покажи мне все чешские фильмы.",
+    "uk": "Покажіть мені усі чеські фільми.",
+    "be": "Пералічыце ўсе чэшскія фільмы.",
+    "lt": "Išvardykite visus čekų filmus",
+    "es": "Muéstrame todas las películas Checas"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Film> ; <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/Czech_Republic> }"
+  },
+  {
+   "id": "209",
+   "texts": {
+    "en": "Give me all taikonauts.",
+    "de": "Liste alle Taikonauten auf.",
+    "ru": "Перечислите всех тайконавтов.",
+    "uk": "Перелічіть усіх тайконавтів.",
+    "be": "Назаві мне ўсіх кітайскіх касманаўтаў.",
+    "lt": "Duok man visus Kinijos astronautus.",
+    "es": "Dame todos los taikonautas."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { { ?uri a <http://dbpedia.org/ontology/Astronaut> ; <http://dbpedia.org/ontology/nationality> <http://dbpedia.org/resource/People's_Republic_of_China> } UNION { ?uri a <http://dbpedia.org/ontology/Astronaut> ; <http://dbpedia.org/ontology/nationality> <http://dbpedia.org/resource/China> } }"
+  },
+  {
+   "id": "105",
+   "texts": {
+    "en": "Which countries have more than ten volcanoes?",
+    "de": "Welche Länder haben mehr als 10 Vulkane?",
+    "ru": "В каких странах больше десяти вулканов?",
+    "uk": "Які країни мають понад 10 вулканів?",
+    "be": "Якія краіны маюць больш за дзесяць вулканаў?",
+    "lt": "Kuriose šalyse yra daugiau nei dešimt ugnikalnių?",
+    "es": "¿Qué países tienen más de diez volcanes?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x a <http://dbpedia.org/ontology/Volcano> ; <http://dbpedia.org/ontology/locatedInArea> ?uri . ?uri a <http://dbpedia.org/ontology/Country> } GROUP BY ?uri HAVING ( COUNT(?x) > 10 )"
+  },
+  {
+   "id": "52",
+   "texts": {
+    "en": "Give me all movies with Tom Cruise.",
+    "de": "Liste alle Filme mit Tom Cruise auf?",
+    "ru": "Перечислите все фильмы с Томом Крузом",
+    "uk": "Перелічіть усі фільми з Томом Крузом.",
+    "be": "Дай мне ўсе фільмы з удзелам Тома Круза.",
+    "lt": "Duok man visus Tomo Cruise'o filmus.",
+    "ba": "Том Круз булған фильмдарҙы һанап үтегеҙ. ",
+    "fr": "Donnez-moi tous les films de Tom Cruise.",
+    "es": "¿En qué películas participa Tom Cruise?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX onto: <http://dbpedia.org/ontology/> PREFIX prop: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { ?uri rdf:type onto:Film { ?uri prop:starring res:Tom_Cruise } UNION { ?uri onto:starring res:Tom_Cruise } OPTIONAL { ?uri rdfs:label ?string FILTER ( lang(?string) = \"en\" ) } }"
+  },
+  {
+   "id": "102",
+   "texts": {
+    "en": "When did Dracula's creator die?",
+    "de": "Wann ist der Erfinder von Dracula gestorben?",
+    "ru": "Когда умер создатель Дракулы?",
+    "uk": "Коли помер творець Дракули?",
+    "be": "Калі памёр аўтар Дракулы?",
+    "lt": "Kada mirė Drakulos autorius?",
+    "ba": "Автор дракула ҡасан вафат була?",
+    "es": "¿Cuándo murió el creador de Drácula?"
+   },
+   "gold_sparql": "SELECT DISTINCT xsd:date(?date) WHERE { <http://dbpedia.org/resource/Count_Dracula> <http://dbpedia.org/ontology/creator> ?x . ?x <http://dbpedia.org/ontology/deathDate> ?date. }"
+  },
+  {
+   "id": "21",
+   "texts": {
+    "en": "Who created English Wikipedia?",
+    "de": "Wer hat das englische Wikipedia entwickelt?",
+    "ru": "Кто создал английскую Википедию?",
+    "uk": "Хто створив англійську Вікіпедію?",
+    "be": "Хто стварыў англамоўную Вікіпедыю?",
+    "lt": "Kas sukūrė Vikipediją anglų kalba?",
+    "ba": "Англоязыктын википедиясын кем уйлап тапкан?",
+    "es": "¿Quién creó Wikipedia en inglés?"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?uri WHERE { <http://dbpedia.org/resource/Wikipedia> onto:author ?uri }"
+  },
+  {
+   "id": "34",
+   "texts": {
+    "en": "Give me all female German chancellors.",
+    "de": "Liste alle deutschen weiblichen Bundeskanzler auf.",
+    "ru": "Перечислите всех женщин-канцлеров Германии.",
+    "uk": "Перелічіть усіх німецьких канцлерів-жінок.",
+    "be": "Назаві мне ўсіх жанчын канцлераў Германіі?",
+    "lt": "Pasakyk man visas Vokietijos kancleres moteris?",
+    "ba": "Германия канцлеранын хатын кыздарын айт мина?",
+    "es": "¿Qué cancilleres de Alemania eran mujeres?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { res:Chancellor_of_Germany dbp:incumbent ?uri }"
+  },
+  {
+   "id": "145",
+   "texts": {
+    "en": "Who owns Aldi?",
+    "de": "Wem gehört Aldi?",
+    "ru": "Кто является владельцем Aldi?",
+    "uk": "Хто є власником Aldi?",
+    "be": "Каму належыць Альда?",
+    "lt": "Kam priklauso Aldi?",
+    "es": "¿Quién es el dueño de Aldi?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?uri WHERE { res:Aldi dbp:founders ?uri }"
+  },
+  {
+   "id": "154",
+   "texts": {
+    "en": "Which books were written by Danielle Steel?",
+    "de": "Welche Bücher hat Danielle Steel geschrieben?",
+    "ru": "Какие книги написала Даниэль Стил?",
+    "uk": "Які книги написала Даніела Стіл?",
+    "be": "Якія кнігі былі напісаныя Даніэлай Стыл?",
+    "lt": "Kokias knygas parašė Daniela Steele?",
+    "ba": "Ниндай китаптар язган Даниил Стил?",
+    "es": "¿Qué libros escribió Danielle Steel?"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX onto: <http://dbpedia.org/ontology/> SELECT ?uri WHERE { ?uri rdf:type onto:Book ; onto:author <http://dbpedia.org/resource/Danielle_Steel> }"
+  },
+  {
+   "id": "198",
+   "texts": {
+    "en": "Who was influenced by Socrates?",
+    "de": "Wer wurde von Socrates beeinflusst?",
+    "ru": "На кого Сократ оказал влияние?",
+    "uk": "На кого вплинув Сократ?",
+    "be": "На каго аказаў ўплыў Сакрат?",
+    "lt": "Kam padarė įtaką Sokratas?",
+    "es": "¿Quién fue influenciado por Sócrates?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/influencedBy> <http://dbpedia.org/resource/Socrates> }"
+  },
+  {
+   "id": "162",
+   "texts": {
+    "en": "How deep is Lake Chiemsee?",
+    "de": "Wie tief ist der Chiemsee",
+    "ru": "Насколько глубоко озеро Кимзе?",
+    "uk": "Яка глибина озера Хім?",
+    "be": "Якая глыбіня возера Кимзе?",
+    "lt": "Kokio gylio yra Chiemsee ežeras?",
+    "es": "¿Qué tan profundo es el lago Chiem?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?n WHERE { <http://dbpedia.org/resource/Chiemsee> <http://dbpedia.org/ontology/maximumDepth> ?n }"
+  },
+  {
+   "id": "212",
+   "texts": {
+    "en": "Which companies work in the aerospace industry as well as in medicine?",
+    "de": "Welche Unternehmen arbeiten sowohl in der Luft-und Raumfahrtindustrie als auch in der Medizin?",
+    "ru": "Какие компании работают и в аэрокосмической, и в медицинской сферах?",
+    "hy": "Ո՞ր ընկերություններն են աշխատում տիեզերական արդյունաբերության, ինչպես նաև բժշկության ոլորտում:",
+    "fr": "Quelles entreprises opèrent à la fois dans l'aérospatiale et la Médecine?",
+    "uk": "Які компанії працюють як у космічній, так і в медичній галузі?",
+    "be": "Якія кампаніі вядуць дзейнасць як у аэракасмічнай галіны, так і ў медыцыне?",
+    "lt": "Kurios įmonės veikia tiek aviacijos, tiek medicinos pramonėje?",
+    "ba": "Аэрокосмический хам медицина олкасен ниндай компаниялар алып бара?",
+    "es": "¿Qué empresas trabajan tanto en la industria aeroespacial como en la medicina?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri a dbo:Company ; dbo:industry dbr:Aerospace ; dbo:industry dbr:Medical }"
+  },
+  {
+   "id": "96",
+   "texts": {
+    "en": "Which professional surfers were born on the Philippines?",
+    "de": "Welche professionellen Surfer wurden auf den Philippinen geboren?",
+    "ru": "Какие профессиональные серферы родились на Филиппинах?",
+    "hy": "Ո՞ր պրոֆեսիոնալ սերֆերներն են ծնվել Ֆիլիպիններում:",
+    "fr": "Quels surfeurs professionnels sont nés aux Philippines?",
+    "uk": "Які професійні серфери народилися на Філіппінах?",
+    "be": "Якія прафесійныя серферы нарадзіліся на Філіпінах?",
+    "lt": "Kurie profesionalūs banglentininkai gimė Filipinuose?",
+    "ba": "Филлипинда ниндай профессионал йозойселар тыуган?",
+    "es": "¿Qué surfistas profesionales nacieron en las Filipinas?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri dbo:occupation dbr:Surfer ; dbo:birthPlace res:Philippines }"
+  },
+  {
+   "id": "40",
+   "texts": {
+    "en": "Who were the parents of Queen Victoria?",
+    "de": "Wer waren die Eltern von Königin Victoria?",
+    "ru": "Кто является родителями королевы Виктории?",
+    "hy": "Ովքե՞ր էին թագուհի Վիկտորիայի ծնողները:",
+    "fr": "Qui étaient les parents de la reine Victoria?",
+    "uk": "Хто були батьками Королеви Вікторії?",
+    "be": "Бацькі Каралевы Вікторыі?",
+    "lt": "Karalienės Viktorijos tėvai?",
+    "es": "¿Quiénes fueron los padres de la reina Victoria?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:Queen_Victoria dbo:parent ?uri }"
+  },
+  {
+   "id": "79",
+   "texts": {
+    "en": "Are there any castles in the United States?",
+    "de": "Gibt es Schlösser in den Vereinigten Staaten?",
+    "ru": "Есть ли замки в Соединенных Штатах?",
+    "hy": "ԱՄՆ-ում կա՞ն ամրոցներ:",
+    "fr": "Y a-t-il des serrures aux États-Unis?",
+    "uk": "Чи в Сполученних Штатах є якісь замки?",
+    "be": "Ці ёсць сярэднявечныя замкі ў Злучаных Штатах Амерыкі?",
+    "lt": "Ar Jungtinėse Amerikos Valstijose yra viduramžių pilių?",
+    "ba": "Америка Ҡушма Штаттарында урта быуат һарайҙары бармы?",
+    "es": "¿Hay castillos en los Estados Unidos?"
+   },
+   "gold_sparql": "PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> ASK WHERE { ?uri dct:subject dbc:Castles_in_the_United_States }"
+  },
+  {
+   "id": "141",
+   "texts": {
+    "en": "Which languages are spoken in Estonia?",
+    "de": "Welche Sprachen werden in Estland gesprochen?",
+    "ru": "На каких языках говорят в Эстонии?",
+    "hy": "Ո՞ր լեզուներն են խոսում Էստոնիայում:",
+    "fr": "Quelles langues sont parlées en Estonie?",
+    "uk": "Якими мовами розмоляють у Естонії?",
+    "be": "На якіх мовах размаўляюць у Эстоніі?",
+    "lt": "Kokiomis kalbomis kalbama Estijoje?",
+    "es": "¿Qué idiomas se hablan en Estonia?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/spokenIn> <http://dbpedia.org/resource/Estonia> }"
+  },
+  {
+   "id": "80",
+   "texts": {
+    "en": "Give me a list of all critically endangered birds.",
+    "de": "Geben Sie mir eine Liste aller gefährdeten Vögel.",
+    "ru": "Приведите список птиц, находящихся на грани исчезновения.",
+    "hy": "Տվեք ինձ բոլոր վտանգված թռչունների ցուցակը:",
+    "fr": "Donne-moi une liste de tous les oiseaux en voie de disparition.",
+    "uk": "Перерахуйте усіх птахів, які перебувають під загрозою винищення",
+    "be": "Пералічыце ўсе віды птушак на мяжы знікнення?",
+    "lt": "Išvardykite visas nykstančias paukščių rūšis?",
+    "ba": "Юғалыу сигендә торған бөтә ҡоштарҙы атап сығығыҙ.",
+    "es": "¿Qué aves están en peligro de extinción?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri ?p WHERE { ?uri rdf:type dbo:Bird { ?uri dbo:conservationStatus \"CR\" } UNION { ?uri dct:subject dbc:Critically_endangered_animals } }"
+  },
+  {
+   "id": "159",
+   "texts": {
+    "en": "Which countries are connected by the Rhine?",
+    "de": "Welche Länder verbindet der Rhein?",
+    "ru": "Через какие страны проходит Рейн?",
+    "hy": "Ո՞ր երկրներն է միանում Հռենոսը:",
+    "fr": "Quels pays relie le Rhin?",
+    "uk": "Які країни з'єднані Рейном?",
+    "be": "Якія краіны злучае рака Рэйн?",
+    "lt": "Kurias šalis jungia Reino upė?",
+    "ba": "Рейн йылғаһы ниндәй илдәрҙе тоташтыр?",
+    "es": "¿Qué países une el río Rin?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dbo: <http://dbpedia.org/ontology/> SELECT DISTINCT ?uri WHERE { {<http://dbpedia.org/resource/Rhine> dbo:country ?uri } UNION {dbr:Rhine dbp:country ?uri} }"
+  },
+  {
+   "id": "107",
+   "texts": {
+    "en": "Who was the father of Queen Elizabeth II?",
+    "de": "Wer war der Vater von Königin Elizabeth II.?",
+    "ru": "Кто был отцом Елизаветы II?",
+    "hy": "Ո՞վ էր Եղիսաբեթ II թագուհու հայրը:",
+    "fr": "Qui était le père de la reine Elizabeth II?",
+    "uk": "Хто був батьком Королеви Єлизавети ІІ?",
+    "be": "Хто быў бацькам Каралевы Елізаветыі?",
+    "lt": "Kas buvo karalienės Elžbietos II tėvas?",
+    "ba": "Королева Елизоветаның атаһы кем булған?",
+    "es": "¿Quién fue el padre de la reina Isabel II?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT * WHERE { res:Elizabeth_II dbo:parent ?uri . ?uri <http://xmlns.com/foaf/0.1/gender> \"male\"@en }"
+  },
+  {
+   "id": "163",
+   "texts": {
+    "en": "Give me all chemical elements.",
+    "de": "Gib mir alle chemischen Elemente.",
+    "ru": "Выдай мне все химические элементы.",
+    "hy": "Տվեք ինձ բոլիր քիմիական տարրերը:",
+    "fr": "Donne - moi tous les éléments chimiques.",
+    "uk": "Перерахуйте усі хімічні елементи",
+    "be": "Пералічыце ўсе хімічныя элементы?",
+    "lt": "Įvardinkite visus cheminius elementus",
+    "ba": "Бөтә химик элементтарҙы атап сығығыҙ",
+    "es": "Dame todos los elementos químicos."
+   },
+   "gold_sparql": "PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX owl: <http://www.w3.org/2002/07/owl#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type owl:Thing ; dct:subject dbc:Chemical_elements }"
+  },
+  {
+   "id": "211",
+   "texts": {
+    "en": "Give me all American presidents of the last 20 years.",
+    "de": "Geben Sie mir alle amerikanischen Präsidenten der letzten 20 Jahre.",
+    "ru": "Перечислите всех президентов Америки за последние 20 лет.",
+    "hy": "Տվեք ինձ վերջին 20 տարվա Ամերիկայի բոլոր նախագահներին:",
+    "fr": "Donne-moi tous les présidents Américains des 20 dernières années.",
+    "uk": "Перерахуйте мені усіх американських президентів за останні 20 років",
+    "be": "Пералічыце ўсіх амерыканскіх прэзідэнтаў за апошнія 20 гадоў.",
+    "lt": "Įvardinkite visus Amerikos prezidentus per paskutinius 20 metu",
+    "ba": "Һуңғы 20 йыл эсендәге америка президенттарын һанап сығығыҙ.",
+    "es": "¿Quiénes fueron presidentes de Estados Unidos en los últimos 20 años?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type dbo:Person ; dct:subject dbc:Presidents_of_the_United_States ; dbo:activeYearsEndDate ?termEnd FILTER ( ( year(now()) - year(?termEnd) ) <= 20 ) }"
+  },
+  {
+   "id": "51",
+   "texts": {
+    "en": "When is the movie Worst Case Scenario going to be in cinemas in the Netherlands?",
+    "de": "Wann wird der Film Worst Case Scenario in den Niederlanden ins Kino kommen?",
+    "ru": "Когда фильм \"Хуже быть не могло\" выйдет в кинотеатрах Нидерландов?",
+    "uk": "Коли фільм \"найгірший сценарій\" з'явиться в кінотеатрах Нідерландів?",
+    "lt": "Kada bus rodomas filmas “Blogiausias svenarijus” kinoteatrose Niderlanduose?",
+    "be": "Калі фільм \"горшы сцэнар\" выйдзе ў кіно ў Нідэрландах?",
+    "es": "¿Cuándo se estrena la película Worst Case Scenario en los Países Bajos?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX foaf: <http://xmlns.com/foaf/0.1/> SELECT DISTINCT ?rel WHERE { <http://dbpedia.org/resource/Worst_Case_Scenario_(film)> ?p ?o ; dbo:releaseDate ?rel FILTER contains(lcase(str(?o)), \"netherlands\") }"
+  },
+  {
+   "id": "144",
+   "texts": {
+    "en": "Whom did Lance Bass marry?",
+    "de": "Wen hat Lance Bass geheiratet?",
+    "ru": "На ком женился Лэнс Басс?",
+    "uk": "На кому одружився Ланс Басс?",
+    "lt": "Su kuo vedė Lance'as Bassas?",
+    "be": "На кім жанаты Ланс Бас?",
+    "ba": "Ланс Басс кемгә өйләнгән?",
+    "es": "¿Con quién se casó Lance Bass?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { {<http://dbpedia.org/resource/Lance_Bass> dbo:spouse ?uri} UNION {?uri dbo:spouse <http://dbpedia.org/resource/Lance_Bass>} }"
+  },
+  {
+   "id": "167",
+   "texts": {
+    "en": "Which subsidiary of TUI Travel serves both Glasgow and Dublin?",
+    "de": "Welche Tochtergesellschaft von TUI Travel bedient Glasgow und Dublin?",
+    "ru": "Какое дочернее предприятие компании TUI Travel обслуживает Глазго и Дублин?",
+    "uk": "Яка дочірня компанія TUI Travel обслуговує Глазго та Дублін?",
+    "lt": "Kuris TUI padalinys aptarnauja ir Glazge, ir Dubline?",
+    "be": "Які філіял турфірмы TUI абслугоўвае і Глазга і Дублін?",
+    "es": "¿Qué subsidiario de TUI Travel opera tanto en Glasgow y en Dublín?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/TUI_Travel> <http://dbpedia.org/ontology/subsidiary> ?uri . ?uri <http://dbpedia.org/ontology/targetAirport> <http://dbpedia.org/resource/Glasgow_International_Airport> ; <http://dbpedia.org/ontology/targetAirport> <http://dbpedia.org/resource/Dublin_Airport> }"
+  },
+  {
+   "id": "131",
+   "texts": {
+    "en": "What languages are spoken in Pakistan?",
+    "de": "Welche Sprachen werden in Pakistan gesprochen?",
+    "ru": "На каких языках говорят в Пакистане?",
+    "uk": "Якими мовами говорять в Пакистані?",
+    "lt": "Kokiomis kalbomis kalbama Pakistane?",
+    "be": "На якіх мовах размаўляюць у Пакістане?",
+    "ba": "Пакистанда ниндәй телдә һөйләшә?",
+    "es": "¿Qué idiomas se hablan en Pakistán?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Pakistan> <http://dbpedia.org/ontology/language> ?uri }"
+  },
+  {
+   "id": "120",
+   "texts": {
+    "en": "Who is the daughter of Bill Clinton married to?",
+    "de": "Mit wem ist die Tochter von Bill Clinton verheiratet?",
+    "ru": "За кем замужем дочь Билла Клинтона?",
+    "uk": "За ким заміжня дочка Білла Клінтона?",
+    "lt": "Su kuo ištekėjusi Billo Clintono dukra?",
+    "be": "За кім замужам дачка біла Клінтана?",
+    "es": "¿Con quién está casada la hija de Bill Clinton?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { dbr:Bill_Clinton dbo:child ?child . ?child dbo:spouse ?uri . ?uri rdfs:label ?string }"
+  },
+  {
+   "id": "164",
+   "texts": {
+    "en": "Who was on the Apollo 11 mission?",
+    "de": "Wer hat an der Apollo 11-Mission teilgenommen?",
+    "ru": "Кто учавствовал в миссии Аполлон-11?",
+    "uk": "Хто був на місії \"Аполлон-11\"?",
+    "lt": "Kas dalyvavo „Apollo 11“ misijoje?",
+    "be": "Хто быў у складзе місіі Апалон 11?",
+    "es": "¿Quién estuvo en la misión Apolo 11?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Apollo_11> <http://dbpedia.org/property/crewMembers> ?uri }"
+  },
+  {
+   "id": "88",
+   "texts": {
+    "en": "What is the wavelength of Indigo?",
+    "de": "Welche Wellenlänge hat Indigo?",
+    "ru": "Какова длина волны цвета Индиго?",
+    "uk": "Яка довжина хвилі у індиго?",
+    "lt": "Koks yra Indigo spalvos bangos ilgis?",
+    "be": "Якая даўжыня хвалі колеру Індыга?",
+    "ba": "Ниндәй төҫкә тулҡын оҙонлоғо Индиго?",
+    "es": "¿Cuál es la longitud de onda de Índigo?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT ?n WHERE { dbr:Indigo dbo:wavelength ?n }"
+  },
+  {
+   "id": "151",
+   "texts": {
+    "en": "Give me all B-sides of the Ramones.",
+    "de": "Liste mir alle B-Seiten der Ramones auf.",
+    "ru": "Перечислите все Б стороны ггруппы Ramones.",
+    "uk": "Дайте мені всі бі-сайди Ramones.",
+    "lt": "Išvardykite visas Ramoneso B puses.",
+    "be": "Укажыце ўсе б-сайды групы Рамонас",
+    "ba": "Ramones группаһының бөтә Б яҡтарын һанап бирегеҙ.",
+    "fr": "Donnez-moi toutes les faces B des Ramones.",
+    "es": "Dame todos los lados B de los Ramones."
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?string WHERE { ?x dbo:musicalArtist res:Ramones ; dbo:bSide ?string }"
+  },
+  {
+   "id": "63",
+   "texts": {
+    "en": "Who was called Scarface?",
+    "de": "Wer wurde Scarface genannt?",
+    "ru": "Кого звали Лицо со шрамом?",
+    "uk": "Кого називали обличчя зі шрамом?",
+    "lt": "Kas buvo vadinamas „Scarface“?",
+    "be": "Каго звалі \"Тварам са шрамам\"?",
+    "ba": "Исемең кем \"шам менән Кеше\"?",
+    "es": "¿Quién se llamaba Caracortada?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT ?uri WHERE { ?uri dbo:alias ?alias FILTER contains(lcase(?alias), \"scarface\") }"
+  },
+  {
+   "id": "27",
+   "texts": {
+    "en": "Which rivers flow into the North Sea?",
+    "de": "Welche Flüsse münden in die Nordsee?",
+    "ru": "Какие реки впадают в Северное Море?",
+    "uk": "Які річки впадають в Північне море?",
+    "lt": "Kokios upės įteka į Šiaurės jūrą?",
+    "be": "Якія рэкі ўпадаюць у Паўночнае Мора?",
+    "ba": "Төньяҡ диңгеҙгә ҡойоусы йылғалар ниндәй?",
+    "es": "¿Qué ríos desembocan en el Mar del Norte?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/River> ; <http://dbpedia.org/ontology/riverMouth> <http://dbpedia.org/resource/North_Sea> }"
+  },
+  {
+   "id": "156",
+   "texts": {
+    "en": "Where is Fort Knox located?",
+    "de": "Wo liegt Fort Knox?",
+    "ru": "Где расположен Форт Нокс?",
+    "uk": "Де знаходиться Форт-Нокс?",
+    "be": "Дзе знаходзіцца Форт-Нокс?",
+    "lt": "Kur yra Fort Noksas",
+    "es": "¿Dónde se encuentra ubicado Fort Knox?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Fort_Knox> <http://dbpedia.org/ontology/location> ?uri. ?uri a <http://dbpedia.org/ontology/Place>. }"
+  },
+  {
+   "id": "207",
+   "texts": {
+    "en": "Which daughters of British earls died at the same place they were born at?",
+    "de": "Welche Töchter Britischer Grafen starben am gleichen Ort, an dem sie geboren wurden?",
+    "ru": "Какие из дочерей британских графов умерли там же, где и родились?",
+    "uk": "Які дочки британських графів померли в тому самому місці, де народилися?",
+    "be": "Хто з дачок брытанскіх графаў памёр там жа, дзе нарадзіўся?",
+    "lt": "Kuri iš britų grafų dukterų mirė toje pačioje vietoje, kur gimė?",
+    "es": "¿Qué hijas de condes británicos murieron en el mismo lugar donde nacieron?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX yago: <http://dbpedia.org/class/yago/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type yago:WikicatDaughtersOfBritishEarls ; dbo:birthPlace ?x ; dbo:deathPlace ?y FILTER ( ?x = ?y ) }"
+  },
+  {
+   "id": "24",
+   "texts": {
+    "en": "How many emperors did China have?",
+    "de": "Wie viele Kaiser hatte China?",
+    "ru": "Сколько всего императоров было в Китае?",
+    "uk": "Скільки імператорів було у Китаю?",
+    "be": "Колькі ў Кітаі было імператараў?",
+    "ba": "Ҡытай императоры ниндәй булды?",
+    "es": "¿Cuántos emperadores tuvo China?"
+   },
+   "gold_sparql": "SELECT COUNT(DISTINCT ?uri AS ?uri) WHERE { ?uri <http://dbpedia.org/property/title> <http://dbpedia.org/resource/Emperor_of_China> . }"
+  },
+  {
+   "id": "133",
+   "texts": {
+    "en": "What are the names of the Teenage Mutant Ninja Turtles?",
+    "de": "Wie heißen die Teenage Mutant Ninja Turtles?",
+    "ru": "Какие имена у черепашек-ниндзя?",
+    "uk": "Як звуть Черепашок-Ніндзя?",
+    "be": "Як клічуць Чарапашак-Ніндзя?",
+    "ba": "Черепашка-Ниндзя исемең нисек?",
+    "es": "¿Cuáles son los nombres de las Tortugas Ninja?"
+   },
+   "gold_sparql": "PREFIX foaf:<http://xmlns.com/foaf/0.1/> SELECT DISTINCT ?s WHERE { <http://dbpedia.org/resource/Teenage_Mutant_Ninja_Turtles> <http://dbpedia.org/property/members> ?x . ?x foaf:givenName ?s }"
+  },
+  {
+   "id": "103",
+   "texts": {
+    "en": "Where does Piccadilly start?",
+    "de": "Wo fängt Piccadilly an?",
+    "ru": "Где начинается Пикадилли?",
+    "uk": "Де починається Пікаділлі?",
+    "be": "Дзе пачынаецца вуліца Пікадзілі?",
+    "ba": "Пикадилли урамы ҡайҙа башлана?",
+    "es": "¿Dónde empieza Piccadilly?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/routeStart> <http://dbpedia.org/resource/Piccadilly> }"
+  },
+  {
+   "id": "165",
+   "texts": {
+    "en": "What is the name of the university where Obama's wife studied?",
+    "de": "Wie heißt die Universität, in der Obamas Ehefrau studiert hat?",
+    "ru": "В каком университет училась жена Обамы?",
+    "uk": "Як називається університет, де навчалася дружина Барака Обами?",
+    "be": "Як называецца універсітэт, дзе вучылася жонка Абамы?",
+    "ba": "Университеты тип атала, ҡатыны Обама ҡайҙа уҡырды?",
+    "es": "¿En qué universidad estudió la esposa de Obama?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?s WHERE { <http://dbpedia.org/resource/Barack_Obama> <http://dbpedia.org/ontology/spouse> ?x . ?x <http://dbpedia.org/ontology/almaMater> ?s }"
+  },
+  {
+   "id": "108",
+   "texts": {
+    "en": "When did Paraguay proclaim its independence?",
+    "de": "Wann hat Paraguay seine Unabhängigkeit erklärt?",
+    "ru": "Когда Парагвай объявил свою независимость?",
+    "uk": "Коли Парагвай проголосив свою незалежність?",
+    "be": "Калі была абвешчана незалежнасць Парагвая?",
+    "es": "¿Cuándo proclamó su independencia Paraguay?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?date WHERE { <http://dbpedia.org/resource/Paraguay> <http://dbpedia.org/ontology/foundingDate> ?date }"
+  },
+  {
+   "id": "15",
+   "texts": {
+    "en": "How short is the shortest active NBA player?",
+    "de": "Wie klein ist der kleinste, aktive NBA-Spieler?",
+    "ru": "Самый низкий рост действующего игрока NBA?",
+    "uk": "Який зріст найнижчого активного гравця НБА?",
+    "be": "Які рост самага маленькага дзеючага гульца NBA?",
+    "lt": "Kokio ūgio yra mažiausias aktyvus NBA žaidėjas?",
+    "es": "¿Cuánto mide el jugador activo más bajo de la NBA?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?n WHERE { ?x a <http://dbpedia.org/ontology/BasketballPlayer> ; <http://dbpedia.org/ontology/league> <http://dbpedia.org/resource/National_Basketball_Association> ; <http://dbpedia.org/ontology/height> ?n FILTER NOT EXISTS { ?x <http://dbpedia.org/ontology/activeYearsEndYear> ?d } } ORDER BY ASC(?n) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "45",
+   "texts": {
+    "en": "Where did Abraham Lincoln die?",
+    "de": "Wo starb Abraham Lincoln?",
+    "ru": "Когда умер Абрахам Линкольн?",
+    "uk": "Де помер Авраам Лінкольн?",
+    "be": "Дзе памёр Абрагам Лінкальн? ",
+    "lt": "Kur mire Abraomas Linkolnas",
+    "ba": "Авраам Линкольн ҡайҙа үлгән?",
+    "fr": "Où est décédé Abraham Lincoln ?",
+    "es": "¿Dónde murió Abrahan Lincoln?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT DISTINCT ?uri WHERE { res:Abraham_Lincoln dbo:deathPlace ?uri }"
+  },
+  {
+   "id": "82",
+   "texts": {
+    "en": "When was Jack Wolfskin founded?",
+    "de": "Wann wurde Jack Wolfskin gegründet?",
+    "ru": "Когда был основан Jack Wolfskin?",
+    "uk": "Коли був заснований Jack Wolfskin?",
+    "be": " Калі была створана кампанія Jack Wolfskin?",
+    "ba": "Компания Jack Wolfskin ҡасан ижад ителгән?",
+    "es": "¿Cuándo se fundó Jack Wolfskin?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT xsd:date(?year) WHERE { res:Jack_Wolfskin dbo:foundingYear ?year }"
+  },
+  {
+   "id": "9",
+   "texts": {
+    "en": "In which city is the headquarter of Air China?",
+    "de": "In welcher Stadt hat Air China ihren Unternehmenssitz?",
+    "ru": "В каком городе находится штаб-квартира Air China?",
+    "uk": "В якому місці знаходиться штаб-квартира Air China?",
+    "be": "У якiм горадзе знаходзiцца штаб-кватэра Air China?",
+    "es": "¿En qué ciudad está la sede de Air China?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Air_China> <http://dbpedia.org/ontology/headquarter> ?uri . ?uri a <http://dbpedia.org/class/yago/City108524735> }"
+  },
+  {
+   "id": "201",
+   "texts": {
+    "en": "What is the founding year of the brewery that produces Pilsner Urquell?",
+    "de": "Wann wurde die Brauerei, die Pilner Urquell braut, gegründet?",
+    "ru": "В каком году была основана пивоварня, производящая Pilsner Urquell?",
+    "uk": "Який рік заснування пивоварні, що виробляє Pilsner Urquell?",
+    "be": "У якiм годзе быў заснаваны бровар, якi вырабляе Pilsner Urquell?",
+    "lt": "Kada buvo įkurta Pilsner Urquell alaus darykla?",
+    "es": "¿En qué año fue fundada la cervecería que produce Pilsner Urquell?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> SELECT DISTINCT xsd:date(?num) WHERE { <http://dbpedia.org/resource/Pilsner_Urquell> <http://dbpedia.org/property/brewery> ?uri . ?uri dbo:foundingYear ?num }"
+  },
+  {
+   "id": "171",
+   "texts": {
+    "en": "When did the Boston Tea Party take place?",
+    "de": "Wann war die Boston Tea Party?",
+    "ru": "Когда произошло Бостонское чаепитие?",
+    "uk": "Коли відбулося Бостонське чаювання?",
+    "be": "Калi адбылося Бостанскае чаяванне?",
+    "lt": "Kada prasidėjo Bostono arbatos vakarėlis?",
+    "ba": "бостон сэй эсеуе кайсан башланган?",
+    "es": "¿Cuándo tuvo lugar el Motín del té?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?d WHERE { <http://dbpedia.org/resource/Boston_Tea_Party> <http://dbpedia.org/property/date> ?d }"
+  },
+  {
+   "id": "182",
+   "texts": {
+    "en": "Which animals are critically endangered?",
+    "de": "Welche Tiere sind stark gefährdet?",
+    "ru": "Какие животные находятся под угрозой исчезновения?",
+    "uk": "Які тварини знаходяться під загрозою винищення?",
+    "be": "Якiя жывёлы знаходзяцца пад пагрозай знiкнення?",
+    "lt": "Kokių rūšių gyvūnai yra ant išnykimo ribos?",
+    "ba": "Кайсы хайуандар югалыу кырында?",
+    "es": "¿Qué animales están en peligro crítico de extinción?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Animal> ; <http://dbpedia.org/ontology/conservationStatus> \"CR\" }"
+  },
+  {
+   "id": "13",
+   "texts": {
+    "en": "Which politicians were married to a German?",
+    "de": "Welche Politiker waren mit einem Deutschen verheiratet?",
+    "ru": "Какие политики были женаты на немках?",
+    "uk": "Які політики були одружені з німцями?",
+    "be": "Якiя палiтыкi былi ў шлюбе з немкамi?",
+    "lt": "Kurie politikai turėjo vokiečių kilmės žmonas?",
+    "ba": "кайсы сэясэтселэрсен катындары герман ягыннан?",
+    "es": "¿Qué políticos estuvieron casados con una persona alemana?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Politician> ; <http://dbpedia.org/ontology/spouse> ?spouse { ?spouse <http://dbpedia.org/ontology/birthPlace> <http://dbpedia.org/resource/Germany> } UNION { ?spouse <http://dbpedia.org/ontology/birthPlace> ?p . ?p <http://dbpedia.org/ontology/country> <http://dbpedia.org/resource/Germany> } }"
+  },
+  {
+   "id": "114",
+   "texts": {
+    "en": "How big is the earth's diameter?",
+    "de": "Wie groß ist der Durchmesser der Erde?",
+    "ru": "Насколько велик диаметр Земли?",
+    "uk": "Який діаметр Землі?",
+    "be": "Колькi складае дыяметр Зямлi?",
+    "lt": "Koks yra Žemės skersmuo?",
+    "ba": "Ерзен диаметры купме?",
+    "es": "¿Qué tan grande es el diámetro de la tierra?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT (( xsd:double(?radius) * 2 ) AS ?diameter) WHERE { res:Earth dbo:meanRadius ?radius }"
+  },
+  {
+   "id": "92",
+   "texts": {
+    "en": "Is the wife of President Obama called Michelle?",
+    "de": "Heißt die Ehefrau von Präsident Obama Michelle?",
+    "ru": "Жену Президента Обамы зовут Мишель?",
+    "uk": "Звуть чи дружину президента Обама Мішель?",
+    "be": "Жонку прэзiдэнта Абамы клiчуць Мiшэль?",
+    "lt": "Ar prezidento Obamos žmona Michelle?",
+    "ba": "Обаманын катынынын исеме Мишель?",
+    "fr": "L'épouse du président Obama s'appelle-t-elle Michelle ?",
+    "es": "¿La esposa del presidente Obama se llama Michelle?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX onto: <http://dbpedia.org/ontology/> ASK WHERE { res:Barack_Obama onto:spouse ?spouse . ?spouse rdfs:label ?name FILTER regex(?name, \"Michelle\") }"
+  },
+  {
+   "id": "194",
+   "texts": {
+    "en": "Which U.S. state has the abbreviation MN?",
+    "de": "Welcher US-Bundesstaat hat die Abkürzung MN?",
+    "ru": "Какой штат США имеет аббревиатуру MN?",
+    "uk": "Який штат Сполучених Штатів має абревіатуру MN?",
+    "be": "Якi штат ЗША мае абрэвiятуру MN?",
+    "lt": "Kuri JAV valstija turi sutrumpintą pavadinimą MN?",
+    "ba": "MN аҡш штаттары ҡыҫҡартылған атамаһы ниндәй булған?",
+    "es": "¿Qué estado americano tiene la abreviación MN?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a yago:WikicatStatesOfTheUnitedStates ; <http://dbpedia.org/property/postalabbreviation> \"MN\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString> }"
+  },
+  {
+   "id": "175",
+   "texts": {
+    "en": "When did Muhammad die?",
+    "de": "Wann starb Muhammad?",
+    "ru": "Когда умер пророк Мухаммед?",
+    "uk": "Коли помер Магомет?",
+    "be": "Калi памёр Магамет?",
+    "lt": "Kada mirė Mahometas?",
+    "ba": "Мөхәммәт ҡасан вафат була?",
+    "es": "¿Cuándo falleció Muhammad?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT xsd:date(?date) WHERE { res:Muhammad dbo:deathDate ?date }"
+  },
+  {
+   "id": "26",
+   "texts": {
+    "en": "What is the atmosphere of the Moon composed of?",
+    "de": "Woraus besteht die Atmosphäre vom Mond?",
+    "ru": "Из чего состоит атмосфера Луны?",
+    "uk": "З чого складається атмосфера Місяця?",
+    "be": "Якi склад мае атмасфера Месяца?",
+    "lt": "Iš ko sudaryta mėnulio atmosfera?",
+    "ba": "Айзын атмосферахы нэмэнэн тора?",
+    "es": "¿De qué se compone la atmósfera de la Luna?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Moon> <http://dbpedia.org/property/atmosphereComposition> ?uri }"
+  },
+  {
+   "id": "60",
+   "texts": {
+    "en": "Who is the governor of Texas?",
+    "de": "Wer ist der Gouverneur von Texas?",
+    "ru": "Кто является губернатором Техаса?",
+    "uk": "Хто є губернатором Техасу?",
+    "be": "Хто губернатар Тэхаса?",
+    "lt": "Kas yra Teksaso gubernatorius?",
+    "ba": "Техас губернаторы кем?",
+    "es": "¿Quién es el gobernador de Texas?"
+   },
+   "gold_sparql": "PREFIX res: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT DISTINCT ?string WHERE { res:Texas dbp:governor ?string }"
+  },
+  {
+   "id": "110",
+   "texts": {
+    "en": "Which movies did Kurosawa direct?",
+    "de": "Bei welchen Filmen hat Kurosawa Regie geführt?",
+    "ru": "Какие фильмы режессировол Куросава?",
+    "uk": "Які фільми зняв Куросава?",
+    "be": "Якія фільмы зрэжысаваў Курасава?",
+    "lt": "Kokius filmus režisavo Kurosawa?",
+    "ba": "Куросава кайхы фильмдарзын режиссеры?",
+    "es": "¿Qué películas ha dirigido Kurosawa?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT ?uri WHERE { ?uri rdf:type dbo:Film ; dbo:director res:Akira_Kurosawa }"
+  },
+  {
+   "id": "206",
+   "texts": {
+    "en": "What was the name of the famous battle in 1836 in San Antonio?",
+    "de": "Wie hieß die berühmte Schlacht 1836 in San Antonia?",
+    "ru": "Под каким названием известна битва 1836 года в Сан Антонио?",
+    "uk": "Як називалася знаменита битва в 1836 році в Сан-Антоніо?",
+    "be": "Як называецца знакамітая бітва 1836 года ў Сан-Антоніа?",
+    "lt": "Kaip vadinasi garsusis 1836 m. mūšis San Antonijuje?",
+    "ba": "Сае-Антонио янында 1836 йылда булған арнаҡлы яу нисек атала?",
+    "es": "¿Cuál es el nombre de la famosa batalla en San Antonio en 1836?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbr: <http://dbpedia.org/resource/> SELECT ?uri WHERE { ?uri a dbo:MilitaryConflict ; dbo:place dbr:San_Antonio ; dbo:date ?date FILTER ( ?date > \"1835-12-31T00:00:00Z\"^^xsd:dateTime ) FILTER ( ?date <= \"1836-12-31T00:00:00Z\"^^xsd:dateTime ) }"
+  },
+  {
+   "id": "97",
+   "texts": {
+    "en": "Give me the official websites of actors of the television show Charmed.",
+    "de": "Zeige mir die offiziellen Internetzeiten der Schauspieler, die bei Charmed mitgespielt haben.",
+    "ru": "Перечислите все адреса официальных сайтов актеров телевизионного сериала Очарованные.",
+    "uk": "Перерахуйте мені офіційні веб-сайти акторів серіалу \"Всі жінки відьми\".",
+    "be": "Назаві мне афіцыйны сайт акцёраў тэлевізійнага шоу \"Зачараваныя\"",
+    "lt": "Nurodykite oficialią televizijos laidos „Charmed“ dalyvių svetainę",
+    "ba": "Мин актер тип аталған телевизион шоу рәсми сайтында \"Зачарованные\"",
+    "es": "Dame las páginas web oficiales de los actores de programa de televisión Charmed"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX onto: <http://dbpedia.org/ontology/> SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Charmed> onto:starring ?actors . ?actors foaf:homepage ?uri }"
+  },
+  {
+   "id": "20",
+   "texts": {
+    "en": "How many calories does a baguette have?",
+    "de": "Wie viele Kalorien hat ein Baguette?",
+    "ru": "Сколько калорийв багете?",
+    "uk": "Скільки калорій містить багет?",
+    "be": "Колькі калорый ў багаце?",
+    "lt": "Kiek kalorijų yra bagete?",
+    "ba": "Калория багет буламы ни?",
+    "es": "¿Cuántas calorías tiene una baguette?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?n WHERE { <http://dbpedia.org/resource/Baguette> <http://dbpedia.org/property/calories> ?n }"
+  },
+  {
+   "id": "169",
+   "texts": {
+    "en": "Give me all libraries established before 1400.",
+    "de": "Liste alle Bibliotheken auf, die von 1400 gegründet wurden.",
+    "ru": "Перечислите все библиотеки, основанные ранее 1400 года.",
+    "uk": "Назвіть мені усі бібліотеки, створені до 1400 року.",
+    "be": "Назаві мне ўсе бібліятэкі заснаваныя да 1400 года.",
+    "lt": "Pasakyk man visas bibliotekas, įsteigtas iki 1400 m.",
+    "ba": "Мин 1400 йыл ойоштороуға тиклем бөтә китапханаһы тип атала.",
+    "es": "¿Qué librerías fueron construidas antes de 1400?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri a <http://dbpedia.org/ontology/Library> ; <http://dbpedia.org/property/established> ?year FILTER ( ?year < 1400 ) }"
+  },
+  {
+   "id": "38",
+   "texts": {
+    "en": "Give me all Frisian islands that belong to the Netherlands.",
+    "de": "Liste alle friesischen Inseln auf, die zu den Niederlanden gehören.",
+    "ru": "Перечислите все Фризские острова, принадлежащие Нидерландам",
+    "uk": "Назвіть мені усі Фризькі острови, які належать до Нідерландів.",
+    "be": "Пералічы мне ўсе Фрызскія астравы, якія належаць Нідэрландам",
+    "lt": "Pasakyk man visas Nyderlandams priklausančias Fryzų salas",
+    "ba": "Нидерландыға кергән бөтә Фриз утрауҙарын атап сыҡ миңә ",
+    "es": "¿Qué islas pertenecientes a las islas Frisias son parte de los Países Bajos?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX yago: <http://dbpedia.org/class/yago/> PREFIX res: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type yago:WikicatFrisianIslands ; dbo:country res:Netherlands }"
+  },
+  {
+   "id": "192",
+   "texts": {
+    "en": "Which museum exhibits The Scream by Munch?",
+    "de": "Welches Museum stellt Der Schrei von Munch aus?",
+    "ru": "В каком музее выставлена картина Мунка «Крик»?",
+    "uk": "У якому музеї виставлена картина \"Крик\" Мунка?",
+    "be": "У якім музеі выстаўлены \"Крык\" Мунка?",
+    "lt": "Kuriame muziejuje eksponuojamas Muncho „Klyksmas“?",
+    "ba": "Ниндәй музейында ҡуйылған \"Крик\" Мунок?",
+    "es": "¿En qué museo está en exhibición el Grito de Munch?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:The_Scream dbo:museum ?uri }"
+  },
+  {
+   "id": "78",
+   "texts": {
+    "en": "When was the De Beers company founded?",
+    "de": "Wann wurde De Beers gegründet?",
+    "ru": "Когда была основана компания De Beers?",
+    "uk": "Коли була заснована компанія \"De Beers\"?",
+    "be": "У якім годзе заснавана кампанія \"Дэ Бірс\"?",
+    "lt": "Kuriais metais buvo įkurtas „De Beers“?",
+    "ba": "Ниндәй йылда нигеҙ компания \"Де Бирс\"?",
+    "es": "¿Cuándo se fundó la empresa De Beers?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT xsd:date(?date) WHERE { res:De_Beers dbo:foundingYear ?date }"
+  },
+  {
+   "id": "19",
+   "texts": {
+    "en": "Who became president after JFK died?",
+    "de": "Wer wurde Präsident, nachdem JFK starb?",
+    "ru": "Кто стал президентом после Джона Кеннеди?",
+    "uk": "Хто став президентом після смерті Джона Ф.Кеннеді?",
+    "be": "Хто стаў прэзідэнтам пасля смерці Джона Франкліна Кэнэдзі?",
+    "lt": "Kas tapo prezidentu po Johno Franklino Kennedy mirties?",
+    "ba": "Джон Франклина Кеннединың үлеменән һуң кем президент булған?",
+    "es": "¿Quién asumió el cargo de presidente luego de la muerte de JFK?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/John_F._Kennedy> <http://dbpedia.org/property/presidentEnd> ?x . ?uri <http://dbpedia.org/property/presidentStart> ?x; a <http://dbpedia.org/ontology/Person>. }"
+  },
+  {
+   "id": "190",
+   "texts": {
+    "en": "Who are the parents of the wife of Juan Carlos I?",
+    "de": "Wer sind die Eltern der Ehefrau von Juan Carlos I?",
+    "ru": "Кто является родителями жены Хуана Карлоса I?",
+    "uk": "Хто є батьками дружини Хуана Карлоса І?",
+    "be": "Хто з'яўляецца бацькамі жонкі Хуана Карласа I?",
+    "lt": "Kas yra Chuano Karloso I žmonos tėvai?",
+    "ba": "Хуан Карлос I ҡыҙҙың ата-әсәһе кем булған?",
+    "es": "¿Quiénes son los padres de la esposa de Juan Carlos I?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { res:Juan_Carlos_I_of_Spain dbo:spouse ?x . ?x dbo:parent ?uri }"
+  },
+  {
+   "id": "174",
+   "texts": {
+    "en": "Who is the novelist of the work a song of ice and fire?",
+    "de": "Wer ist der Autor von Das Lied von Feuer und Eis?",
+    "ru": "Кто является автором \"Песни льда и пламени\"?",
+    "uk": "Хто є автором серії романів \"Пісня льоду й полум'я\"?",
+    "be": "Хто з'яўляецца аўтарам твора “Песня лёду і полымя”?",
+    "lt": "Kas yra Ledo ir ugnies dainos autorius?",
+    "ba": "Кем әҫәрҙәр авторы була, «боҙ һәм ялҡын йыры»?",
+    "es": "¿Qué novelista escribió Canción de hielo y fuego?"
+   },
+   "gold_sparql": "PREFIX dbr: <http://dbpedia.org/resource/> PREFIX dbp: <http://dbpedia.org/property/> SELECT ?Novelist WHERE { dbr:A_Song_of_Ice_and_Fire dbp:author ?Novelist }"
+  },
+  {
+   "id": "189",
+   "texts": {
+    "en": "In which studio did the Beatles record their first album?",
+    "de": "In welchem Studio haben die Beatles ihr erstes Album aufgenommen?",
+    "ru": "В какой студии Битлз записали их первый альбом?",
+    "uk": "У якій студії The Beatles записали свій перший альбом?",
+    "be": "У якой студыі Beatles запісалі першы альбом?",
+    "lt": "Kur „The Beatles“ įrašė savo pirmąjį albumą?",
+    "ba": "Тәүге альбомын яҙҙырып студияһы Beatles ниндәй?",
+    "es": "¿En qué estudio grabaron los Beatles su primer álbum?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbp: <http://dbpedia.org/property/> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX db: <http://dbpedia.org/> SELECT ?studio WHERE { ?album dbo:artist dbr:The_Beatles ; rdf:type dbo:Album ; dbo:releaseDate ?date ; dbp:studio ?studio } ORDER BY ASC(?date) LIMIT 1"
+  },
+  {
+   "id": "152",
+   "texts": {
+    "en": "Which beer brewing companies are located in North-Rhine Westphalia?",
+    "de": "Welche Brauereien gibt es in Nordrhein Westphalen?",
+    "ru": "Какие пивоваренные компании находятся в Северном Рейне-Вестфалии?",
+    "uk": "Які компанії з виробництва пива розташовані у Північному Рейн-Вестфалії?",
+    "be": "Якія піваварныя кампаніі размешчаны ў штаце Паўночны Рэйн-Вестфалія?",
+    "lt": "Kurios alaus daryklos yra Šiaurės Reine-Vestfalijoje?",
+    "ba": "Ниндәй һыра компанияһы штатында урынлашҡан Төньяҡ Рейн-Вестфалия?",
+    "es": "¿Qué empresas cerveceras hay en Renania del Norte-Westfalia?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT ?company WHERE { ?company dct:subject dbc:Companies_based_in_North_Rhine-Westphalia ; rdf:type dbo:Brewery }"
+  },
+  {
+   "id": "94",
+   "texts": {
+    "en": "When did princess Diana die?",
+    "de": "Wann ist Prinzessin Diana gestorben?",
+    "ru": "Когда умерла принцесса Диана?",
+    "uk": "Коли померла принцеса Діана?",
+    "be": "Калі памерла прынцэса Дыяна?",
+    "lt": "Kada mirė princesė Diana?",
+    "ba": "Принцесса Диана ҡасан вафат булды?",
+    "es": "¿Cuándo murió la princesa Diana?"
+   },
+   "gold_sparql": "SELECT DISTINCT xsd:date(?d) WHERE { <http://dbpedia.org/resource/Diana,_Princess_of_Wales> <http://dbpedia.org/ontology/deathDate> ?d }"
+  },
+  {
+   "id": "8",
+   "texts": {
+    "en": "Who founded Intel?",
+    "de": "Wer hat Intel gegründet?",
+    "ru": "Кто был основателем Интел?",
+    "uk": "Хто засновав Intel?",
+    "be": "Хто заснаваў Intel?",
+    "lt": "Kas įkūrė Intel?",
+    "ba": "Intel кем нигеҙ һалған?",
+    "es": "¿Quién fundó Intel?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Intel> <http://dbpedia.org/property/founders> ?uri }"
+  },
+  {
+   "id": "95",
+   "texts": {
+    "en": "Who is the youngest player in the Premier League?",
+    "de": "Wer ist der jüngste Spieler in der Permier League?",
+    "ru": "Кто является самым младшим игроком Премьер Лиги?",
+    "uk": "Хто є наймолодшим гравцем у Прем'єр лізі?",
+    "be": "Хто з'яўляецца самым маладым гульцом Прэм'ер Лігі?",
+    "lt": "Kas yra jauniausias „Premier“ lygos žaidėjas?",
+    "ba": "Премьер лига иң йәш уйынсы кем булыр?",
+    "es": "¿Quién es el jugador más joven de la Premier League?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX res: <http://dbpedia.org/resource/> SELECT DISTINCT ?uri WHERE { ?uri dbo:team ?team . ?league dbo:league res:Premier_League . ?league dbo:team ?team . ?uri dbo:birthDate ?date } ORDER BY DESC(?date) LIMIT 1"
+  },
+  {
+   "id": "119",
+   "texts": {
+    "en": "Which instruments does Cat Stevens play?",
+    "de": "Welche Instrumente spielt Cat Stevens?",
+    "ru": "На каких инструментах играет Кэт Стивенс?",
+    "uk": "На яких інструментах грав Кет Стівенс?",
+    "be": "Якімі інструментамі валодае Кэт Стывенс?",
+    "lt": "Kokius instrumentus groja Kat Stevens?",
+    "ba": "Кэт Стивенс ниндәй музыка ҡоралдарын беләһегеҙ?",
+    "es": "¿Qué instrumentos toca Cat Stevens?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Cat_Stevens> <http://dbpedia.org/ontology/instrument> ?uri }"
+  },
+  {
+   "id": "115",
+   "texts": {
+    "en": "How many rivers and lakes are in South Carolina?",
+    "de": "Wie viele Flüsse und Seen gibt es in South Carolina?",
+    "ru": "Сколько рек и озер в Южной Калифорнии?",
+    "uk": "Скільки озер і річок у Південній Кароліні?",
+    "be": "Колькі рэк і азёр у Паўднёвай Караліне?",
+    "lt": "Kiek upių ir ežerų yra Pietų Karolinoje?",
+    "es": "¿Cuántos ríos y lagos hay en Carolina del Sur?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dbr: <http://dbpedia.org/resource/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT (COUNT(DISTINCT ?uri) AS ?count) WHERE { { ?uri dbo:location dbr:South_Carolina ; rdf:type dbo:Lake } UNION { ?uri dct:subject dbc:Rivers_and_streams_of_South_Carolina } }"
+  },
+  {
+   "id": "116",
+   "texts": {
+    "en": "Who was called Rodzilla?",
+    "de": "Wen hat man Rodzilla genannt?",
+    "ru": "Кого называли Родзиллой?",
+    "uk": "Кого називали Родзілла?",
+    "be": "Каго звалі Радзіла?",
+    "lt": "Kas buvo Rodzila?",
+    "es": "¿Quién era conocido como Rodzilla?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://xmlns.com/foaf/0.1/nick> \"Rodzilla\"@en }"
+  },
+  {
+   "id": "138",
+   "texts": {
+    "en": "Give me the capitals of all countries in Africa.",
+    "de": "Liste die Hauptstädte aller Länder in Afrika auf.",
+    "ru": "Назовите все столицы всех стран Африки.",
+    "uk": "Перерахуйте мені усі столиці усіх країн Африки.",
+    "be": "Назавіце ўсе сталіцы ўсіх краін Афрыкі.",
+    "lt": "Išvardinkite visas Afrikos šalių sostines.",
+    "es": "Dame las capitales de todos los países africanos."
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX dct: <http://purl.org/dc/terms/> SELECT DISTINCT ?uri WHERE { ?country dct:subject dbc:Countries_in_Africa ; dbo:capital ?uri }"
+  },
+  {
+   "id": "177",
+   "texts": {
+    "en": "Which bridges are of the same type as the Manhattan Bridge?",
+    "de": "Welche Brücken sind vom gleichen Typ wie die Manhattan Brücke?",
+    "ru": "Какие мосты являются мостами того же типа, что и Манхеттенский мост?",
+    "uk": "Які мости того ж самого типу, що Мангеттенський міст?",
+    "be": "Якія масты з'яўляюцца мастамі таго ж тыпу, што і Манхэтэнскі мост?",
+    "lt": "Kurie tiltai yra tokio paties tipo kaip Manheteno tiltas?",
+    "es": "¿Qué puentes son del mismo tipo que el puente de Manhattan?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX dbr: <http://dbpedia.org/resource/> SELECT DISTINCT ?bridge WHERE { dbr:Manhattan_Bridge dbo:type ?type . ?bridge dbo:type ?type ; rdf:type dbo:Bridge }"
+  },
+  {
+   "id": "101",
+   "texts": {
+    "en": "How many companies were founded by the founder of Facebook?",
+    "de": "Wie viele Unternehmen hat der Günder von Facebook gegründet?",
+    "ru": "Как много компаний были основаны основателем Фейсбука?",
+    "uk": "Скільки компаній засновав засновник Фейсбук?",
+    "lt": "Kiek įmonių įkūrė „Facebook“ įkūrėjas?",
+    "be": "Як шмат кампаній былі заснаваны заснавальнікам Фэйсбука?",
+    "es": "¿Cuántas compañías han sido fundadas por el fundador de Facebook?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?x) AS ?c) WHERE { <http://dbpedia.org/resource/Facebook> <http://dbpedia.org/ontology/foundedBy> ?uri . ?x <http://dbpedia.org/ontology/foundedBy> ?uri }"
+  },
+  {
+   "id": "14",
+   "texts": {
+    "en": "Show me hiking trails in the Grand Canyon where there's no danger of flash floods.",
+    "de": "Zeige mir Wanderrouten im Grand Canyon, für die nicht die Gefahr von Sturzflut besteht.",
+    "ru": "Покажите мне походные маршруты в Гарнд каньоне, где нет опасности паводков.",
+    "uk": "Покажіть мені усі стежки в Гранд-Каньйоні, де немає небезпеки повені.",
+    "lt": "Parodykite man Garndo kanjono pėsčiųjų takus, kuriuose nėra potvynio pavojaus.",
+    "be": "Пакажыце мне паходныя маршруты ў Гарнд каньёне, дзе няма небяспекі паводак.",
+    "es": "¿En qué rutas de senderismo del Gran Cañón no hay riesgo de inundaciones repentinas?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/property/trailheads> <http://dbpedia.org/resource/Grand_Canyon> FILTER NOT EXISTS { ?uri <http://dbpedia.org/property/hazards> <http://dbpedia.org/resource/Flash_flood> } }"
+  },
+  {
+   "id": "87",
+   "texts": {
+    "en": "Which book has the most pages?",
+    "de": "Welches Buch hat die meisten Seiten?",
+    "ru": "В какой книге больше всего страниц?",
+    "uk": "Яка книжка має найбільшу кількість сторінок?",
+    "lt": "Kuri knyga turi daugiausiai puslapių?",
+    "be": "У якой кнізе больш за ўсё старонак?",
+    "ba": "Барыһы китап биттәрендә күберәк ниндәй?",
+    "es": "¿Cuál es el libro con más páginas?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT DISTINCT ?uri WHERE { ?uri rdf:type dbo:Book ; dbo:numberOfPages ?n } ORDER BY DESC(?n) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "148",
+   "texts": {
+    "en": "What is the largest state in the United States?",
+    "de": "Welche ist die größte Stadt der USA?",
+    "ru": "Какой из штатов США - наибольший?",
+    "uk": "Який найбільший штат у Сполучених Штатах?",
+    "lt": "Kuri iš JAV valstijų yra didžiausia?",
+    "be": "Які з штатаў ЗША - найбольшы?",
+    "ba": "Аҡш штаттары араһында ниндәй - оло?",
+    "es": "¿Cuál es el estado más grande de los Estados Unidos?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT ?uri WHERE { ?uri dct:subject dbc:States_of_the_United_States ; rdf:type dbo:AdministrativeRegion ; dbo:areaTotal ?area } ORDER BY DESC(?area) OFFSET 0 LIMIT 1"
+  },
+  {
+   "id": "43",
+   "texts": {
+    "en": "Give me the websites of companies with more than 500000 employees.",
+    "de": "Liste die Internetseiten von Unternehmen mit mehr als 500000 Mitarbeitern auf.",
+    "ru": "Покажите мне сайты компаний, у которых более 500000 работников.",
+    "uk": "Назвіть мені сайти компаній з більш ніж 500000 працівниками.",
+    "lt": "Parodykite man įmonių, kuriose dirba daugiau nei 500 000 darbuotojų, svetaines",
+    "es": "Dame todas las páginas de Web de empresas con más de 500000 empleados."
+   },
+   "gold_sparql": "PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT distinct ?web WHERE { ?sub dbo:numberOfEmployees ?obj . ?sub foaf:homepage ?web FILTER( xsd:integer(?obj) > 500000 ) . }"
+  },
+  {
+   "id": "179",
+   "texts": {
+    "en": "What were the names of the three ships by Columbus?",
+    "de": "Wie hieße die drei Schiffe von Kolumbus?",
+    "ru": "Как назывались три корабля Колумба?",
+    "uk": "Як називалися три кораблі Колумба?",
+    "lt": "Kaip vadinosi trys Kolumbo laivai?",
+    "ba": "Колумб өс карабы нисек аталған?",
+    "es": "¿Cómo se llamaban los tres barcos utilizados por Colón?"
+   },
+   "gold_sparql": "PREFIX dbo: <http://dbpedia.org/ontology/> PREFIX dct: <http://purl.org/dc/terms/> PREFIX dbc: <http://dbpedia.org/resource/Category:> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> SELECT ?uri WHERE { ?uri rdf:type dbo:Ship ; dct:subject dbc:Christopher_Columbus ; dct:subject dbc:Exploration_ships }"
+  }
+ ]
+}
