@@ -1,3 +1,7 @@
+from dotenv import load_dotenv
+
+load_dotenv()  # must run before service imports: agents read env at import/init time
+
 from fastapi import FastAPI, HTTPException
 from typing import List
 # from services.llm_agent import LLMAgent

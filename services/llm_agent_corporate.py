@@ -1,4 +1,3 @@
-from langchain import hub
 from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, AIMessage
@@ -13,6 +12,7 @@ import json
 import logging
 
 from services.llm_utils import el_corporate, rel_corporate, Plan
+from services.llm_config import build_chat_llm, get_agent_prompt, get_model_name
 from services.ld_utils import execute, post_process
 from model.agent import PlanExecute
 from prompts.corporate import (
@@ -31,15 +31,18 @@ class LLMAgentCorporate:
     
     def __init__(
             self,
-            openai_model_name: str = "gpt-4o-2024-05-13",
+            openai_model_name: str = None,
             embedding_model_name: str = "intfloat/multilingual-e5-large",
             return_N: int = 5,
             tools: List = [el_corporate, rel_corporate],
             lang: str = "en"
         ):
         """Initialize the LLM agent with any required configurations"""
+        openai_model_name = openai_model_name or get_model_name()
         self.model_name = "text-to-sparql-mock"
-        self.sparql_endpoint = "http://141.57.8.18:40201/corporate/sparql"
+        self.sparql_endpoint = os.environ.get(
+            "CORPORATE_SPARQL_ENDPOINT", "http://141.57.8.18:40201/corporate/sparql"
+        )
         self.lang = lang
         self.embedding_model_name = embedding_model_name
         self.openai_model_name = openai_model_name
@@ -67,15 +70,15 @@ class LLMAgentCorporate:
 
         ### START Initialize agent
         self.tools = tools
-        self.plan_llm = ChatOpenAI(
+        self.plan_llm = build_chat_llm(
             model=openai_model_name,
             temperature=0
         ).with_structured_output(Plan)
 
-        prompt = hub.pull("hwchase17/openai-functions-agent")
+        prompt = get_agent_prompt()
 
         # Choose the LLM that will drive the agent
-        self.llm = ChatOpenAI(model=openai_model_name)
+        self.llm = build_chat_llm(model=openai_model_name)
 
         # Construct the OpenAI Functions agent
         self.agent_runnable = create_tool_calling_agent(self.llm, tools, prompt)

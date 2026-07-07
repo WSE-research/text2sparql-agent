@@ -39,12 +39,12 @@ in the report). All T3 result collection targets the DBpedia-related datasets, a
 
 ## Tasks
 
-* [ ] T1: As a researcher, I want to start the text2sparql-agent with my locally defined configuration (`.env`).
-  * [ ] T1.1: Make hardcoded settings configurable via environment variables (keeping current values as defaults): `LLM_MODEL_NAME` (default `gpt-4o-2024-05-13`), `LLM_BASE_URL` (for OpenRouter: `https://openrouter.ai/api/v1`), `LLM_FALLBACK_MODEL`, `DBPEDIA_SPARQL_ENDPOINT` in `services/llm_agent_dbpedia.py`, `services/llm_agent_corporate.py`. Add `.env` loading (python-dotenv) to `main.py`.
-  * [ ] T1.2: Extend `.env` (untracked; add `.env.example` to the repo) with: `OPENROUTER_API_KEY`, `LLM_MODEL_NAME=openrouter/free`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_FALLBACK_MODEL=openrouter/auto`, `DBPEDIA_SPARQL_ENDPOINT=https://dbpedia.org/sparql`, `CORPORATE_SERVICE_BASE_URL=http://141.57.8.18:9199`.
-  * [ ] T1.3: Create venv (Python ≥ 3.10 — 3.11.13 available), `pip install -r requirements.txt`, pre-download `intfloat/multilingual-e5-large`.
-  * [ ] T1.4: Write `experiments/preflight.py`: checks .env keys present, one smoke LLM call through the configured model, DBpedia endpoint reachable, Falcon 2.0 API (`https://labs.tib.eu/falcon/falcon2/api`) reachable, corporate NEL reachable (warn-only).
-  * [ ] T1.5: Start the service (`uvicorn main:app`), smoke test: `GET /api?question=What is the capital of France?&dataset=https://text2sparql.aksw.org/2025/dbpedia/` returns syntactically valid SPARQL.
+* [x] T1: As a researcher, I want to start the text2sparql-agent with my locally defined configuration (`.env`). _(done 2026-07-08; note: port 8000 is occupied by an unrelated app on this machine — the service runs on port 8001)_
+  * [x] T1.1: Make hardcoded settings configurable via environment variables (keeping current values as defaults): `LLM_MODEL_NAME` (default `gpt-4o-2024-05-13`), `LLM_BASE_URL` (for OpenRouter: `https://openrouter.ai/api/v1`), `LLM_FALLBACK_MODEL`, `DBPEDIA_SPARQL_ENDPOINT` in `services/llm_agent_dbpedia.py`, `services/llm_agent_corporate.py`. Add `.env` loading (python-dotenv) to `main.py`.
+  * [x] T1.2: Extend `.env` (untracked; add `.env.example` to the repo) with: `OPENROUTER_API_KEY`, `LLM_MODEL_NAME=openrouter/free`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_FALLBACK_MODEL=openrouter/auto`, `DBPEDIA_SPARQL_ENDPOINT=https://dbpedia.org/sparql`, `CORPORATE_SERVICE_BASE_URL=http://141.57.8.18:9199`.
+  * [x] T1.3: Create venv (Python ≥ 3.10 — 3.11.13 available), `pip install -r requirements.txt`, pre-download `intfloat/multilingual-e5-large`.
+  * [x] T1.4: Write `experiments/preflight.py`: checks .env keys present, one smoke LLM call through the configured model, DBpedia endpoint reachable, Falcon 2.0 API (`https://labs.tib.eu/falcon/falcon2/api`) reachable, corporate NEL reachable (warn-only).
+  * [x] T1.5: Start the service (`uvicorn main:app`), smoke test: `GET /api?question=What is the capital of France?&dataset=https://text2sparql.aksw.org/2025/dbpedia/` returns syntactically valid SPARQL.
   * Acceptance: preflight green (corporate check may warn); smoke test returns a parseable `SELECT`/`ASK` query that is not the hardcoded fallback `SELECT ?s ?p ?o … LIMIT 10`.
 
 * [ ] T2: As a researcher, I want the datasets and the experiment harness prepared locally.

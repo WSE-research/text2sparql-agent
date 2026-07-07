@@ -7,6 +7,7 @@ langchain-core
 langchain-openai
 langchain
 langchain-community
+python-dotenv
 fuzzywuzzy
 SPARQLWrapper
 rdflib
