@@ -1,6 +1,6 @@
 # mKGQAgent experiment results
 
-Generated 2026-07-08T01:08 — see `tasks.md` for the experiment design and locked decisions.
+Generated 2026-07-08T10:21 — see `tasks.md` for the experiment design and locked decisions.
 
 Metric: macro-averaged precision/recall/F1 of result sets (TEXT2SPARQL challenge metric), computed against the endpoint listed per run. `fallback` counts answers where the agent returned its hardcoded default query after an internal error.
 
@@ -10,6 +10,26 @@ Metric: macro-averaged precision/recall/F1 of result sets (TEXT2SPARQL challenge
 | [dryrun_db26](dryrun_db26/evaluation.json) | db26 | en | openrouter/free | 2 (limit 2) | 2 | 1 | 0 | 0.000 | 0.000 | 0.000 |
 | [dryrun_lcquad50](dryrun_lcquad50/evaluation.json) | lcquad50 | en | openrouter/free | 2 (limit 2) | 2 | 1 | 0 | 0.000 | 0.000 | 0.000 |
 | [dryrun_qald9plus](dryrun_qald9plus/evaluation.json) | qald9plus | en | openrouter/free | 2 (limit 2) | 2 | 0 | 0 | 0.500 | 0.500 | 0.500 |
+| [pilot_db25_openrouter-free](pilot_db25_openrouter-free/evaluation.json) | db25 | en | openrouter/free | 10 (limit 10) | 10 | 1 | 0 | 0.598 | 0.549 | 0.566 |
+| [pilot_db26_openrouter-free](pilot_db26_openrouter-free/evaluation.json) | db26 | en | openrouter/free | 10 (limit 10) | 10 | 1 | 0 | 0.500 | 0.500 | 0.500 |
+| [pilot_lcquad50_openrouter-free](pilot_lcquad50_openrouter-free/evaluation.json) | lcquad50 | en | openrouter/free | 10 (limit 10) | 10 | 2 | 0 | 0.500 | 0.500 | 0.500 |
+| [pilot_qald9plus_openrouter-free](pilot_qald9plus_openrouter-free/evaluation.json) | qald9plus | en | openrouter/free | 10 (limit 10) | 10 | 2 | 0 | 0.300 | 0.300 | 0.300 |
+
+## Comparison with best known results (T4)
+
+| dataset | lang | ours (this run) | official mKGQAgent (WSE 2025) | best official system |
+|---|---|---|---|---|
+| db25 | en | 0.200 | 0.5219 | INFAI (0.546) |
+| db26 | en | 0.000 | — | SPARQL-LLM (0.719) |
+| db25 | en | 0.566 | 0.5219 | INFAI (0.546) |
+| db26 | en | 0.500 | — | SPARQL-LLM (0.719) |
+
+Published reference points for the non-challenge benchmarks:
+
+- **qald9plus**: QAnswer on QALD-9-plus DBpedia test en (Perevalov et al. 2022, reference system of the QALD-9-plus paper) — F1 0.42
+- **lcquad50**: Best published LC-QuAD 1.0 full test set (e.g. NSQA/SGPT era systems, F1 ~0.4-0.5; not directly comparable to the 50-question sample)
+
+Comparison caveats: official 2025/2026 systems were evaluated on the challenge endpoints with the challenge harness; our re-runs use the public DBpedia endpoint, a free-tier routed model instead of gpt-4o, and (for LC-QuAD) a 50-question sample. Numbers are indicative, not a leaderboard submission.
 
 ## Caveats
 
