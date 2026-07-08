@@ -1,0 +1,109 @@
+{
+ "summary": {
+  "run_id": "pilot_lcquad50_openrouter-free",
+  "dataset": "lcquad50",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 10,
+  "n_scored": 10,
+  "n_gold_failed": 0,
+  "n_valid": 10,
+  "n_fallback": 2,
+  "macro_precision": 0.5,
+  "macro_recall": 0.5,
+  "macro_f1": 0.5
+ },
+ "per_question": [
+  {
+   "id": "991",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "3056",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "951",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "3777",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "4007",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "4170",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "260",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "2674",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "4067",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "3417",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  }
+ ]
+}

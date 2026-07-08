@@ -1,0 +1,14 @@
+{
+ "run_id": "pilot_qald9plus_openrouter-free",
+ "dataset": "qald9plus",
+ "dataset_id": "urn:kgqa:qald-9-plus-test-dbpedia",
+ "agent": "dbpedia",
+ "lang": "en",
+ "limit": 10,
+ "model": "openrouter/free",
+ "llm_base_url": "https://openrouter.ai/api/v1",
+ "dbpedia_sparql_endpoint": "https://dbpedia.org/sparql",
+ "service": "http://127.0.0.1:8001",
+ "started": "2026-07-08T02:00:04",
+ "n_questions": 10
+}

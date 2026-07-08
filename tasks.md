@@ -62,7 +62,7 @@ in the report). All T3 result collection targets the DBpedia-related datasets, a
   * Acceptance: dry run of 2 questions per dataset completes end-to-end (run → trace → evaluate) without manual intervention; question counts verified (DB25=100, DB26=50, CK26=50, QALD-9-plus≈150, LC-QuAD=1000).
 
 * [ ] T3: As a researcher, I want to collect the results for all DBpedia-related experiments using `openrouter/free`, with all intermediate information stored, and a markdown report.
-  * [ ] T3.1: Pilot: 10 English questions each from DB25, DB26, QALD-9-plus, LC-QuAD-50 with `openrouter/free`. Pass criterion: ≥ 8/10 syntactically valid non-fallback queries per dataset. On failure: repeat the pilot with the next model on the fallback ladder (D2): `qwen/qwen3-next-80b-a3b-instruct:free`, then `openai/gpt-5-nano`.
+  * [x] T3.1 (passed 2026-07-08 with `openrouter/free`: valid non-fallback per dataset — db26 9/10, db25 9/10, qald9plus 8/10, lcquad50 8/10; all 40 generated queries executable; no fallback model needed): Pilot: 10 English questions each from DB25, DB26, QALD-9-plus, LC-QuAD-50 with `openrouter/free`. Pass criterion: ≥ 8/10 syntactically valid non-fallback queries per dataset. On failure: repeat the pilot with the next model on the fallback ladder (D2): `qwen/qwen3-next-80b-a3b-instruct:free`, then `openai/gpt-5-nano`.
   * [ ] T3.2: Full runs with the pilot-passing model, in this order (fastest feedback first): DB26 (en, es) → DB25 (en, es) → QALD-9-plus test (en, de, ru) → LC-QuAD-50 (en); background, resumable.
   * [ ] T3.3: Optional (skipped automatically if NEL service unreachable): CK25/CK26 runs (en + de).
   * [ ] T3.4: Evaluate all runs with `experiments/evaluate.py`.

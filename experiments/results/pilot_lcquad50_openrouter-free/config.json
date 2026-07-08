@@ -1,0 +1,14 @@
+{
+ "run_id": "pilot_lcquad50_openrouter-free",
+ "dataset": "lcquad50",
+ "dataset_id": "urn:kgqa:lc-quad-1-test-dbpedia",
+ "agent": "dbpedia",
+ "lang": "en",
+ "limit": 10,
+ "model": "openrouter/free",
+ "llm_base_url": "https://openrouter.ai/api/v1",
+ "dbpedia_sparql_endpoint": "https://dbpedia.org/sparql",
+ "service": "http://127.0.0.1:8001",
+ "started": "2026-07-08T02:32:10",
+ "n_questions": 10
+}

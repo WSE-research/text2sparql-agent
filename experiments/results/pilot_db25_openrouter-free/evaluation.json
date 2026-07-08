@@ -1,0 +1,109 @@
+{
+ "summary": {
+  "run_id": "pilot_db25_openrouter-free",
+  "dataset": "db25",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 10,
+  "n_scored": 10,
+  "n_gold_failed": 0,
+  "n_valid": 10,
+  "n_fallback": 1,
+  "macro_precision": 0.5983,
+  "macro_recall": 0.5494,
+  "macro_f1": 0.5655
+ },
+ "per_question": [
+  {
+   "id": "1",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "2",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "3",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "4",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "5",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 0.5,
+   "f1": 0.6666666666666666,
+   "error": null
+  },
+  {
+   "id": "6",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "7",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "8",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "9",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "10",
+   "fallback": false,
+   "valid": true,
+   "p": 0.9831460674157303,
+   "r": 0.9943181818181818,
+   "f1": 0.9887005649717514,
+   "error": null
+  }
+ ]
+}
