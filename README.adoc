@@ -165,13 +165,24 @@ Example response:
 
 * link:main.py[`main.py`] -- FastAPI entry point providing the TEXT2SPARQL-compatible REST API
 * link:model/[`model/`] -- the LangGraph-based agent definition (plan--action--feedback workflow)
-* link:services/[`services/`] -- the mKGQAgent implementations for the DBpedia and corporate datasets as well as LLM and Linked Data utilities
+* link:services/[`services/`] -- the shared mKGQAgent workflow (link:services/llm_agent_base.py[`llm_agent_base.py`]), its KG-specific configurations for the DBpedia and corporate datasets, and LLM and Linked Data utilities
 * link:prompts/[`prompts/`] -- dataset-specific prompt templates
 * link:data/datasets/[`data/datasets/`] -- training data subsets (QALD-9-plus for DBpedia, corporate examples) used for in-context learning
 * link:data/experience-pool/[`data/experience-pool/`] -- prebuilt https://github.com/facebookresearch/faiss[FAISS] indexes of the experience pool
 * link:data/corporate_ttl/[`data/corporate_ttl/`] -- RDF data (vocabulary and instances) of the corporate knowledge graph
 * link:data/evaluation/[`data/evaluation/`] -- configuration files for the self-evaluation with the TEXT2SPARQL client
 * link:experiments/[`experiments/`] -- Jupyter notebooks for experimenting with test questions
+
+== Adding Support for a New Knowledge Graph
+
+The complete plan--action--feedback workflow lives in link:services/llm_agent_base.py[`LLMAgentBase`]; the DBpedia and corporate agents are thin subclasses that only declare their configuration.
+To add an agent for a new knowledge graph (e.g., Wikidata):
+
+. Create a prompt module `prompts/<kg>.py` exposing `system_prompt`, `last_task`, `planner_prompt_dct`, and `feedback_step_dict` (dictionaries keyed by language code, cf. link:prompts/dbpedia.py[`prompts/dbpedia.py`]).
+. Provide entity/relation linking tools (LangChain `@tool` functions, cf. link:services/llm_utils.py[`services/llm_utils.py`]).
+. Add an in-context-learning dataset `data/datasets/<kg>_<lang>.json` (a list of objects with `question` and `sparql` keys) and a matching FAISS index of the questions in `data/experience-pool/<kg>_<lang>/`.
+. Create `services/llm_agent_<kg>.py` with a subclass of `LLMAgentBase` overriding the configuration attributes: `agent_name`, `endpoint_env_var`, `default_sparql_endpoint`, `icl_dataset_template`, `prompts`, `default_tools`, and optionally `fallback_query` and `use_eat_step`.
+. Register the dataset URL and the routing for the new agent in link:main.py[`main.py`] (`KNOWN_DATASETS` and the `/api` handler).
 
 == Evaluation
 
