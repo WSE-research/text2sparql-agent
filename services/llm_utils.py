@@ -58,22 +58,6 @@ def falcon_external(text: str):
 
     return response.json()
 
-@tool("wikidata_el", args_schema=NELInput)
-def wikidata_el(ne_list: list) -> list:
-    """Performs entity linking to Wikidata based on the provided list of named entity strings. Returns list of dict with linking candidates: [{"label": "URI"}]"""
-    nel_list = []
-    N = 5
-    for ne in ne_list[:N]:
-        entities, relations = [[], []] # search_entity(query=ne)
-        falcon_relations, falcon_entities = [[], []] # falcon_rel(query=ne)
-        relations += falcon_relations
-        
-        nel_list += entities
-        nel_list += falcon_entities
-        nel_list += relations
-
-    return nel_list
-
 @tool("dbpedia_el", args_schema=NELInput)
 def dbpedia_el(ne_list: list) -> list:
     """Performs entity linking to DBpedia based on the provided list of named entity strings. Returns list of dict with linking candidates: [{"label": "URI"}]"""
@@ -144,21 +128,6 @@ def rel_corporate(rel_list: list) -> list:
                 "score": relation.get("score", 0),
                 "extra_score": relation.get("extra_score", 0)
             })
-
-    return nel_list
-
-def nel(ne_list: str) -> list:
-    """Performs entity linking to Wikidata based on the provided list of named entity strings. Returns list of dict with linking candidates: [{"label": "URI"}]"""
-    nel_list = []
-    N = 5
-    for ne in ne_list[:N]:
-        entities, relations = [[], []] # search_entity(query=ne)
-        falcon_relations, falcon_entities = [[], []] # falcon_rel(query=ne)
-        relations += falcon_relations
-        
-        nel_list += entities
-        nel_list += falcon_entities
-        nel_list += relations
 
     return nel_list
 

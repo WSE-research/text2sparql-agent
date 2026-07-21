@@ -20,6 +20,24 @@ from services.ld_utils import execute, post_process
 from model.agent import PlanExecute
 
 
+_embeddings_cache = {}
+
+
+def get_shared_embeddings(model_name: str) -> HuggingFaceEmbeddings:
+    """
+    One embedding model instance per model name, shared by all agents: the
+    model weighs ~2 GB in memory and is stateless, so loading it once per
+    process is enough.
+    """
+    if model_name not in _embeddings_cache:
+        _embeddings_cache[model_name] = HuggingFaceEmbeddings(
+            model_name=model_name,
+            model_kwargs={'device': 'cpu'},
+            encode_kwargs={'normalize_embeddings': False}
+        )
+    return _embeddings_cache[model_name]
+
+
 class LLMAgentBase:
     """
     Shared implementation of the mKGQAgent plan--action--feedback workflow that
@@ -43,6 +61,11 @@ class LLMAgentBase:
     # --- optional overrides --------------------------------------------------
     default_tools: List = []            # entity/relation linking tools
     use_eat_step: bool = False          # add the expected-answer-type node
+    sparql_prefixes: List = None        # KG-specific prefix declarations injected
+                                        # into generated queries (list of
+                                        # {name: "PREFIX name: <iri>"} dicts);
+                                        # None → the combined default list in
+                                        # services.ld_utils.prefixes_list
     fallback_query: str = """SELECT ?s ?p ?o
 WHERE {
     ?s ?p ?o
@@ -82,13 +105,7 @@ LIMIT 10"""
         self.openai_model_name = openai_model_name
 
         ### START Initialize embeddings
-        model_kwargs = {'device': 'cpu'}
-        encode_kwargs = {'normalize_embeddings': False}
-        self.hf_embeddings = HuggingFaceEmbeddings(
-            model_name=self.embedding_model_name,
-            model_kwargs=model_kwargs,
-            encode_kwargs=encode_kwargs
-        )
+        self.hf_embeddings = get_shared_embeddings(self.embedding_model_name)
         ### END Initialize embeddings
 
         ### START Load ICL VDB
@@ -155,7 +172,7 @@ LIMIT 10"""
     def _feedback_step(self, state: PlanExecute):
         task = self.prompts.feedback_step_dict[self.lang]
         try:
-            feedback = execute(query=state['chat_history'][-1].content, endpoint_url=self.sparql_endpoint)
+            feedback = execute(query=state['chat_history'][-1].content, endpoint_url=self.sparql_endpoint, prefixes=self.sparql_prefixes)
             if type(feedback) == dict and "error" not in feedback.keys():
                 feedback = json.dumps(feedback['results']['bindings'][:3])
         except Exception as e:
@@ -269,7 +286,7 @@ LIMIT 10"""
 
             sparql_result = agent_result['chat_history'][-1].content
 
-            generated_query = post_process(sparql_result)
+            generated_query = post_process(sparql_result, prefixes=self.sparql_prefixes)
 
             trace_event({
                 "agent": self.agent_name,

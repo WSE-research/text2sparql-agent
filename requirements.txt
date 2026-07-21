@@ -8,7 +8,6 @@ langchain-openai
 langchain
 langchain-community
 python-dotenv
-fuzzywuzzy
 SPARQLWrapper
 rdflib
 sentence-transformers

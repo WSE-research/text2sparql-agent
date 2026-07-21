@@ -55,7 +55,7 @@ def convert_qald(path, name):
         })
     return {
         "name": name,
-        # pseudo id: must contain "dbpedia" so main.py routes it to the DBpedia agent
+        # pseudo id registered in main.py's DATASET_AGENT_CLASSES (DBpedia agent)
         "dataset_id": "urn:kgqa:qald-9-plus-test-dbpedia",
         "agent": "dbpedia",
         "questions": questions,

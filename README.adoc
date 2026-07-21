@@ -106,6 +106,14 @@ uvicorn main:app --reload
 
 After that, the API is available at http://localhost:8000.
 
+==== Run the unit tests
+
+[source,bash]
+----
+pip install -r requirements-dev.txt
+pytest
+----
+
 === Docker
 
 The application is available on https://hub.docker.com/r/wseresearch/kgqagent-text2sparql[Dockerhub] for free use in your environment.
@@ -182,7 +190,8 @@ To add an agent for a new knowledge graph (e.g., Wikidata):
 . Provide entity/relation linking tools (LangChain `@tool` functions, cf. link:services/llm_utils.py[`services/llm_utils.py`]).
 . Add an in-context-learning dataset `data/datasets/<kg>_<lang>.json` (a list of objects with `question` and `sparql` keys) and a matching FAISS index of the questions in `data/experience-pool/<kg>_<lang>/`.
 . Create `services/llm_agent_<kg>.py` with a subclass of `LLMAgentBase` overriding the configuration attributes: `agent_name`, `endpoint_env_var`, `default_sparql_endpoint`, `icl_dataset_template`, `prompts`, `default_tools`, and optionally `fallback_query` and `use_eat_step`.
-. Register the dataset URL and the routing for the new agent in link:main.py[`main.py`] (`KNOWN_DATASETS` and the `/api` handler).
+. Register the dataset id(s) for the new agent in the `DATASET_AGENT_CLASSES` mapping in link:main.py[`main.py`].
+. Optionally set the class attribute `sparql_prefixes` to a KG-specific list of prefix declarations that are injected into generated queries (default: the combined list in link:services/ld_utils.py[`services/ld_utils.py`]).
 
 == Evaluation
 
