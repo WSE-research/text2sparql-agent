@@ -131,6 +131,63 @@ def rel_corporate(rel_list: list) -> list:
 
     return nel_list
 
+WIKIDATA_API_URL = "https://www.wikidata.org/w/api.php"
+# the Wikimedia API policy asks clients to identify themselves
+WIKIDATA_API_HEADERS = {"User-Agent": "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)"}
+
+def search_wikidata(query: str, entity_type: str, lang: str = "en", limit: int = 3) -> list:
+    """
+    Search Wikidata items or properties by label via the wbsearchentities API.
+    Returns a list of {"label", "description", "uri"} candidates; property URIs
+    use the direct-claim (wdt:) namespace.
+    """
+    try:
+        params = {
+            "action": "wbsearchentities",
+            "search": query,
+            "format": "json",
+            "language": lang,
+            "uselang": lang,
+            "type": entity_type,
+            "limit": limit,
+        }
+        response = requests.get(WIKIDATA_API_URL, params=params, headers=WIKIDATA_API_HEADERS, timeout=20)
+        candidates = []
+        for entity in response.json().get("search", [])[:limit]:
+            if entity_type == "property":
+                uri = f"http://www.wikidata.org/prop/direct/{entity['id']}"
+            else:
+                uri = f"http://www.wikidata.org/entity/{entity['id']}"
+            candidates.append({
+                "label": entity.get("label", ""),
+                "description": entity.get("description", ""),
+                "uri": uri,
+            })
+        return candidates
+    except Exception as e:
+        logging.error(f"Exception in search_wikidata: {str(e)}")
+        return []
+
+@tool("wikidata_el", args_schema=NELInput)
+def wikidata_el(ne_list: list) -> list:
+    """Performs entity linking to Wikidata based on the provided list of named entity strings. Returns list of dict with linking candidates: [{"label", "description", "uri"}]"""
+    nel_list = []
+    N = 5
+    for ne in ne_list[:N]:
+        nel_list += search_wikidata(ne, entity_type="item")
+
+    return nel_list
+
+@tool("wikidata_rel", args_schema=RELInput)
+def wikidata_rel(rel_list: list) -> list:
+    """Performs relation linking to Wikidata properties based on the provided list of relation strings. Returns list of dict with linking candidates: [{"label", "description", "uri"}] where uri is the direct-claim (wdt:) property URI."""
+    nel_list = []
+    N = 5
+    for rel in rel_list[:N]:
+        nel_list += search_wikidata(rel, entity_type="property")
+
+    return nel_list
+
 def find_first_correct_item(results, json_data):
     for r in results:
         idx = r[0].metadata['seq_num']

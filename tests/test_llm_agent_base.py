@@ -6,6 +6,7 @@ from services import llm_agent_base
 from services.llm_agent_base import LLMAgentBase
 from services.llm_agent_dbpedia import LLMAgentDBpedia
 from services.llm_agent_corporate import LLMAgentCorporate
+from services.llm_agent_wikidata import LLMAgentWikidata
 
 
 def test_base_class_requires_configuration():
@@ -68,3 +69,19 @@ def test_corporate_agent_configuration():
     assert [t.name for t in LLMAgentCorporate.default_tools] == ["corporate_el", "corporate_rel"]
     assert LLMAgentCorporate.use_eat_step is False
     assert "pv:Hardware" in LLMAgentCorporate.fallback_query
+
+
+def test_wikidata_agent_configuration():
+    assert LLMAgentWikidata.agent_name == "wikidata"
+    assert LLMAgentWikidata.endpoint_env_var == "WIKIDATA_SPARQL_ENDPOINT"
+    assert "qald_9_plus_train_wikidata" in LLMAgentWikidata.icl_dataset_template
+    assert [t.name for t in LLMAgentWikidata.default_tools] == ["wikidata_el", "wikidata_rel"]
+    assert LLMAgentWikidata.use_eat_step is True
+    assert "wdt:P31" in LLMAgentWikidata.fallback_query
+    assert LLMAgentWikidata.prompts.system_prompt["en"]
+
+
+def test_wikidata_prefixes_cover_the_statement_namespaces():
+    names = [list(p.keys())[0] for p in LLMAgentWikidata.sparql_prefixes]
+    for expected in ("wd", "wdt", "p", "ps", "pq"):
+        assert expected in names

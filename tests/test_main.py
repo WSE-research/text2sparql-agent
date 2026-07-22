@@ -47,6 +47,15 @@ def test_corporate_datasets_route_to_the_corporate_agent(client):
     assert fakes[main.LLMAgentDBpedia].questions == []
 
 
+def test_wikidata_datasets_route_to_the_wikidata_agent(client):
+    test_client, fakes = client
+    test_client.get("/api", params={"question": "q?", "dataset": "https://text2sparql.aksw.org/2026/wikidata/"})
+    test_client.get("/api", params={"question": "q?", "dataset": "urn:kgqa:qald-9-plus-test-wikidata"})
+    assert len(fakes[main.LLMAgentWikidata].questions) == 2
+    assert fakes[main.LLMAgentDBpedia].questions == []
+    assert fakes[main.LLMAgentCorporate].questions == []
+
+
 def test_unknown_dataset_returns_404(client):
     test_client, fakes = client
     response = test_client.get("/api", params={"question": "q?", "dataset": "https://example.org/unknown/"})

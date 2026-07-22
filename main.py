@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 
 from services.llm_agent_dbpedia import LLMAgentDBpedia
 from services.llm_agent_corporate import LLMAgentCorporate
+from services.llm_agent_wikidata import LLMAgentWikidata
 
 
 __version__ = "0.1.0"
@@ -19,9 +20,11 @@ DATASET_AGENT_CLASSES = {
     "https://text2sparql.aksw.org/2025/corporate/": LLMAgentCorporate,
     "https://text2sparql.aksw.org/2026/dbpedia/": LLMAgentDBpedia,
     "https://text2sparql.aksw.org/2026/corporate/": LLMAgentCorporate,
+    "https://text2sparql.aksw.org/2026/wikidata/": LLMAgentWikidata,
     # pseudo ids for local benchmark runs (see experiments/prepare_datasets.py)
     "urn:kgqa:qald-9-plus-test-dbpedia": LLMAgentDBpedia,
     "urn:kgqa:lc-quad-1-test-dbpedia": LLMAgentDBpedia,
+    "urn:kgqa:qald-9-plus-test-wikidata": LLMAgentWikidata,
 }
 
 KNOWN_DATASETS = list(DATASET_AGENT_CLASSES)

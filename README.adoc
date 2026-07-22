@@ -62,10 +62,13 @@ image::images/sagent-offline-phase.png[SAgent workflow (offline phase): plan ste
 
 == Supported Datasets
 
-The service supports the two datasets of the https://text2sparql.aksw.org/[TEXT2SPARQL challenge 2025]:
+The service supports the datasets of the https://text2sparql.aksw.org/[TEXT2SPARQL challenge] (2025 and 2026 dataset ids):
 
-* `https://text2sparql.aksw.org/2025/dbpedia/` -- a large-scale, well-known encyclopedic knowledge graph (https://www.dbpedia.org/[DBpedia])
-* `https://text2sparql.aksw.org/2025/corporate/` -- a small enterprise knowledge graph about a fictional company (see link:data/corporate_ttl/[`data/corporate_ttl/`])
+* `https://text2sparql.aksw.org/2025/dbpedia/`, `https://text2sparql.aksw.org/2026/dbpedia/` -- a large-scale, well-known encyclopedic knowledge graph (https://www.dbpedia.org/[DBpedia])
+* `https://text2sparql.aksw.org/2025/corporate/`, `https://text2sparql.aksw.org/2026/corporate/` -- a small enterprise knowledge graph about a fictional company (see link:data/corporate_ttl/[`data/corporate_ttl/`])
+* `https://text2sparql.aksw.org/2026/wikidata/` -- the collaborative encyclopedic knowledge graph https://www.wikidata.org/[Wikidata], queried against the public https://query.wikidata.org/[Wikidata Query Service] by default
+
+The full dataset id -> agent mapping (including pseudo ids for local benchmark runs) is the `DATASET_AGENT_CLASSES` registry in link:main.py[`main.py`].
 
 == Building and Running the Application
 
@@ -173,9 +176,9 @@ Example response:
 
 * link:main.py[`main.py`] -- FastAPI entry point providing the TEXT2SPARQL-compatible REST API
 * link:model/[`model/`] -- the LangGraph-based agent definition (plan--action--feedback workflow)
-* link:services/[`services/`] -- the shared mKGQAgent workflow (link:services/llm_agent_base.py[`llm_agent_base.py`]), its KG-specific configurations for the DBpedia and corporate datasets, and LLM and Linked Data utilities
+* link:services/[`services/`] -- the shared mKGQAgent workflow (link:services/llm_agent_base.py[`llm_agent_base.py`]), its KG-specific configurations for the DBpedia, corporate, and Wikidata datasets, and LLM and Linked Data utilities
 * link:prompts/[`prompts/`] -- dataset-specific prompt templates
-* link:data/datasets/[`data/datasets/`] -- training data subsets (QALD-9-plus for DBpedia, corporate examples) used for in-context learning
+* link:data/datasets/[`data/datasets/`] -- training data subsets (QALD-9-plus for DBpedia and Wikidata, corporate examples) used for in-context learning
 * link:data/experience-pool/[`data/experience-pool/`] -- prebuilt https://github.com/facebookresearch/faiss[FAISS] indexes of the experience pool
 * link:data/corporate_ttl/[`data/corporate_ttl/`] -- RDF data (vocabulary and instances) of the corporate knowledge graph
 * link:data/evaluation/[`data/evaluation/`] -- configuration files for the self-evaluation with the TEXT2SPARQL client
@@ -183,8 +186,8 @@ Example response:
 
 == Adding Support for a New Knowledge Graph
 
-The complete plan--action--feedback workflow lives in link:services/llm_agent_base.py[`LLMAgentBase`]; the DBpedia and corporate agents are thin subclasses that only declare their configuration.
-To add an agent for a new knowledge graph (e.g., Wikidata):
+The complete plan--action--feedback workflow lives in link:services/llm_agent_base.py[`LLMAgentBase`]; the DBpedia, corporate, and Wikidata agents are thin subclasses that only declare their configuration.
+To add an agent for a new knowledge graph (cf. link:services/llm_agent_wikidata.py[`services/llm_agent_wikidata.py`] for a complete example):
 
 . Create a prompt module `prompts/<kg>.py` exposing `system_prompt`, `last_task`, `planner_prompt_dct`, and `feedback_step_dict` (dictionaries keyed by language code, cf. link:prompts/dbpedia.py[`prompts/dbpedia.py`]).
 . Provide entity/relation linking tools (LangChain `@tool` functions, cf. link:services/llm_utils.py[`services/llm_utils.py`]).
