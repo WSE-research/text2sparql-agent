@@ -117,6 +117,14 @@ pip install -r requirements-dev.txt
 pytest
 ----
 
+The default run is offline and skips the live end-to-end tests.
+To also run those (they need network access and the LLM credentials from the <<Configuration,configuration>>):
+
+[source,bash]
+----
+RUN_LIVE_TESTS=1 pytest tests/test_live_wikidata.py
+----
+
 === Docker
 
 The application is available on https://hub.docker.com/r/wseresearch/kgqagent-text2sparql[Dockerhub] for free use in your environment.
