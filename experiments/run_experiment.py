@@ -26,6 +26,7 @@ from dotenv import load_dotenv
 FALLBACK_MARKERS = [
     "SELECT ?s ?p ?o",
     "?hardware a pv:Hardware",
+    "?uri wdt:P31 wd:Q5",
 ]
 
 
@@ -85,7 +86,9 @@ def main():
         "limit": args.limit,
         "model": model,
         "llm_base_url": os.environ.get("LLM_BASE_URL"),
-        "dbpedia_sparql_endpoint": os.environ.get("DBPEDIA_SPARQL_ENDPOINT"),
+        # endpoint override for the dataset's KG, e.g. dbpedia_sparql_endpoint;
+        # evaluate.py falls back to the agent's default endpoint when unset
+        f"{ds['agent']}_sparql_endpoint": os.environ.get(f"{ds['agent'].upper()}_SPARQL_ENDPOINT"),
         "service": args.service,
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
         "n_questions": len(questions),

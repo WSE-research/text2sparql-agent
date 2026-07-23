@@ -12,6 +12,7 @@ RUNS=(
   "db26 en" "db26 es"
   "db25 en" "db25 es"
   "qald9plus en" "qald9plus de" "qald9plus ru"
+  "qald9plus_wd en" "qald9plus_wd de" "qald9plus_wd ru"
   "lcquad50 en"
 )
 

@@ -48,6 +48,31 @@ def check_dbpedia_endpoint():
     return endpoint
 
 
+def check_wikidata_endpoint():
+    endpoint = os.environ.get("WIKIDATA_SPARQL_ENDPOINT", "https://query.wikidata.org/sparql")
+    r = requests.get(
+        endpoint,
+        params={"query": "SELECT * WHERE {?s ?p ?o} LIMIT 1"},
+        # WDQS ignores the ?format= parameter and honors the Accept header
+        headers={
+            "Accept": "application/sparql-results+json",
+            "User-Agent": "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)",
+        },
+        timeout=15,
+    )
+    r.raise_for_status()
+    r.json()
+    return endpoint
+
+
+def check_wikidata_nel():
+    from services.llm_utils import search_wikidata
+    candidates = search_wikidata("Angela Merkel", entity_type="item")
+    if not candidates:
+        raise RuntimeError("wbsearchentities returned no candidates for 'Angela Merkel'")
+    return f"{len(candidates)} Wikidata entity candidates for 'Angela Merkel'"
+
+
 def check_falcon():
     r = requests.post(
         "https://labs.tib.eu/falcon/falcon2/api",
@@ -75,6 +100,8 @@ if __name__ == "__main__":
         check("env configuration", check_env),
         check("LLM smoke call", check_llm),
         check("DBpedia SPARQL endpoint", check_dbpedia_endpoint),
+        check("Wikidata SPARQL endpoint", check_wikidata_endpoint),
+        check("Wikidata entity search API", check_wikidata_nel),
         check("Falcon 2.0 entity linking API", check_falcon),
         check("corporate NEL service (optional, VPN)", check_corporate_nel, warn_only=True),
     ]

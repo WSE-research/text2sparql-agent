@@ -5,7 +5,7 @@ under data/evaluation/prepared/ (tasks.md T2.1/T2.2).
 Unified schema per dataset:
     {
       "name": "...", "dataset_id": "<value of the ?dataset= API parameter>",
-      "agent": "dbpedia" | "corporate",
+      "agent": "dbpedia" | "corporate" | "wikidata",
       "questions": [{"id": ..., "texts": {"<lang>": "..."}, "gold_sparql": "..."}]
     }
 
@@ -43,7 +43,7 @@ def convert_text2sparql_yaml(path, name, agent):
     }
 
 
-def convert_qald(path, name):
+def convert_qald(path, name, dataset_id, agent):
     data = json.load(open(path, encoding="utf-8"))
     questions = []
     for q in data["questions"]:
@@ -55,9 +55,9 @@ def convert_qald(path, name):
         })
     return {
         "name": name,
-        # pseudo id registered in main.py's DATASET_AGENT_CLASSES (DBpedia agent)
-        "dataset_id": "urn:kgqa:qald-9-plus-test-dbpedia",
-        "agent": "dbpedia",
+        # pseudo id registered in main.py's DATASET_AGENT_CLASSES
+        "dataset_id": dataset_id,
+        "agent": agent,
         "questions": questions,
     }
 
@@ -87,7 +87,10 @@ if __name__ == "__main__":
         convert_text2sparql_yaml(f"{RAW}/questions_ck25.yaml", "ck25", "corporate"),
         convert_text2sparql_yaml(f"{RAW}/questions_db26.yml", "db26", "dbpedia"),
         convert_text2sparql_yaml(f"{RAW}/questions_ck26.yml", "ck26", "corporate"),
-        convert_qald(f"{RAW}/qald_9_plus_test_dbpedia.json", "qald9plus"),
+        convert_qald(f"{RAW}/qald_9_plus_test_dbpedia.json", "qald9plus",
+                     "urn:kgqa:qald-9-plus-test-dbpedia", "dbpedia"),
+        convert_qald(f"{RAW}/qald_9_plus_test_wikidata.json", "qald9plus_wd",
+                     "urn:kgqa:qald-9-plus-test-wikidata", "wikidata"),
         convert_lcquad(f"{RAW}/lcquad1_test.json", "lcquad50"),
     ]
     for ds in datasets:

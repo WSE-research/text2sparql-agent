@@ -22,14 +22,35 @@ GOLD_CACHE_DIR = "data/evaluation/gold-cache"
 QUERY_TIMEOUT = 90
 THROTTLE_S = 0.5
 
+# the Wikimedia API policy asks clients to identify themselves
+USER_AGENT = "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)"
+
+# per-agent endpoint resolution: env var override and public default
+AGENT_ENDPOINTS = {
+    "dbpedia": ("DBPEDIA_SPARQL_ENDPOINT", "https://dbpedia.org/sparql"),
+    "corporate": ("CORPORATE_SPARQL_ENDPOINT", "http://141.57.8.18:40201/corporate/sparql"),
+    "wikidata": ("WIKIDATA_SPARQL_ENDPOINT", "https://query.wikidata.org/sparql"),
+}
+
+
+def resolve_endpoint(args_endpoint, config, dataset):
+    """--endpoint flag > run-config override > env var > the agent's public default."""
+    if args_endpoint:
+        return args_endpoint
+    agent = config.get("agent") or dataset.get("agent", "dbpedia")
+    env_var, default = AGENT_ENDPOINTS[agent]
+    return config.get(f"{agent}_sparql_endpoint") or os.environ.get(env_var) or default
+
 
 def execute_sparql(query, endpoint):
     """Returns ("ok", normalized_result) or ("error", message)."""
     try:
+        # content negotiation via Accept only: WDQS gives a ?format= parameter
+        # precedence over the header and answers unknown values with XML
         r = requests.get(
             endpoint,
-            params={"query": query, "format": "application/sparql-results+json"},
-            headers={"Accept": "application/sparql-results+json"},
+            params={"query": query},
+            headers={"Accept": "application/sparql-results+json", "User-Agent": USER_AGENT},
             timeout=QUERY_TIMEOUT,
         )
         if r.status_code != 200:
@@ -101,10 +122,8 @@ def main():
 
     load_dotenv()
     config = json.load(open(os.path.join(args.run, "config.json")))
-    endpoint = args.endpoint or config.get("dbpedia_sparql_endpoint") \
-        or os.environ.get("DBPEDIA_SPARQL_ENDPOINT", "https://dbpedia.org/sparql")
-
     dataset = json.load(open(f"data/evaluation/prepared/{config['dataset']}.json", encoding="utf-8"))
+    endpoint = resolve_endpoint(args.endpoint, config, dataset)
 
     answers = {}
     with open(os.path.join(args.run, "answers.jsonl"), encoding="utf-8") as f:
