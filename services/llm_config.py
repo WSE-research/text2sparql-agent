@@ -34,18 +34,18 @@ def build_chat_llm(**kwargs) -> ChatOpenAI:
 
 def get_agent_prompt():
     """
-    The prompt for the tool-calling agent: hwchase17/openai-functions-agent
-    from the LangChain hub, with a local equivalent as fallback so runs do
-    not depend on hub availability.
+    The prompt for the tool-calling agent: a local equivalent of
+    hwchase17/openai-functions-agent, so agent startup never depends on
+    LangChain hub availability. Set AGENT_PROMPT_FROM_HUB=1 to pull the hub
+    version instead (legacy behavior).
     """
-    try:
+    if os.environ.get("AGENT_PROMPT_FROM_HUB") == "1":
         from langchain import hub
         return hub.pull("hwchase17/openai-functions-agent")
-    except Exception:
-        from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-        return ChatPromptTemplate.from_messages([
-            ("system", "You are a helpful assistant"),
-            MessagesPlaceholder("chat_history", optional=True),
-            ("human", "{input}"),
-            MessagesPlaceholder("agent_scratchpad"),
-        ])
+    from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+    return ChatPromptTemplate.from_messages([
+        ("system", "You are a helpful assistant"),
+        MessagesPlaceholder("chat_history", optional=True),
+        ("human", "{input}"),
+        MessagesPlaceholder("agent_scratchpad"),
+    ])

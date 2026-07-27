@@ -1,5 +1,10 @@
+import socket
+
 from SPARQLWrapper import SPARQLWrapper, JSON
 from rdflib.plugins.sparql.parser import parseQuery
+
+DEFAULT_USER_AGENT = "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)"
+DEFAULT_TIMEOUT_S = 30
 
 
 # Default prefix declarations injected into generated queries when the agent
@@ -57,19 +62,39 @@ def post_process(result, prefixes: list = None):
     return add_missing_prefixes(query, prefixes if prefixes is not None else prefixes_list)
 
 
-def execute(query: str, endpoint_url: str, prefixes: list = None):
+def execute(query: str, endpoint_url: str, prefixes: list = None,
+            timeout: int = DEFAULT_TIMEOUT_S, user_agent: str = DEFAULT_USER_AGENT):
+    """
+    Execute a SPARQL query and return a typed result — never raises:
+      {"status": "ok",             "response": <full JSON result>}
+      {"status": "empty",          "response": <result with zero bindings>}
+      {"status": "syntax_error",   "message": <parser or endpoint message>}
+      {"status": "timeout",        "message": ...}
+      {"status": "endpoint_error", "message": ...}
+    """
     try:
         query = post_process(query, prefixes=prefixes)
+    except Exception as e:
+        return {"status": "syntax_error", "message": str(e)}
 
-        sparql = SPARQLWrapper(endpoint_url)
-        sparql.timeout = 5
+    try:
+        sparql = SPARQLWrapper(endpoint_url, agent=user_agent)
+        sparql.setTimeout(timeout)
+        sparql.setOnlyConneg(True)  # Accept-header-only (WDQS rejects ?format=)
         sparql.setQuery(query)
         sparql.setReturnFormat(JSON)
         response = sparql.query().convert()
-        return response
     except Exception as e:
-        e = str(e)
-        print(e)
-        if 'MalformedQueryException' in e or 'bad formed' in e:
-            return {'error': str(e)}
-        return  {'error': str(e)}
+        message = str(e)
+        if isinstance(e, socket.timeout) or "timed out" in message.lower():
+            return {"status": "timeout", "message": message}
+        if ("MalformedQueryException" in message or "bad formed" in message
+                or "QueryBadFormed" in type(e).__name__):
+            return {"status": "syntax_error", "message": message}
+        return {"status": "endpoint_error", "message": message}
+
+    if isinstance(response, dict):
+        bindings = response.get("results", {}).get("bindings")
+        if bindings == [] and "boolean" not in response:
+            return {"status": "empty", "response": response}
+    return {"status": "ok", "response": response}

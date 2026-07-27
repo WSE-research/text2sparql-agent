@@ -41,18 +41,26 @@ def qald_to_icl(qald_data: dict, lang: str = "en") -> list:
 
 
 def make_documents(icl_data: list, source: str) -> list:
-    """One document per ICL entry: question as content, 1-based seq_num metadata."""
+    """
+    One document per ICL entry: question as content (with the e5 task prefix
+    the agents also use at retrieval time), 1-based seq_num metadata.
+    """
     from langchain_core.documents import Document
+    from services.llm_agent_base import E5_TEXT_PREFIX
 
     return [
-        Document(page_content=entry["question"], metadata={"source": source, "seq_num": i + 1})
+        Document(page_content=E5_TEXT_PREFIX + entry["question"],
+                 metadata={"source": source, "seq_num": i + 1})
         for i, entry in enumerate(icl_data)
     ]
 
 
 def build_index(dataset_path: str, embeddings=None, out_dir: str = None) -> str:
     """Embed the dataset questions and save the FAISS index next to the prebuilt ones."""
+    import datetime
+
     from langchain_community.vectorstores import FAISS
+    from services.llm_agent_base import E5_TEXT_PREFIX
 
     if embeddings is None:
         from services.llm_agent_base import get_shared_embeddings
@@ -68,6 +76,18 @@ def build_index(dataset_path: str, embeddings=None, out_dir: str = None) -> str:
         name = os.path.basename(dataset_path).replace(".json", "")
         out_dir = os.path.join(POOL_DIR, name)
     vdb.save_local(out_dir)
+
+    # record the embedding contract so agents can detect stale indexes
+    meta = {
+        "embedding_model": getattr(embeddings, "model_name", DEFAULT_EMBEDDING_MODEL),
+        "normalize_embeddings": getattr(embeddings, "encode_kwargs", {}).get("normalize_embeddings"),
+        "text_prefix": E5_TEXT_PREFIX,
+        "n_entries": len(icl_data),
+        "dataset": os.path.abspath(dataset_path),
+        "built": datetime.datetime.now().isoformat(timespec="seconds"),
+    }
+    with open(os.path.join(out_dir, "pool_meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=1)
     return out_dir
 
 

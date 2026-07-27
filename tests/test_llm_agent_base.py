@@ -34,6 +34,56 @@ def test_feedback_router():
     assert router(None, {"plan": [], "gave_feedback": True}) == END
 
 
+def _bare_agent(lang):
+    """A DBpedia agent shell without running __init__ (no models, no FAISS)."""
+    agent = object.__new__(LLMAgentDBpedia)
+    agent.lang = lang
+    return agent
+
+
+def test_prompt_accessor_prefers_the_request_language():
+    agent = _bare_agent("de")
+    assert agent._p({"en": "english", "de": "deutsch"}) == "deutsch"
+
+
+def test_prompt_accessor_falls_back_to_english():
+    agent = _bare_agent("de")
+    assert agent._p({"en": "english"}) == "english"
+
+
+def test_plan_step_appends_last_task_text_not_the_dict():
+    from services.llm_utils import Plan
+
+    agent = _bare_agent("en")
+
+    class OkLLM:
+        def invoke(self, prompt):
+            return Plan(steps=["link entities"])
+
+    agent.plan_llm = OkLLM()
+    result = agent._plan_step({"input": "who?"})
+    assert result["plan_degraded"] is False
+    assert result["plan"][0] == "link entities"
+    assert result["plan"][-1] == agent.prompts.last_task["en"]
+    assert isinstance(result["plan"][-1], str)
+
+
+def test_plan_step_retries_once_then_degrades():
+    agent = _bare_agent("en")
+    calls = []
+
+    class FailingLLM:
+        def invoke(self, prompt):
+            calls.append(prompt)
+            raise RuntimeError("boom")
+
+    agent.plan_llm = FailingLLM()
+    result = agent._plan_step({"input": "who?"})
+    assert len(calls) == 2
+    assert result["plan_degraded"] is True
+    assert result["plan"] == [agent.prompts.last_task["en"]]
+
+
 def test_shared_embeddings_are_cached_per_model_name(monkeypatch):
     created = []
 

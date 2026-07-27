@@ -22,7 +22,8 @@ import time
 import requests
 from dotenv import load_dotenv
 
-# fallback queries returned by the agents when every internal step failed
+# Legacy marker heuristic for services that do not report the structured
+# "fallback" flag in their /api response (pre-WP0 deployments).
 FALLBACK_MARKERS = [
     "SELECT ?s ?p ?o",
     "?hardware a pv:Hardware",
@@ -108,18 +109,21 @@ def main():
 
         rec = {"id": qid, "lang": args.lang, "question": text, "query": None,
                "error": None, "fallback": False, "duration_s": None}
+        api_fallback = None
         t0 = time.time()
         for attempt in range(6):
             try:
                 r = requests.get(
                     f"{args.service}/api",
-                    params={"question": text, "dataset": ds["dataset_id"]},
+                    params={"question": text, "dataset": ds["dataset_id"], "lang": args.lang},
                     timeout=args.timeout,
                 )
                 if r.status_code in (429, 500, 502, 503, 504):
                     raise RuntimeError(f"HTTP {r.status_code}")
                 r.raise_for_status()
-                rec["query"] = r.json()["query"]
+                body = r.json()
+                rec["query"] = body["query"]
+                api_fallback = body.get("fallback")
                 break
             except Exception as e:
                 rec["error"] = str(e)
@@ -129,7 +133,9 @@ def main():
         rec["duration_s"] = round(time.time() - t0, 2)
         if rec["query"] is not None:
             rec["error"] = None
-            rec["fallback"] = is_fallback(rec["query"])
+            # structured flag from the service when available, else the
+            # legacy marker heuristic
+            rec["fallback"] = api_fallback if api_fallback is not None else is_fallback(rec["query"])
 
         with open(answers_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")

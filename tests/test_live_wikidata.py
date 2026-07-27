@@ -55,12 +55,13 @@ def test_mayor_of_berlin_is_answered_from_wikidata():
     agent = main.get_agent("https://text2sparql.aksw.org/2026/wikidata/")
 
     gold = execute(GOLD_QUERY, agent.sparql_endpoint, prefixes=agent.sparql_prefixes)
-    assert "error" not in gold, f"gold lookup failed: {gold}"
-    expected = all_binding_values(gold)
+    assert gold["status"] == "ok", f"gold lookup failed: {gold}"
+    expected = all_binding_values(gold["response"])
     assert expected, "Wikidata returned no current head of government for Berlin"
 
-    query = agent.generate_sparql(QUESTION)
-    assert query != agent.fallback_query, "generation failed: the agent returned its fallback query"
+    result = agent.generate(QUESTION)
+    assert not result["fallback"], f"generation failed: {result['error']}"
+    query = result["query"]
 
     # the query must stay within the Wikidata KG
     assert "wikidata.org" in query, f"query does not target Wikidata: {query}"
@@ -68,10 +69,9 @@ def test_mayor_of_berlin_is_answered_from_wikidata():
         assert namespace not in query, f"query uses non-Wikidata namespace {namespace}: {query}"
 
     response = execute(query, agent.sparql_endpoint, prefixes=agent.sparql_prefixes)
-    assert "error" not in response, f"generated query failed on Wikidata: {response}\nquery: {query}"
-    assert "results" in response, f"expected a SELECT result, got: {response}\nquery: {query}"
+    assert response["status"] == "ok", f"generated query failed on Wikidata: {response}\nquery: {query}"
 
-    answers = all_binding_values(response)
+    answers = all_binding_values(response["response"])
     assert answers & expected, (
         f"the mayor according to Wikidata {sorted(expected)} is not among the "
         f"query results {sorted(answers)[:10]}\nquery: {query}"

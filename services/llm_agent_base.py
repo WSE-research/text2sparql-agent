@@ -22,6 +22,13 @@ from model.agent import PlanExecute
 
 _embeddings_cache = {}
 
+# The e5 model family requires a task prefix on every embedded text; for
+# symmetric retrieval (question -> similar questions) it is "query: " on both
+# the indexed texts and the search text. Indexes must be built with the same
+# prefix and normalization (see experiments/build_experience_pool.py, which
+# records both in the index's pool_meta.json).
+E5_TEXT_PREFIX = "query: "
+
 
 def get_shared_embeddings(model_name: str) -> HuggingFaceEmbeddings:
     """
@@ -33,7 +40,7 @@ def get_shared_embeddings(model_name: str) -> HuggingFaceEmbeddings:
         _embeddings_cache[model_name] = HuggingFaceEmbeddings(
             model_name=model_name,
             model_kwargs={'device': 'cpu'},
-            encode_kwargs={'normalize_embeddings': False}
+            encode_kwargs={'normalize_embeddings': True}
         )
     return _embeddings_cache[model_name]
 
@@ -109,12 +116,26 @@ LIMIT 10"""
         ### END Initialize embeddings
 
         ### START Load ICL VDB
+        self.icl_lang = lang
         icl_file_path = self.icl_dataset_template.format(lang=lang)
+        if not os.path.exists(icl_file_path):
+            logging.warning(
+                "%s: no '%s' ICL dataset (%s), falling back to the 'en' pool "
+                "(multilingual embeddings still retrieve cross-lingually)",
+                self.agent_name, lang, icl_file_path)
+            self.icl_lang = "en"
+            icl_file_path = self.icl_dataset_template.format(lang="en")
         with open(icl_file_path, "r", encoding='utf-8') as f:
             self.icl_json_data = json.load(f)
 
         icl_faiss_vdb = icl_file_path.split("/")[-1].replace(".json", "")
         icl_faiss_vdb_path = os.path.join(".", "data", "experience-pool", icl_faiss_vdb)
+        meta_path = os.path.join(icl_faiss_vdb_path, "pool_meta.json")
+        if not os.path.exists(meta_path):
+            logging.warning(
+                "%s: %s has no pool_meta.json — index predates the e5 "
+                "normalization/prefix fix; rebuild it with "
+                "experiments/build_experience_pool.py", self.agent_name, icl_faiss_vdb_path)
         self.return_N = return_N
         self.icl_db = FAISS.load_local(icl_faiss_vdb_path, self.hf_embeddings, allow_dangerous_deserialization = True)
         ### END Load ICL VDB
@@ -142,13 +163,25 @@ LIMIT 10"""
 
         ### END Initialize agent
 
+    def _p(self, prompt_dict: dict) -> str:
+        """Prompt variant for the request language, falling back to English."""
+        if self.lang in prompt_dict:
+            return prompt_dict[self.lang]
+        logging.warning("%s: no '%s' prompt variant, falling back to 'en'",
+                        self.agent_name, self.lang)
+        return prompt_dict["en"]
+
     def _plan_step(self, state: PlanExecute):
-        try:
-            plan = self.plan_llm.invoke(self.prompts.planner_prompt_dct[self.lang].format(objective=state["input"]))
-            return {"plan": plan.steps + [self.prompts.last_task]}
-        except Exception as e:
-            plan = [self.prompts.last_task]
-            return {"plan": plan}
+        prompt = self._p(self.prompts.planner_prompt_dct).format(objective=state["input"])
+        last_task = self._p(self.prompts.last_task)
+        for attempt in (1, 2):
+            try:
+                plan = self.plan_llm.invoke(prompt)
+                return {"plan": plan.steps + [last_task], "plan_degraded": False}
+            except Exception as e:
+                logging.warning("%s: plan step attempt %d failed: %s",
+                                self.agent_name, attempt, e)
+        return {"plan": [last_task], "plan_degraded": True}
 
     def _execute_step(self, state: PlanExecute):
         if state["gave_feedback"]:
@@ -170,16 +203,24 @@ LIMIT 10"""
         }
 
     def _feedback_step(self, state: PlanExecute):
-        task = self.prompts.feedback_step_dict[self.lang]
-        try:
-            feedback = execute(query=state['chat_history'][-1].content, endpoint_url=self.sparql_endpoint, prefixes=self.sparql_prefixes)
-            if type(feedback) == dict and "error" not in feedback.keys():
-                feedback = json.dumps(feedback['results']['bindings'][:3])
-        except Exception as e:
-            feedback = str(e)
+        task = self._p(self.prompts.feedback_step_dict)
+        result = execute(query=state['chat_history'][-1].content,
+                         endpoint_url=self.sparql_endpoint, prefixes=self.sparql_prefixes)
+        status = result["status"]
+        if status == "ok":
+            response = result["response"]
+            if isinstance(response, dict) and "boolean" in response:
+                feedback = json.dumps({"boolean": response["boolean"]})
+            else:
+                feedback = json.dumps(response["results"]["bindings"][:3])
+        elif status == "empty":
+            feedback = ("The query is syntactically valid and was executed, "
+                        "but it returned an EMPTY result.")
+        else:
+            feedback = f"{status}: {result.get('message', '')}"
 
         return {
-            "feedback_task": str(task.format(question=state["input"], query=state['chat_history'][-1].content, feedback=feedback, last_task=self.prompts.last_task)),
+            "feedback_task": str(task.format(question=state["input"], query=state['chat_history'][-1].content, feedback=feedback, last_task=self._p(self.prompts.last_task))),
             "gave_feedback": True
         }
 
@@ -245,21 +286,28 @@ LIMIT 10"""
             return END
 
     def generate_sparql(self, input_question: str) -> str:
+        """Convert a natural language question to a SPARQL query string."""
+        return self.generate(input_question)["query"]
+
+    def generate(self, input_question: str) -> dict:
         """
-        Convert a natural language question to a SPARQL query
+        Convert a natural language question to a SPARQL query.
 
         Args:
             input_question: The natural language question
 
         Returns:
-            A SPARQL query string
+            {"query": <SPARQL string>, "fallback": <bool>, "error": <str|None>}
+            — "fallback" is True when every internal step failed and the
+            static fallback query is returned instead of a generated one.
         """
         t_start = time.time()
         try:
             if self.app is None:
                 self._init_workflow()
 
-            results = self.icl_db.similarity_search_with_score(input_question, k=self.return_N)
+            results = self.icl_db.similarity_search_with_score(
+                E5_TEXT_PREFIX + input_question, k=self.return_N)
 
             example = "--- Successful example for in context learning ---"
 
@@ -279,7 +327,7 @@ LIMIT 10"""
 
             with get_openai_callback() as token_cb:
                 agent_result = self.app.invoke(
-                    {"input": input_question, "chat_history": [SystemMessage(content=f"""{self.prompts.system_prompt[self.lang]}
+                    {"input": input_question, "chat_history": [SystemMessage(content=f"""{self._p(self.prompts.system_prompt)}
                     {example}""")],
                     "gave_feedback": False}
                 )
@@ -292,26 +340,32 @@ LIMIT 10"""
                 "agent": self.agent_name,
                 "model": self.openai_model_name,
                 "question": input_question,
+                "lang": self.lang,
+                "icl_lang": self.icl_lang,
                 "plan": agent_result.get("plan"),
+                "plan_degraded": agent_result.get("plan_degraded", False),
                 "past_steps": agent_result.get("past_steps"),
                 "intermediate_steps": agent_result.get("intermediate_steps"),
                 "feedback_task": agent_result.get("feedback_task"),
                 "final_query": generated_query,
+                "fallback": False,
                 "duration_s": round(time.time() - t_start, 2),
                 "prompt_tokens": token_cb.prompt_tokens,
                 "completion_tokens": token_cb.completion_tokens,
                 "error": None,
             })
 
-            return generated_query
+            return {"query": generated_query, "fallback": False, "error": None}
         except Exception as e:
             logging.error(f"Error in generate_sparql: {e}")
             trace_event({
                 "agent": self.agent_name,
                 "model": self.openai_model_name,
                 "question": input_question,
+                "lang": self.lang,
                 "final_query": self.fallback_query,
+                "fallback": True,
                 "duration_s": round(time.time() - t_start, 2),
                 "error": str(e),
             })
-            return self.fallback_query
+            return {"query": self.fallback_query, "fallback": True, "error": str(e)}

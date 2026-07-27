@@ -1,0 +1,8 @@
+{
+ "embedding_model": "intfloat/multilingual-e5-large",
+ "normalize_embeddings": true,
+ "text_prefix": "query: ",
+ "n_entries": 15,
+ "dataset": "/data/git/WSE-research/text2sparql-agent/data/datasets/corporate_en.json",
+ "built": "2026-07-28T00:43:43"
+}

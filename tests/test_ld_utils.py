@@ -63,10 +63,14 @@ def test_post_process_raises_on_invalid_sparql():
 
 class _FakeSPARQLWrapper:
     last = None
+    result_json = {"results": {"bindings": []}}
 
-    def __init__(self, endpoint):
+    def __init__(self, endpoint, agent=None):
         self.endpoint = endpoint
+        self.agent = agent
         self.query_text = None
+        self.timeout = None
+        self.only_conneg = None
         _FakeSPARQLWrapper.last = self
 
     def setQuery(self, query):
@@ -75,11 +79,27 @@ class _FakeSPARQLWrapper:
     def setReturnFormat(self, fmt):
         pass
 
+    def setTimeout(self, timeout):
+        self.timeout = timeout
+
+    def setOnlyConneg(self, value):
+        self.only_conneg = value
+
     def query(self):
+        result_json = self.result_json
+
         class _Result:
             def convert(self):
-                return {"results": {"bindings": []}}
+                return result_json
         return _Result()
+
+
+class _PopulatedSPARQLWrapper(_FakeSPARQLWrapper):
+    result_json = {"results": {"bindings": [{"s": {"type": "uri", "value": "http://example.org/x"}}]}}
+
+
+class _AskSPARQLWrapper(_FakeSPARQLWrapper):
+    result_json = {"head": {}, "boolean": False}
 
 
 class _BrokenSPARQLWrapper(_FakeSPARQLWrapper):
@@ -87,15 +107,24 @@ class _BrokenSPARQLWrapper(_FakeSPARQLWrapper):
         raise RuntimeError("MalformedQueryException: bad query")
 
 
-def test_execute_applies_prefixes_and_returns_response(monkeypatch):
-    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _FakeSPARQLWrapper)
+class _TimeoutSPARQLWrapper(_FakeSPARQLWrapper):
+    def query(self):
+        raise RuntimeError("The read operation timed out")
+
+
+def test_execute_applies_prefixes_and_configures_the_wrapper(monkeypatch):
+    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _PopulatedSPARQLWrapper)
     result = execute("SELECT ?s WHERE { ?s rdf:type foaf:Person }",
                      endpoint_url="http://example.org/sparql")
-    fake = _FakeSPARQLWrapper.last
+    fake = _PopulatedSPARQLWrapper.last
     assert fake.endpoint == "http://example.org/sparql"
     assert fake.query_text.count("PREFIX rdf:") == 1
     assert fake.query_text.count("PREFIX foaf:") == 1
-    assert result == {"results": {"bindings": []}}
+    assert fake.agent == ld_utils.DEFAULT_USER_AGENT
+    assert fake.timeout == ld_utils.DEFAULT_TIMEOUT_S
+    assert fake.only_conneg is True
+    assert result["status"] == "ok"
+    assert result["response"] == _PopulatedSPARQLWrapper.result_json
 
 
 def test_execute_honors_custom_prefixes(monkeypatch):
@@ -106,9 +135,41 @@ def test_execute_honors_custom_prefixes(monkeypatch):
     assert "dbo" not in _FakeSPARQLWrapper.last.query_text
 
 
-def test_execute_returns_error_dict_on_failure(monkeypatch):
+def test_execute_flags_empty_results(monkeypatch):
+    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _FakeSPARQLWrapper)
+    result = execute("SELECT ?s WHERE { ?s ?p ?o }",
+                     endpoint_url="http://example.org/sparql")
+    assert result["status"] == "empty"
+    assert result["response"] == {"results": {"bindings": []}}
+
+
+def test_execute_treats_ask_false_as_ok_not_empty(monkeypatch):
+    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _AskSPARQLWrapper)
+    result = execute("ASK { ?s ?p ?o }", endpoint_url="http://example.org/sparql")
+    assert result["status"] == "ok"
+
+
+def test_execute_classifies_syntax_errors(monkeypatch):
     monkeypatch.setattr(ld_utils, "SPARQLWrapper", _BrokenSPARQLWrapper)
     result = execute("SELECT ?s WHERE { ?s ?p ?o }",
                      endpoint_url="http://example.org/sparql")
-    assert "error" in result
-    assert "MalformedQueryException" in result["error"]
+    assert result["status"] == "syntax_error"
+    assert "MalformedQueryException" in result["message"]
+
+
+def test_execute_classifies_timeouts(monkeypatch):
+    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _TimeoutSPARQLWrapper)
+    result = execute("SELECT ?s WHERE { ?s ?p ?o }",
+                     endpoint_url="http://example.org/sparql")
+    assert result["status"] == "timeout"
+
+
+def test_execute_reports_unparseable_queries_without_calling_the_endpoint(monkeypatch):
+    class _Unreachable(_FakeSPARQLWrapper):
+        def query(self):
+            raise AssertionError("endpoint must not be contacted")
+
+    monkeypatch.setattr(ld_utils, "SPARQLWrapper", _Unreachable)
+    result = execute("this is not a SPARQL query",
+                     endpoint_url="http://example.org/sparql")
+    assert result["status"] == "syntax_error"

@@ -29,24 +29,27 @@ DATASET_AGENT_CLASSES = {
 
 KNOWN_DATASETS = list(DATASET_AGENT_CLASSES)
 
-# One instance per agent class, shared by all dataset ids it serves.
+# One instance per (agent class, language): prompts and the ICL pool are
+# language-bound, so different request languages need different instances.
 _agent_instances = {}
 
 
-def get_agent(dataset: str):
-    """Return the agent instance serving the given dataset id, or None if the dataset is unknown."""
+def get_agent(dataset: str, lang: str = "en"):
+    """Return the agent instance serving the given dataset id and language, or None if the dataset is unknown."""
     agent_class = DATASET_AGENT_CLASSES.get(dataset)
     if agent_class is None:
         return None
-    if agent_class not in _agent_instances:
-        _agent_instances[agent_class] = agent_class()
-    return _agent_instances[agent_class]
+    key = (agent_class, lang)
+    if key not in _agent_instances:
+        _agent_instances[key] = agent_class(lang=lang)
+    return _agent_instances[key]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # instantiate every agent at startup so the first request does not pay
-    # for model loading
+    # instantiate every agent for the default language at startup so the
+    # first request does not pay for model loading; other languages are
+    # instantiated lazily on first request
     for dataset in KNOWN_DATASETS:
         get_agent(dataset)
     yield
@@ -61,25 +64,32 @@ app = FastAPI(
 
 
 @app.get("/api")
-async def get_answer(question: str, dataset: str):
+async def get_answer(question: str, dataset: str, lang: str = "en"):
     """
     Process a natural language question and convert it to SPARQL query for the specified dataset.
 
     Args:
         question: The natural language question to process
         dataset: The dataset URL to query against
+        lang: Language code of the question (prompts and ICL pool fall back
+              to English when no variant for this language exists)
 
     Returns:
-        JSON with the dataset, original question, and generated SPARQL query
+        JSON with the dataset, original question, language, the generated
+        SPARQL query, and a "fallback" flag that is true when generation
+        failed and the static fallback query is returned instead
     """
-    agent = get_agent(dataset)
+    agent = get_agent(dataset, lang)
     if agent is None:
         raise HTTPException(status_code=404, detail="Unknown dataset. Please use one of the known datasets.")
 
+    result = agent.generate(question)
     return {
         "dataset": dataset,
         "question": question,
-        "query": agent.generate_sparql(question)
+        "lang": lang,
+        "query": result["query"],
+        "fallback": result["fallback"],
     }
 
 if __name__ == "__main__":

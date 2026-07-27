@@ -8,15 +8,16 @@ class FakeAgent:
     def __init__(self):
         self.questions = []
 
-    def generate_sparql(self, question):
+    def generate(self, question):
         self.questions.append(question)
-        return "SELECT ?s WHERE { ?s ?p ?o }"
+        return {"query": "SELECT ?s WHERE { ?s ?p ?o }", "fallback": False, "error": None}
 
 
 @pytest.fixture
 def client(monkeypatch):
     fakes = {cls: FakeAgent() for cls in set(main.DATASET_AGENT_CLASSES.values())}
-    monkeypatch.setattr(main, "_agent_instances", dict(fakes))
+    monkeypatch.setattr(main, "_agent_instances",
+                        {(cls, "en"): fake for cls, fake in fakes.items()})
     return TestClient(main.app), fakes
 
 
@@ -28,7 +29,9 @@ def test_every_known_dataset_routes_to_an_agent(client):
         body = response.json()
         assert body["dataset"] == dataset
         assert body["question"] == "q?"
+        assert body["lang"] == "en"
         assert body["query"] == "SELECT ?s WHERE { ?s ?p ?o }"
+        assert body["fallback"] is False
 
 
 def test_pseudo_ids_route_to_the_dbpedia_agent(client):
@@ -63,19 +66,46 @@ def test_unknown_dataset_returns_404(client):
     assert all(fake.questions == [] for fake in fakes.values())
 
 
-def test_get_agent_instantiates_one_instance_per_class(monkeypatch):
+def test_get_agent_instantiates_one_instance_per_class_and_lang(monkeypatch):
     class StubAgent:
         instances = 0
+        langs = []
 
-        def __init__(self):
+        def __init__(self, lang="en"):
             StubAgent.instances += 1
+            StubAgent.langs.append(lang)
 
     monkeypatch.setattr(main, "DATASET_AGENT_CLASSES", {"d1": StubAgent, "d2": StubAgent})
     monkeypatch.setattr(main, "_agent_instances", {})
 
     first = main.get_agent("d1")
     second = main.get_agent("d2")
+    german = main.get_agent("d1", "de")
 
     assert first is second
-    assert StubAgent.instances == 1
+    assert first is not german
+    assert main.get_agent("d1", "de") is german
+    assert StubAgent.instances == 2
+    assert StubAgent.langs == ["en", "de"]
     assert main.get_agent("unknown") is None
+
+
+def test_lang_param_reaches_the_agent_factory(monkeypatch):
+    class StubAgent:
+        langs = []
+
+        def __init__(self, lang="en"):
+            StubAgent.langs.append(lang)
+
+        def generate(self, question):
+            return {"query": "Q", "fallback": True, "error": "x"}
+
+    monkeypatch.setattr(main, "DATASET_AGENT_CLASSES", {"d1": StubAgent})
+    monkeypatch.setattr(main, "_agent_instances", {})
+
+    response = TestClient(main.app).get(
+        "/api", params={"question": "q?", "dataset": "d1", "lang": "de"})
+    body = response.json()
+    assert StubAgent.langs == ["de"]
+    assert body["lang"] == "de"
+    assert body["fallback"] is True

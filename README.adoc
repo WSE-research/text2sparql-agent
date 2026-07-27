@@ -168,6 +168,9 @@ Parameters:
 
 * `question`: the natural-language question (multiple languages are supported)
 * `dataset`: one of the <<Supported Datasets,supported dataset URLs>>
+* `lang` (optional, default `en`): language code of the question; selects the
+  language-specific prompts and in-context-learning pool, falling back to
+  English (with a logged warning) when no variant for the language exists
 
 Example response:
 
@@ -176,9 +179,14 @@ Example response:
 {
   "dataset": "https://text2sparql.aksw.org/2025/dbpedia/",
   "question": "Who is the president of the United States?",
-  "query": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\nSELECT ?person WHERE {\n  ?person a dbo:Person .\n  ?person ?relation ?entity .\n}"
+  "lang": "en",
+  "query": "PREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\nSELECT ?person WHERE {\n  ?person a dbo:Person .\n  ?person ?relation ?entity .\n}",
+  "fallback": false
 }
 ----
+
+`fallback` is `true` when every internal step failed and the returned query is
+the agent's static fallback query instead of a generated one.
 
 == Repository Structure
 
