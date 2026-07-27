@@ -7,6 +7,45 @@ is always benchmarked, never asserted.
 
 Plan date: 2026-07-27, branch `refactor/base-agent` (HEAD `f2908a2` + uncommitted docs/redo tool).
 
+## Status (2026-07-28)
+
+| WP | State | Commits |
+|---|---|---|
+| WP0 correctness baseline | **done**, gate G0 running | `20b8a9a` |
+| WP1 endpoint injection | **core done** (profiler, generic linking, registry, generic agent); harness plumbing outstanding | `aae33a0`, `fe16801`, `4d5d232` |
+| WP2–WP5 | not started | — |
+
+**KB-agnosticism demonstrated.** With no DBLP-specific code, a cold start and no
+ICL pool, the generic agent answered *"What are the titles of the papers authored by
+Andreas Both?"* over `sparql.dblp.org`: it linked the name to `dblp.org/pid/07/4780`
+and "authored by" to `dblp:authoredBy`, and the generated query returned 130 rows
+from the live endpoint. This is the G1 pattern, one dataset early.
+
+**Findings that change the plan:**
+
+1. **SciQA is not a zero-infrastructure target.** `https://orkg.org/triplestore` is
+   reachable but *empty* — it serves only Virtuoso system graphs (`DAV`, `virtrdf`);
+   `sparql.orkg.org` does not resolve. SciQA therefore needs its Zenodo RDF dump
+   hosted (WP4/Phase 3), and **UniProt (`sparql.uniprot.org`) replaces it as the
+   second live G1 target**: public, maintained, expert vocabulary, and the harder
+   linking case. It already profiles well (50 classes / 150 properties) and links
+   correctly ("encoded by" → `up:encodedBy`, "organism" → `up:organism`).
+2. **Relation linking must not rely on label search.** Property labels are camelCase
+   or snake_case identifiers while users write "authored by", so a `CONTAINS` filter
+   misses them. Matching against the profiled vocabulary by shared tokens fixes this
+   and costs no round-trip — added in `fe16801`.
+3. **Vocabulary sampling needs a cascade** (counted → declared schema → subject
+   sample): counting times out on billion-triple endpoints where reading the schema
+   costs milliseconds. UniProt goes from 0 to 150 properties this way.
+4. **Full-text detection must require results**, not merely the absence of an error:
+   QLever answers an unimplemented extension's predicate as an ordinary triple
+   pattern with zero rows, which made DBLP report three mutually exclusive
+   extensions as supported.
+5. **Generic profiling is weak on Wikidata** — frequency-ranked sampling surfaces
+   `wikiba.se/ontology#` metadata rather than `wd:Q…`/`wdt:P…` domain vocabulary.
+   This is expected and is exactly what the specialized-agent override exists for;
+   it also makes the generic-vs-specialized delta a real measurement for G1.
+
 ---
 
 ## 0. Success criteria (the definition of "truly")
@@ -144,13 +183,15 @@ Fixes: B4, A1–A8, Q6. Implements design doc §3.1–3.2.
 
 **Tests:** registry loader, profiler against a recorded fixture + live WDQS smoke, generic tools
 against a tiny local Fuseki fixture (docker or rdflib-served), cache keying, cold-start path.
-**Gate G1 (the KB-agnostic proof):** converters for DBLP-QuAD and SciQA (they are also WP4
-items, pulled forward); then
-`redo_experiments.py --datasets dblpquad,sciqa --langs en --limit 50 --yes` with **no
+**Gate G1 (the KB-agnostic proof):** converters for DBLP-QuAD and the SIB UniProt example
+queries (they are also WP4 items, pulled forward); then
+`redo_experiments.py --datasets dblpquad,uniprot --langs en --limit 50 --yes` with **no
 KG-specific code for either**. Success = F1 meaningfully above fallback level and a written
-comparison against published baselines. Then an LC-QuAD 2.0 (Wikidata) 100-question sample to
-confirm the generic path also works where a specialized path exists (delta generic vs
-specialized = the value of specialized linkers, a paper table in itself).
+comparison against published baselines. (SciQA was the original second target; its public
+endpoint turned out to be empty — see Status above — so it moves to WP4 once its dump is
+hosted.) Then an LC-QuAD 2.0 (Wikidata) 100-question sample to confirm the generic path also
+works where a specialized path exists (delta generic vs specialized = the value of specialized
+linkers, a paper table in itself).
 
 ### WP2 — Quality loop (M; makes "high-quality" true)
 
