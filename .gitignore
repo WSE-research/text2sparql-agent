@@ -176,3 +176,6 @@ cython_debug/
 *.db
 data/evaluation/gold-cache/
 
+
+# cached KG profiles (regenerated online on first contact)
+data/kg-profiles/
