@@ -1,6 +1,7 @@
 {
  "name": "qald9plus",
  "dataset_id": "urn:kgqa:qald-9-plus-test-dbpedia",
+ "endpoint": "https://dbpedia.org/sparql",
  "agent": "dbpedia",
  "questions": [
   {

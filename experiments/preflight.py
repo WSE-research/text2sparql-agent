@@ -36,33 +36,44 @@ def check_llm():
     return f"reply={(reply.content or '(empty content)')[:40]!r}"
 
 
-def check_dbpedia_endpoint():
-    endpoint = os.environ.get("DBPEDIA_SPARQL_ENDPOINT", "http://141.57.8.18:40201/dbpedia/sparql")
-    r = requests.get(
-        endpoint,
-        params={"query": "SELECT * WHERE {?s ?p ?o} LIMIT 1", "format": "application/sparql-results+json"},
-        timeout=15,
-    )
-    r.raise_for_status()
-    r.json()
-    return endpoint
+USER_AGENT = "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)"
 
 
-def check_wikidata_endpoint():
-    endpoint = os.environ.get("WIKIDATA_SPARQL_ENDPOINT", "https://query.wikidata.org/sparql")
+def probe_endpoint(endpoint):
+    """One reachability probe, usable for any endpoint in the registry."""
     r = requests.get(
         endpoint,
         params={"query": "SELECT * WHERE {?s ?p ?o} LIMIT 1"},
-        # WDQS ignores the ?format= parameter and honors the Accept header
-        headers={
-            "Accept": "application/sparql-results+json",
-            "User-Agent": "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)",
-        },
+        # content negotiation via Accept only: WDQS gives ?format= precedence
+        # over the header and answers unknown values with XML
+        headers={"Accept": "application/sparql-results+json", "User-Agent": USER_AGENT},
         timeout=15,
     )
     r.raise_for_status()
     r.json()
     return endpoint
+
+
+def registry_endpoint_checks():
+    """
+    One check per distinct endpoint in data/datasets.yaml.
+
+    Data-driven rather than one hand-written check per knowledge graph, so a
+    dataset added to the registry is covered without touching this file.
+    """
+    from services.registry import load_registry
+
+    registry = load_registry()
+    checks = []
+    for endpoint in sorted({entry["endpoint"] for entry in registry.values()}):
+        datasets = [d for d, e in registry.items() if e["endpoint"] == endpoint]
+        # a specialized agent may be pointed elsewhere by its env override
+        agents = {registry[d].get("agent") for d in datasets} - {None}
+        for agent in agents:
+            endpoint = os.environ.get(f"{agent.upper()}_SPARQL_ENDPOINT") or endpoint
+        checks.append((f"SPARQL endpoint {endpoint} ({len(datasets)} dataset(s))",
+                       lambda e=endpoint: probe_endpoint(e)))
+    return checks
 
 
 def check_wikidata_nel():
@@ -99,8 +110,11 @@ if __name__ == "__main__":
     results = [
         check("env configuration", check_env),
         check("LLM smoke call", check_llm),
-        check("DBpedia SPARQL endpoint", check_dbpedia_endpoint),
-        check("Wikidata SPARQL endpoint", check_wikidata_endpoint),
+    ]
+    results += [check(name, fn) for name, fn in registry_endpoint_checks()]
+    results += [
+        # linking services used by the specialized agents; the generic agent
+        # links through the endpoint itself and needs none of them
         check("Wikidata entity search API", check_wikidata_nel),
         check("Falcon 2.0 entity linking API", check_falcon),
         check("corporate NEL service (optional, VPN)", check_corporate_nel, warn_only=True),

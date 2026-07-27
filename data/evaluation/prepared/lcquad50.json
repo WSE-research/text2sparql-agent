@@ -1,6 +1,7 @@
 {
  "name": "lcquad50",
  "dataset_id": "urn:kgqa:lc-quad-1-test-dbpedia",
+ "endpoint": "https://dbpedia.org/sparql",
  "agent": "dbpedia",
  "questions": [
   {

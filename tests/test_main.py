@@ -118,25 +118,26 @@ def test_agents_are_cached_per_agent_endpoint_and_language(monkeypatch):
     assert main.get_agent("unknown") is None
 
 
-def test_injected_endpoint_bypasses_the_specialized_agent(monkeypatch):
+def test_injected_endpoint_reaches_the_specialized_agent(monkeypatch):
     built = []
 
-    class StubGeneric:
-        def __init__(self, endpoint, lang="en", icl_dataset_template=None):
+    class StubSpecialized:
+        instances = 0
+
+        def __init__(self, lang="en", endpoint=None):
+            StubSpecialized.instances += 1
             built.append(endpoint)
             self.sparql_endpoint = endpoint
-
-    class StubSpecialized:
-        def __init__(self, lang="en", endpoint=None):
-            raise AssertionError("the specialized agent must not serve a foreign endpoint")
 
     monkeypatch.setattr(main, "AGENT_CLASSES", {"stub": StubSpecialized})
     monkeypatch.setattr(main, "DATASET_REGISTRY", {
         "d1": {"agent": "stub", "endpoint": "http://registered.example/sparql"},
     })
-    monkeypatch.setattr(main, "LLMAgentGeneric", StubGeneric)
     monkeypatch.setattr(main, "_agent_instances", {})
 
-    main.get_agent("d1", "en", "http://injected.example/sparql")
+    main.get_agent("d1", "en", "http://mirror.example/sparql")
+    main.get_agent("d1", "en", "http://mirror.example/sparql")
 
-    assert built == ["http://injected.example/sparql"]
+    assert built == ["http://mirror.example/sparql"], (
+        "a mirror endpoint must be handed to the dataset's own agent, not the generic one")
+    assert StubSpecialized.instances == 1, "the per-endpoint instance is reused"

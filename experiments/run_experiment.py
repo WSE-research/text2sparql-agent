@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--sleep", type=float, default=1.0, help="pause between questions (seconds)")
     ap.add_argument("--timeout", type=int, default=600, help="per-question HTTP timeout (seconds)")
+    ap.add_argument("--endpoint", default=None,
+                    help="SPARQL endpoint to inject; defaults to the dataset's own endpoint")
     ap.add_argument("--max-consecutive-fallbacks", type=int, default=5)
     args = ap.parse_args()
 
@@ -78,18 +80,23 @@ def main():
     os.makedirs(run_dir, exist_ok=True)
     answers_path = os.path.join(run_dir, "answers.jsonl")
 
+    # The endpoint travels with the dataset: it is injected into every request
+    # and recorded, so evaluate.py scores against exactly the same graph.
+    endpoint = args.endpoint or ds.get("endpoint")
+    if ds.get("agent") and not args.endpoint:
+        # a specialized agent keeps its documented *_SPARQL_ENDPOINT override
+        endpoint = os.environ.get(f"{ds['agent'].upper()}_SPARQL_ENDPOINT") or endpoint
+
     config = {
         "run_id": run_id,
         "dataset": args.dataset,
         "dataset_id": ds["dataset_id"],
-        "agent": ds["agent"],
+        "agent": ds.get("agent"),
         "lang": args.lang,
         "limit": args.limit,
         "model": model,
         "llm_base_url": os.environ.get("LLM_BASE_URL"),
-        # endpoint override for the dataset's KG, e.g. dbpedia_sparql_endpoint;
-        # evaluate.py falls back to the agent's default endpoint when unset
-        f"{ds['agent']}_sparql_endpoint": os.environ.get(f"{ds['agent'].upper()}_SPARQL_ENDPOINT"),
+        "endpoint": endpoint,
         "service": args.service,
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
         "n_questions": len(questions),
@@ -113,11 +120,10 @@ def main():
         t0 = time.time()
         for attempt in range(6):
             try:
-                r = requests.get(
-                    f"{args.service}/api",
-                    params={"question": text, "dataset": ds["dataset_id"], "lang": args.lang},
-                    timeout=args.timeout,
-                )
+                params = {"question": text, "dataset": ds["dataset_id"], "lang": args.lang}
+                if endpoint:
+                    params["endpoint"] = endpoint
+                r = requests.get(f"{args.service}/api", params=params, timeout=args.timeout)
                 if r.status_code in (429, 500, 502, 503, 504):
                     raise RuntimeError(f"HTTP {r.status_code}")
                 r.raise_for_status()

@@ -52,11 +52,11 @@ def test_unknown_dataset_with_endpoint_is_servable():
                     "icl": None, "known": False}
 
 
-def test_injected_endpoint_overrides_the_registered_one_and_its_agent():
-    info = resolve("urn:known", endpoint="http://other.example/sparql", registry=REGISTRY)
-    assert info["endpoint"] == "http://other.example/sparql"
-    assert info["agent"] is None, ("the specialized agent describes the registered "
-                                   "graph, which the caller has replaced")
+def test_injected_endpoint_overrides_the_registered_one():
+    info = resolve("urn:known", endpoint="http://mirror.example/sparql", registry=REGISTRY)
+    assert info["endpoint"] == "http://mirror.example/sparql"
+    assert info["agent"] == "dbpedia", ("pointing a dataset at a mirror must not "
+                                        "change which agent serves it")
 
 
 def test_repeating_the_registered_endpoint_keeps_the_specialized_agent():
