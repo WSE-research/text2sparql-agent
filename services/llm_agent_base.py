@@ -58,13 +58,17 @@ class LLMAgentBase:
 
     # --- KG-specific configuration; subclasses must override -----------------
     agent_name: str = None              # label used in trace events
+    prompts = None                      # module exposing system_prompt, last_task,
+                                        # planner_prompt_dct, feedback_step_dict
+    # --- endpoint: an explicit endpoint passed to __init__ wins (that is the
+    # dataset-agnostic injection path), then the env var, then the class default
     endpoint_env_var: str = None        # env var holding the SPARQL endpoint URL
     default_sparql_endpoint: str = None # endpoint used when the env var is unset
     icl_dataset_template: str = None    # ICL dataset path with a {lang} placeholder;
                                         # the FAISS index in data/experience-pool/
-                                        # must carry the same base name
-    prompts = None                      # module exposing system_prompt, last_task,
-                                        # planner_prompt_dct, feedback_step_dict
+                                        # must carry the same base name.
+                                        # None -> cold start: the agent runs
+                                        # without in-context examples
     # --- optional overrides --------------------------------------------------
     default_tools: List = []            # entity/relation linking tools
     use_eat_step: bool = False          # add the expected-answer-type node
@@ -81,9 +85,6 @@ LIMIT 10"""
 
     _REQUIRED_CONFIG = (
         "agent_name",
-        "endpoint_env_var",
-        "default_sparql_endpoint",
-        "icl_dataset_template",
         "prompts",
     )
 
@@ -93,7 +94,8 @@ LIMIT 10"""
             embedding_model_name: str = "intfloat/multilingual-e5-large",
             return_N: int = 5,
             tools: List = None,
-            lang: str = "en"
+            lang: str = "en",
+            endpoint: str = None
         ):
         """Initialize the LLM agent with any required configurations"""
         for attr in self._REQUIRED_CONFIG:
@@ -104,9 +106,16 @@ LIMIT 10"""
 
         openai_model_name = openai_model_name or get_model_name()
         self.model_name = "text-to-sparql-mock"
-        self.sparql_endpoint = os.environ.get(
-            self.endpoint_env_var, self.default_sparql_endpoint
+        self.sparql_endpoint = (
+            endpoint
+            or (os.environ.get(self.endpoint_env_var) if self.endpoint_env_var else None)
+            or self.default_sparql_endpoint
         )
+        if not self.sparql_endpoint:
+            raise NotImplementedError(
+                f"{type(self).__name__} has no SPARQL endpoint: pass endpoint=..., "
+                f"or define endpoint_env_var/default_sparql_endpoint"
+            )
         self.lang = lang
         self.embedding_model_name = embedding_model_name
         self.openai_model_name = openai_model_name
@@ -117,27 +126,14 @@ LIMIT 10"""
 
         ### START Load ICL VDB
         self.icl_lang = lang
-        icl_file_path = self.icl_dataset_template.format(lang=lang)
-        if not os.path.exists(icl_file_path):
-            logging.warning(
-                "%s: no '%s' ICL dataset (%s), falling back to the 'en' pool "
-                "(multilingual embeddings still retrieve cross-lingually)",
-                self.agent_name, lang, icl_file_path)
-            self.icl_lang = "en"
-            icl_file_path = self.icl_dataset_template.format(lang="en")
-        with open(icl_file_path, "r", encoding='utf-8') as f:
-            self.icl_json_data = json.load(f)
-
-        icl_faiss_vdb = icl_file_path.split("/")[-1].replace(".json", "")
-        icl_faiss_vdb_path = os.path.join(".", "data", "experience-pool", icl_faiss_vdb)
-        meta_path = os.path.join(icl_faiss_vdb_path, "pool_meta.json")
-        if not os.path.exists(meta_path):
-            logging.warning(
-                "%s: %s has no pool_meta.json — index predates the e5 "
-                "normalization/prefix fix; rebuild it with "
-                "experiments/build_experience_pool.py", self.agent_name, icl_faiss_vdb_path)
+        self.icl_db = None
+        self.icl_json_data = []
         self.return_N = return_N
-        self.icl_db = FAISS.load_local(icl_faiss_vdb_path, self.hf_embeddings, allow_dangerous_deserialization = True)
+        if self.icl_dataset_template:
+            self._load_icl_pool(lang)
+        else:
+            logging.info("%s: no ICL dataset configured, running without "
+                         "in-context examples (cold start)", self.agent_name)
         ### END Load ICL VDB
 
         ### START Initialize agent
@@ -162,6 +158,29 @@ LIMIT 10"""
         self.app = None
 
         ### END Initialize agent
+
+    def _load_icl_pool(self, lang: str):
+        """Load the in-context-learning dataset and its FAISS index for a language."""
+        icl_file_path = self.icl_dataset_template.format(lang=lang)
+        if not os.path.exists(icl_file_path):
+            logging.warning(
+                "%s: no '%s' ICL dataset (%s), falling back to the 'en' pool "
+                "(multilingual embeddings still retrieve cross-lingually)",
+                self.agent_name, lang, icl_file_path)
+            self.icl_lang = "en"
+            icl_file_path = self.icl_dataset_template.format(lang="en")
+        with open(icl_file_path, "r", encoding='utf-8') as f:
+            self.icl_json_data = json.load(f)
+
+        icl_faiss_vdb = icl_file_path.split("/")[-1].replace(".json", "")
+        icl_faiss_vdb_path = os.path.join(".", "data", "experience-pool", icl_faiss_vdb)
+        meta_path = os.path.join(icl_faiss_vdb_path, "pool_meta.json")
+        if not os.path.exists(meta_path):
+            logging.warning(
+                "%s: %s has no pool_meta.json — index predates the e5 "
+                "normalization/prefix fix; rebuild it with "
+                "experiments/build_experience_pool.py", self.agent_name, icl_faiss_vdb_path)
+        self.icl_db = FAISS.load_local(icl_faiss_vdb_path, self.hf_embeddings, allow_dangerous_deserialization = True)
 
     def _p(self, prompt_dict: dict) -> str:
         """Prompt variant for the request language, falling back to English."""
@@ -306,24 +325,26 @@ LIMIT 10"""
             if self.app is None:
                 self._init_workflow()
 
-            results = self.icl_db.similarity_search_with_score(
-                E5_TEXT_PREFIX + input_question, k=self.return_N)
+            example = ""
+            if self.icl_db is not None:
+                results = self.icl_db.similarity_search_with_score(
+                    E5_TEXT_PREFIX + input_question, k=self.return_N)
 
-            example = "--- Successful example for in context learning ---"
+                example = "--- Successful example for in context learning ---"
 
-            for result in results[:self.return_N]:
-                idx = result[0].metadata['seq_num'] - 1
-                question = self.icl_json_data[idx]["question"]
-                sparql = self.icl_json_data[idx]["sparql"]
+                for result in results[:self.return_N]:
+                    idx = result[0].metadata['seq_num'] - 1
+                    question = self.icl_json_data[idx]["question"]
+                    sparql = self.icl_json_data[idx]["sparql"]
 
-                example += f"""
+                    example += f"""
 
         Input: {question}
         Output: {sparql}
 
         """
 
-                example += "--- End example ---"
+                    example += "--- End example ---"
 
             with get_openai_callback() as token_cb:
                 agent_result = self.app.invoke(

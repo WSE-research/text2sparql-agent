@@ -1,0 +1,72 @@
+# Dataset registry (implementation plan WP1).
+#
+# Maps a dataset id from GET /api?dataset=... to the knowledge graph it is
+# asked over. Datasets listed here need no code; a dataset that is NOT listed
+# is served by the generic agent as long as the request carries an endpoint:
+#
+#   GET /api?question=...&dataset=<any id>&endpoint=https://sparql.dblp.org/sparql
+#
+# Fields per entry:
+#   endpoint  SPARQL endpoint URL (required unless the agent supplies one)
+#   agent     specialized agent to use: dbpedia | corporate | wikidata
+#             omit to use the generic, profile-driven agent
+#   icl       ICL dataset path template with a {lang} placeholder; the FAISS
+#             index in data/experience-pool/ carries the same base name.
+#             Omit for a cold start (no in-context examples).
+#
+# Endpoints given here are defaults; the matching *_SPARQL_ENDPOINT
+# environment variable still overrides them for the specialized agents.
+
+datasets:
+
+  # --- TEXT2SPARQL challenge datasets ------------------------------------
+  "https://text2sparql.aksw.org/2025/dbpedia/":
+    agent: dbpedia
+    endpoint: https://dbpedia.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_dbpedia_{lang}.json
+
+  "https://text2sparql.aksw.org/2026/dbpedia/":
+    agent: dbpedia
+    endpoint: https://dbpedia.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_dbpedia_{lang}.json
+
+  "https://text2sparql.aksw.org/2025/corporate/":
+    agent: corporate
+    endpoint: http://141.57.8.18:40201/corporate/sparql
+    icl: ./data/datasets/corporate_{lang}.json
+
+  "https://text2sparql.aksw.org/2026/corporate/":
+    agent: corporate
+    endpoint: http://141.57.8.18:40201/corporate/sparql
+    icl: ./data/datasets/corporate_{lang}.json
+
+  "https://text2sparql.aksw.org/2026/wikidata/":
+    agent: wikidata
+    endpoint: https://query.wikidata.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_wikidata_{lang}.json
+
+  # --- pseudo ids for local benchmark runs (experiments/prepare_datasets.py)
+  "urn:kgqa:qald-9-plus-test-dbpedia":
+    agent: dbpedia
+    endpoint: https://dbpedia.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_dbpedia_{lang}.json
+
+  "urn:kgqa:lc-quad-1-test-dbpedia":
+    agent: dbpedia
+    endpoint: https://dbpedia.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_dbpedia_{lang}.json
+
+  "urn:kgqa:qald-9-plus-test-wikidata":
+    agent: wikidata
+    endpoint: https://query.wikidata.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_wikidata_{lang}.json
+
+  # --- knowledge graphs served by the generic agent ----------------------
+  # No agent field: prompts, prefixes and linking tools are derived from the
+  # endpoint profile. These need no code at all -- they are here only so the
+  # dataset id alone is enough to reach them.
+  "urn:kgqa:dblp":
+    endpoint: https://sparql.dblp.org/sparql
+
+  "urn:kgqa:uniprot":
+    endpoint: https://sparql.uniprot.org/sparql

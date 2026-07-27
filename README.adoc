@@ -167,10 +167,16 @@ GET /api?question=Who is the president of the United States?&dataset=https://tex
 Parameters:
 
 * `question`: the natural-language question (multiple languages are supported)
-* `dataset`: one of the <<Supported Datasets,supported dataset URLs>>
+* `dataset`: one of the <<Supported Datasets,supported dataset URLs>>, or any
+  identifier when `endpoint` is given
 * `lang` (optional, default `en`): language code of the question; selects the
   language-specific prompts and in-context-learning pool, falling back to
   English (with a logged warning) when no variant for the language exists
+* `endpoint` (optional): SPARQL endpoint to answer over. Supplying it serves
+  *any* knowledge graph, including one nothing in this repository knows about:
+  the endpoint is profiled on first contact and the agent derives its prompts,
+  prefixes and linking tools from that profile (see
+  <<Querying an Arbitrary Knowledge Graph>>).
 
 Example response:
 
@@ -187,6 +193,44 @@ Example response:
 
 `fallback` is `true` when every internal step failed and the returned query is
 the agent's static fallback query instead of a generated one.
+
+[[Querying an Arbitrary Knowledge Graph]]
+=== Querying an arbitrary knowledge graph
+
+Pass an `endpoint` and the agent answers over a knowledge graph it has no code
+for:
+
+[source]
+----
+GET /api?question=What are the titles of the papers authored by Andreas Both?&dataset=urn:kgqa:dblp&endpoint=https://sparql.dblp.org/sparql
+----
+
+On first contact the endpoint is profiled (link:services/kg_profile.py[`services/kg_profile.py`]):
+query engine and full-text extension, label properties, classes and properties
+with their labels, and the prefixes derived from them. The profile is cached in
+`data/kg-profiles/` and drives a generated prompt
+(link:prompts/generic.py[`prompts/generic.py`]) and endpoint-bound linking tools
+(link:services/kg_tools.py[`services/kg_tools.py`]). No in-context-learning pool
+is required -- without one the agent starts cold from the profiled vocabulary.
+
+Frequently used graphs can be named in link:data/datasets.yaml[`data/datasets.yaml`]
+so the dataset id alone is enough:
+
+[source,yaml]
+----
+datasets:
+  "urn:kgqa:dblp":
+    endpoint: https://sparql.dblp.org/sparql
+----
+
+Add an `agent:` field (`dbpedia`, `corporate`, `wikidata`) to use a specialized
+agent with hand-written prompts and a dedicated linking service instead. To
+warm a profile up before serving traffic:
+
+[source,bash]
+----
+python -m services.kg_profile https://sparql.dblp.org/sparql
+----
 
 == Repository Structure
 

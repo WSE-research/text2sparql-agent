@@ -12,3 +12,4 @@ SPARQLWrapper
 rdflib
 sentence-transformers
 faiss-cpu
+PyYAML
