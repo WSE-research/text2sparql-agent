@@ -12,8 +12,19 @@ Plan date: 2026-07-27, branch `refactor/base-agent` (HEAD `f2908a2` + uncommitte
 | WP | State | Commits |
 |---|---|---|
 | WP0 correctness baseline | **done**, gate G0 running | `20b8a9a` |
-| WP1 endpoint injection | **core done** (profiler, generic linking, registry, generic agent); harness plumbing outstanding | `aae33a0`, `fe16801`, `4d5d232` |
+| WP1 endpoint injection | **done** — profiler, generic linking, registry, generic agent, endpoint-driven harness, DBLP-QuAD intake | `aae33a0`, `fe16801`, `4d5d232` on `refactor/base-agent`; `ad63ad9` on branch **`wp1-harness`** |
 | WP2–WP5 | not started | — |
+
+`wp1-harness` is deliberately unmerged: it edits `run_experiment.py`, which the
+running G0 gate re-invokes per attempt, and swapping that mid-run would
+contaminate the measurement. **Merge it once G0 has been read.** It also carries a
+correction to `4d5d232`: an injected endpoint no longer disables the dataset's
+specialized agent, because pointing DBpedia at a mirror must keep the DBpedia
+agent — the dataset id says what the data is, the endpoint only where it is served.
+
+`dblpquad` (2000 questions, `agent: null`) is ready to run as gate G1 as soon as
+LLM quota is free; the evaluator already resolves `sparql.dblp.org` from the
+dataset record alone and scores its gold queries correctly.
 
 **KB-agnosticism demonstrated.** With no DBLP-specific code, a cold start and no
 ICL pool, the generic agent answered *"What are the titles of the papers authored by
