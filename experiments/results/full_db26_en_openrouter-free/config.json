@@ -1,0 +1,14 @@
+{
+ "run_id": "full_db26_en_openrouter-free",
+ "dataset": "db26",
+ "dataset_id": "https://text2sparql.aksw.org/2026/dbpedia/",
+ "agent": "dbpedia",
+ "lang": "en",
+ "limit": null,
+ "model": "openrouter/free",
+ "llm_base_url": "https://openrouter.ai/api/v1",
+ "dbpedia_sparql_endpoint": "https://dbpedia.org/sparql",
+ "service": "http://127.0.0.1:8001",
+ "started": "2026-07-08T17:40:04",
+ "n_questions": 50
+}

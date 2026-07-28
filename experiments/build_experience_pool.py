@@ -31,6 +31,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from experiments.text_utils import decode_escapes
+
 DATASETS_DIR = os.path.join(ROOT, "data", "datasets")
 POOL_DIR = os.path.join(ROOT, "data", "experience-pool")
 DEFAULT_EMBEDDING_MODEL = "intfloat/multilingual-e5-large"
@@ -73,7 +75,9 @@ def dblp_quad_to_icl(data: dict) -> list:
         question = (record.get("question") or {}).get("string")
         sparql = (record.get("query") or {}).get("sparql")
         if question and sparql:
-            icl.append({"question": question, "sparql": sparql.strip()})
+            # the published files are double-escaped (see text_utils)
+            icl.append({"question": decode_escapes(question),
+                        "sparql": decode_escapes(sparql.strip())})
     return icl
 
 

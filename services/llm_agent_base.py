@@ -28,10 +28,30 @@ _embeddings_cache = {}
 MAX_DIAGNOSED_URIS = 8
 DIAGNOSTIC_TIMEOUT_S = 10
 
+# Namespaces whose URIs are schema, not entities, and so are never expected to
+# be named in the question.
+GROUNDING_EXEMPT_NAMESPACES = (
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "http://www.w3.org/2000/01/rdf-schema#",
+    "http://www.w3.org/2002/07/owl#",
+    "http://www.w3.org/2004/02/skos/core#",
+    "http://purl.org/dc/terms/",
+    "http://purl.org/dc/elements/1.1/",
+    "http://xmlns.com/foaf/0.1/",
+    "http://schema.org/",
+    "https://schema.org/",
+)
+
+
+def _words(text: str) -> list:
+    """Lowercase word tokens, for comparing a label against a question."""
+    return [w for w in re.split(r"[^0-9A-Za-zÀ-ÿ]+", (text or "").lower()) if len(w) > 1]
+
 # How a drafted query fared when executed, best first. Used to keep the best
 # draft across repair rounds instead of whatever the last round produced.
 STATUS_RANK = {
-    "ok": 5,             # executed and returned an answer of the expected type
+    "ok": 6,             # executed and returned an answer of the expected type
+    "ungrounded": 5,     # executed, but about an entity the question never named
     "type_mismatch": 4,  # executed, but answered a different kind of question
     "empty": 3,          # executed, but the graph had nothing to say
     "timeout": 2,        # plausible query, too expensive
@@ -69,6 +89,12 @@ REPAIR_HINTS = {
         "Substitute the actual URIs returned by the linking tools. If a term "
         "could not be linked, search for it again with a shorter or more "
         "distinctive part of the name instead of leaving a placeholder."),
+    "ungrounded": (
+        "Never guess a URI. Use only URIs a linking tool returned for a term "
+        "that appears in the question. If nothing was found, search again "
+        "with a shorter or more distinctive part of the name, or match the "
+        "name in the query itself with a label filter — an invented URI often "
+        "exists and returns rows, which looks like an answer but is not one."),
 }
 
 # The e5 model family requires a task prefix on every embedded text; for
@@ -328,6 +354,49 @@ LIMIT 10"""
             out.append(uri)
         return out
 
+    def _ungrounded_uris(self, query: str, question: str) -> list:
+        """
+        Entity URIs in the query that nothing in the question justifies.
+
+        A query can execute, return rows, and still answer about the wrong
+        thing: when linking finds no candidate, models readily invent a
+        plausible URI, and on a large graph an invented one often exists. The
+        check asks the graph for each URI's label and keeps those sharing no
+        word with the question — an executable query about an entity the
+        question never mentions is not an answer.
+
+        Only entities are checked. Properties and classes are vocabulary, and
+        a question says "papers", not "authoredBy".
+        """
+        vocabulary = {item["uri"] for item in
+                      (self.profile.get("properties", []) + self.profile.get("classes", []))} \
+            if getattr(self, "profile", None) else set()
+        candidates = [uri for uri in self._query_uris(query)
+                      if uri not in vocabulary
+                      and not any(uri.startswith(ns) for ns in GROUNDING_EXEMPT_NAMESPACES)]
+        if not candidates:
+            return []
+
+        asked = set(_words(question))
+        label_properties = (self.profile.get("label_properties") if getattr(self, "profile", None)
+                            else None) or ["http://www.w3.org/2000/01/rdf-schema#label"]
+        values = " ".join(f"<{uri}>" for uri in candidates[:MAX_DIAGNOSED_URIS])
+        labelled, ungrounded = {}, []
+        for label_property in label_properties[:2]:
+            result = execute(
+                f"SELECT ?s ?l WHERE {{ VALUES ?s {{ {values} }} ?s <{label_property}> ?l }}",
+                endpoint_url=self.sparql_endpoint, prefixes=[], timeout=DIAGNOSTIC_TIMEOUT_S)
+            if result["status"] != "ok":
+                continue
+            for binding in result["response"].get("results", {}).get("bindings", []):
+                labelled.setdefault(binding["s"]["value"], binding["l"]["value"])
+
+        for uri in candidates[:MAX_DIAGNOSED_URIS]:
+            label = labelled.get(uri)
+            if label and not (set(_words(label)) & asked):
+                ungrounded.append((uri, label))
+        return ungrounded
+
     def _placeholder_uris(self, query: str) -> list:
         """
         IRIs the model left as placeholders instead of substituting a real URI.
@@ -400,6 +469,15 @@ LIMIT 10"""
                 feedback += (f"\n\nThe question expects an answer of type "
                              f"{state['expected_answer_type']}, but the query "
                              f"returned {observed}.")
+            else:
+                # ... and one that answers about an entity the question never
+                # mentions is wrong however many rows it returns
+                ungrounded = self._ungrounded_uris(query, state["input"])
+                if ungrounded:
+                    status = "ungrounded"
+                    feedback += ("\n\nThese URIs are about something the question does "
+                                 "not mention:\n" + "\n".join(
+                                     f"  <{uri}> is \"{label}\"" for uri, label in ungrounded))
         elif status == "empty":
             feedback = ("The query is syntactically valid and was executed, "
                         "but it returned an EMPTY result.")

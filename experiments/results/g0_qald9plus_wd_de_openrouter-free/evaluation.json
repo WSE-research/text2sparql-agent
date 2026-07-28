@@ -1,0 +1,109 @@
+{
+ "summary": {
+  "run_id": "g0_qald9plus_wd_de_openrouter-free",
+  "dataset": "qald9plus_wd",
+  "lang": "de",
+  "model": "openrouter/free",
+  "endpoint": "https://query.wikidata.org/sparql",
+  "n_answered": 10,
+  "n_scored": 10,
+  "n_gold_failed": 0,
+  "n_valid": 9,
+  "n_fallback": 0,
+  "macro_precision": 0.3,
+  "macro_recall": 0.3,
+  "macro_f1": 0.3
+ },
+ "per_question": [
+  {
+   "id": "99",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "98",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "86",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 500: SPARQL-QUERY: queryStr=PREFIX p: <http://www.wikidata.org/prop/>\nPREFIX ps: <http://www.wikidata.org/prop/statement/>\nPREFIX pq: <http://www.wikidata.org/prop/qualifier/>\nPREFIX rdf: <http://www.w3.or"
+  },
+  {
+   "id": "84",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "81",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "66",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "64",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "56",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "49",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "44",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  }
+ ]
+}

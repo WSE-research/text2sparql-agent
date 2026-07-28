@@ -90,6 +90,7 @@ instruction that can actually fix it:
 |---|---|
 | `ok` | Accepted — the loop stops immediately. |
 | `placeholder` | An IRI was never substituted — checked *before* executing, since a relative IRI like `<author-uri>` is legal SPARQL and an `ASK` over it answers `false` convincingly. |
+| `ungrounded` | The query is about an entity the question never mentions (see below). |
 | `type_mismatch` | Executed, but answered a different kind of question — project the value actually asked for. |
 | `empty` | Questions the graph pattern, **naming the URIs the graph does not contain** (see below). |
 | `syntax_error` | The parser message, plus "fix exactly this". |
@@ -103,6 +104,21 @@ the graph does not contain is named back to the model. This catches the common f
 local name is right but the prefix belongs to another vocabulary — a real observed case was
 `schema:yearOfPublication` instead of `dblp:yearOfPublication`, where the query is valid, returns
 nothing, and the untargeted critique gives the model no way to find the mistake.
+
+**Grounding check.** When linking finds no candidate, models readily invent a plausible URI — and
+on a large graph an invented one usually exists, so the query executes, returns rows, and looks
+like an answer. Each entity URI in an otherwise-accepted query therefore has its label fetched and
+compared against the question's words; a URI whose label shares nothing with the question is
+rejected. Vocabulary (properties and classes) is exempt, because a question says "papers", not
+`authoredBy`, and a URI with no retrievable label is left alone — absence of evidence never
+triggers a repair.
+
+Its limits are worth stating plainly. It catches *blatantly* wrong entities, and on the cases
+tested it produced no false positives. It cannot resolve **same-name ambiguity**, which is the
+dominant error mode measured on DBLP-QuAD: for "Which papers did the author Rodríguez, S. write?"
+the agent chose `Domingo S. Rodríguez` where the gold is `Sara Rodríguez 0001`. Both labels match
+the question, the question is genuinely ambiguous, and the agent's answer scores 0 while being
+defensible. No label-based check can fix that.
 
 `type_mismatch` comes from the **expected-answer-type gate**: the `eat` node predicts what kind of
 answer the question asks for, and the executed result is checked against it (`integer` vs a
@@ -332,6 +348,13 @@ where the question asks for a list).
 Traces record the plan, repair rounds, predicted answer type and final status per question, but
 only when `EXP_TRACE_FILE` is set *before the service starts* — the first G0 runs produced none,
 so `redo_experiments.py` now sets it for services it launches.
+
+**A source-data defect depresses the DBLP-QuAD numbers.** The published files are double-escaped:
+5.3% of test questions and 4.3% of train examples contain the literal characters `í` where
+`í` was meant. Asked verbatim, those questions cannot be answered — no linker matches
+`Rodríguez` against a graph containing `Rodríguez` — so linking returns nothing and the model
+invents a URI. The importers now decode the escapes, which is the actual fix for that family of
+failures; the grounding check above is only the safety net.
 
 > **Do not score by "the query executed".** A wrong query that returns rows passes that bar: an
 > earlier ad-hoc run reported success for a query that listed arbitrary `dblp:Person` rows. Always

@@ -23,8 +23,13 @@ Run from the repository root:  .venv/bin/python experiments/prepare_datasets.py
 import json
 import os
 import random
+import sys
 
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from experiments.text_utils import decode_escapes
 
 RAW = "data/evaluation/raw"
 OUT = "data/evaluation/prepared"
@@ -119,8 +124,9 @@ def convert_dblp_quad(path, name, limit=None):
             continue
         questions.append({
             "id": record.get("id") or f"dblpquad-{len(questions)}",
-            "texts": {"en": text},
-            "gold_sparql": query.strip(),
+            # the published files are double-escaped (see text_utils)
+            "texts": {"en": decode_escapes(text)},
+            "gold_sparql": decode_escapes(query.strip()),
         })
     if limit:
         questions = questions[:limit]

@@ -1,0 +1,14 @@
+{
+ "run_id": "g0_qald9plus_wd_en_openrouter-free",
+ "dataset": "qald9plus_wd",
+ "dataset_id": "urn:kgqa:qald-9-plus-test-wikidata",
+ "agent": "wikidata",
+ "lang": "en",
+ "limit": 10,
+ "model": "openrouter/free",
+ "llm_base_url": "https://openrouter.ai/api/v1",
+ "endpoint": "https://query.wikidata.org/sparql",
+ "service": "http://127.0.0.1:8001",
+ "started": "2026-07-28T04:52:36",
+ "n_questions": 10
+}

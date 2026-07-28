@@ -468,3 +468,72 @@ def test_wikidata_prefixes_cover_the_statement_namespaces():
     names = [list(p.keys())[0] for p in LLMAgentWikidata.sparql_prefixes]
     for expected in ("wd", "wdt", "p", "ps", "pq"):
         assert expected in names
+
+
+PROFILE_WITH_VOCAB = {
+    "properties": [{"uri": "https://dblp.org/rdf/schema#authoredBy", "label": "authoredBy"}],
+    "classes": [{"uri": "https://dblp.org/rdf/schema#Publication", "label": "Publication"}],
+    "label_properties": ["http://www.w3.org/2000/01/rdf-schema#label"],
+}
+
+
+def _grounding_agent(monkeypatch, labels):
+    """An agent whose endpoint reports `labels` for the URIs asked about."""
+    agent = _bare_agent("en")
+    agent.max_feedback_rounds = 3
+    agent.eat_gate_confidence = 0.8
+    agent.sparql_endpoint = "http://example.org/sparql"
+    agent.sparql_prefixes = []
+    agent.profile = PROFILE_WITH_VOCAB
+
+    def fake_execute(query=None, endpoint_url=None, prefixes=None, timeout=None):
+        if "VALUES ?s" in query:
+            return {"status": "ok", "response": {"results": {"bindings": [
+                {"s": {"value": uri}, "l": {"value": label}}
+                for uri, label in labels.items()]}}}
+        return {"status": "ok", "response": {"results": {"bindings": [
+            {"a": {"type": "uri", "value": "http://ex.org/answer"}}]}}}
+
+    monkeypatch.setattr(llm_agent_base, "execute", fake_execute)
+    return agent
+
+
+def test_a_uri_the_question_never_mentions_is_rejected(monkeypatch):
+    """An invented URI often exists and returns rows, which is not an answer."""
+    agent = _grounding_agent(monkeypatch, {"https://dblp.org/pid/04/4741": "Sergio Rodrigues"})
+    state = _state("SELECT ?a WHERE { ?a <https://dblp.org/rdf/schema#authoredBy> "
+                   "<https://dblp.org/pid/04/4741> }")
+    state["input"] = "Which papers did the author Kawasaki, H. write?"
+
+    update = agent._feedback_step(state)
+
+    assert update["query_accepted"] is False
+    assert update["best_status"] == "ungrounded"
+    assert "Sergio Rodrigues" in update["feedback_task"]
+    assert "Never guess a URI" in update["feedback_task"]
+
+
+def test_a_uri_the_question_does_mention_is_accepted(monkeypatch):
+    agent = _grounding_agent(monkeypatch, {"https://dblp.org/pid/07/4780": "Andreas Both 0001"})
+    state = _state("SELECT ?a WHERE { ?a <https://dblp.org/rdf/schema#authoredBy> "
+                   "<https://dblp.org/pid/07/4780> }")
+    state["input"] = "Which papers did Andreas Both write?"
+
+    assert agent._feedback_step(state)["query_accepted"] is True
+
+
+def test_vocabulary_uris_are_not_expected_in_the_question(monkeypatch):
+    """A question says "papers", not "authoredBy"."""
+    agent = _grounding_agent(monkeypatch, {})
+    ungrounded = agent._ungrounded_uris(
+        "SELECT ?a WHERE { ?a <https://dblp.org/rdf/schema#authoredBy> ?b }",
+        "Which papers did someone write?")
+    assert ungrounded == []
+
+
+def test_grounding_stays_silent_when_no_label_is_known(monkeypatch):
+    """Without a label there is no evidence, so no repair round is triggered."""
+    agent = _grounding_agent(monkeypatch, {})
+    ungrounded = agent._ungrounded_uris(
+        "SELECT ?a WHERE { ?a ?p <http://ex.org/unlabelled> }", "anything")
+    assert ungrounded == []

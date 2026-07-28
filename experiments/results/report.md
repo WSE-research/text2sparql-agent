@@ -1,6 +1,6 @@
 # mKGQAgent experiment results
 
-Generated 2026-07-08T10:21 — see `tasks.md` for the experiment design and locked decisions.
+Generated 2026-07-28T05:40 — see `tasks.md` for the experiment design and locked decisions.
 
 Metric: macro-averaged precision/recall/F1 of result sets (TEXT2SPARQL challenge metric), computed against the endpoint listed per run. `fallback` counts answers where the agent returned its hardcoded default query after an internal error.
 
@@ -10,6 +10,10 @@ Metric: macro-averaged precision/recall/F1 of result sets (TEXT2SPARQL challenge
 | [dryrun_db26](dryrun_db26/evaluation.json) | db26 | en | openrouter/free | 2 (limit 2) | 2 | 1 | 0 | 0.000 | 0.000 | 0.000 |
 | [dryrun_lcquad50](dryrun_lcquad50/evaluation.json) | lcquad50 | en | openrouter/free | 2 (limit 2) | 2 | 1 | 0 | 0.000 | 0.000 | 0.000 |
 | [dryrun_qald9plus](dryrun_qald9plus/evaluation.json) | qald9plus | en | openrouter/free | 2 (limit 2) | 2 | 0 | 0 | 0.500 | 0.500 | 0.500 |
+| [full_db26_en_openrouter-free](full_db26_en_openrouter-free/evaluation.json) | db26 | en | openrouter/free | 21 | 10 | 0 | 4 | 0.333 | 0.333 | 0.333 |
+| [g0_db26_en_openrouter-free](g0_db26_en_openrouter-free/evaluation.json) | db26 | en | openrouter/free | 37 | 31 | 5 | 13 | 0.405 | 0.405 | 0.405 |
+| [g0_qald9plus_wd_de_openrouter-free](g0_qald9plus_wd_de_openrouter-free/evaluation.json) | qald9plus_wd | de | openrouter/free | 10 (limit 10) | 9 | 0 | 0 | 0.300 | 0.300 | 0.300 |
+| [g0_qald9plus_wd_en_openrouter-free](g0_qald9plus_wd_en_openrouter-free/evaluation.json) | qald9plus_wd | en | openrouter/free | 10 (limit 10) | 10 | 1 | 0 | 0.300 | 0.300 | 0.300 |
 | [pilot_db25_openrouter-free](pilot_db25_openrouter-free/evaluation.json) | db25 | en | openrouter/free | 10 (limit 10) | 10 | 1 | 0 | 0.598 | 0.549 | 0.566 |
 | [pilot_db26_openrouter-free](pilot_db26_openrouter-free/evaluation.json) | db26 | en | openrouter/free | 10 (limit 10) | 10 | 1 | 0 | 0.500 | 0.500 | 0.500 |
 | [pilot_lcquad50_openrouter-free](pilot_lcquad50_openrouter-free/evaluation.json) | lcquad50 | en | openrouter/free | 10 (limit 10) | 10 | 2 | 0 | 0.500 | 0.500 | 0.500 |
@@ -19,10 +23,7 @@ Metric: macro-averaged precision/recall/F1 of result sets (TEXT2SPARQL challenge
 
 | dataset | lang | ours (this run) | official mKGQAgent (WSE 2025) | best official system |
 |---|---|---|---|---|
-| db25 | en | 0.200 | 0.5219 | INFAI (0.546) |
-| db26 | en | 0.000 | — | SPARQL-LLM (0.719) |
-| db25 | en | 0.566 | 0.5219 | INFAI (0.546) |
-| db26 | en | 0.500 | — | SPARQL-LLM (0.719) |
+| db26 | en | 0.333 | — | SPARQL-LLM (0.719) |
 
 Published reference points for the non-challenge benchmarks:
 

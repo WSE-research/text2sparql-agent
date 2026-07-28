@@ -38,3 +38,27 @@ def test_qald_to_icl_still_works():
          "query": {"sparql": "SELECT ?a WHERE {}"}},
     ]}
     assert qald_to_icl(qald) == [{"question": "who?", "sparql": "SELECT ?a WHERE {}"}]
+
+
+from experiments.text_utils import decode_escapes
+
+
+def test_decode_escapes_repairs_double_escaped_text():
+    assert decode_escapes("Rodr\\u00EDguez, S.") == "Rodríguez, S."
+    assert decode_escapes("Jos\\u00E9 Joaqu\\u00EDn Bernal") == "José Joaquín Bernal"
+
+
+def test_decode_escapes_leaves_clean_text_alone():
+    assert decode_escapes("Andreas Both") == "Andreas Both"
+    assert decode_escapes("") == ""
+    assert decode_escapes(None) is None
+
+
+def test_decode_escapes_keeps_other_backslashes():
+    assert decode_escapes("a\\nb") == "a\\nb"
+
+
+def test_dblp_quad_conversion_decodes_the_published_escapes():
+    data = {"questions": [{"question": {"string": "Papers by M\\u00FCller?"},
+                           "query": {"sparql": "SELECT ?p WHERE {}"}}]}
+    assert dblp_quad_to_icl(data)[0]["question"] == "Papers by Müller?"

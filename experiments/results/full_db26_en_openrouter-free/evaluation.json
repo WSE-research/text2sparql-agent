@@ -1,0 +1,248 @@
+{
+ "summary": {
+  "run_id": "full_db26_en_openrouter-free",
+  "dataset": "db26",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 25,
+  "n_scored": 21,
+  "n_gold_failed": 4,
+  "n_valid": 10,
+  "n_fallback": 0,
+  "macro_precision": 0.3333,
+  "macro_recall": 0.3333,
+  "macro_f1": 0.3333
+ },
+ "per_question": [
+  {
+   "id": "1",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "2",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "3",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "4",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "5",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "6",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "7",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "8",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "9",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "10",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "11",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "12",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "13",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "14",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "15",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "16",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "17",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "18",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "19",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "20",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "21",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTPConnectionPool(host='127.0.0.1', port=8001): Read timed out. (read timeout=600)",
+   "gold_failed": true
+  },
+  {
+   "id": "22",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTPConnectionPool(host='127.0.0.1', port=8001): Read timed out. (read timeout=600)",
+   "gold_failed": true
+  },
+  {
+   "id": "23",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTPConnectionPool(host='127.0.0.1', port=8001): Read timed out. (read timeout=600)"
+  },
+  {
+   "id": "24",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTPConnectionPool(host='127.0.0.1', port=8001): Read timed out. (read timeout=600)"
+  },
+  {
+   "id": "25",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTPConnectionPool(host='127.0.0.1', port=8001): Read timed out. (read timeout=600)"
+  }
+ ]
+}

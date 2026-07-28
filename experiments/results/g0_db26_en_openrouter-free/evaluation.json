@@ -1,0 +1,482 @@
+{
+ "summary": {
+  "run_id": "g0_db26_en_openrouter-free",
+  "dataset": "db26",
+  "lang": "en",
+  "model": "openrouter/free",
+  "endpoint": "https://dbpedia.org/sparql",
+  "n_answered": 50,
+  "n_scored": 37,
+  "n_gold_failed": 13,
+  "n_valid": 31,
+  "n_fallback": 5,
+  "macro_precision": 0.4047,
+  "macro_recall": 0.4054,
+  "macro_f1": 0.405
+ },
+ "per_question": [
+  {
+   "id": "1",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "2",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "3",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "4",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "5",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "6",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "7",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "8",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "9",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "10",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "11",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "12",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "13",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "14",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "15",
+   "fallback": false,
+   "valid": true,
+   "p": 0.9723926380368099,
+   "r": 1.0,
+   "f1": 0.9860031104199067,
+   "error": null
+  },
+  {
+   "id": "16",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "17",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "18",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "19",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "20",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "21",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "22",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "23",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "24",
+   "fallback": true,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "25",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "26",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "27",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "28",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "29",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "30",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "31",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "32",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "33",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "34",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "35",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "36",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "37",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "38",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "39",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "40",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "41",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "42",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "43",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "44",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39"
+  },
+  {
+   "id": "45",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "46",
+   "fallback": false,
+   "valid": true,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": null
+  },
+  {
+   "id": "47",
+   "fallback": true,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "gold query failed: HTTP 502: <html>\n    <head>\n\t<title>Web Site Under Maintenance</title>\n    </head>\n    <body>\n\t<div><img src=\"data:image/gif;base64,R0lGODlhMgAyAOYAAO/v7+7u7u3t7f//AOzs7Ovr6+rq6unp6ejo6Ofn5+bm5uXl5eTk5ODg4N/f39",
+   "gold_failed": true
+  },
+  {
+   "id": "48",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 400: Virtuoso 37000 Error SP030: SPARQL compiler, line 14: syntax error at 'FILTER' before '('\n\nSPARQL query:\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/"
+  },
+  {
+   "id": "49",
+   "fallback": false,
+   "valid": true,
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "error": null
+  },
+  {
+   "id": "50",
+   "fallback": false,
+   "valid": false,
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "error": "HTTP 400: Virtuoso 37000 Error SP030: SPARQL compiler, line 14: Undefined namespace prefix in prefix:localpart notation at 'res:French' before '.'\n\nSPARQL query:\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-sy"
+  }
+ ]
+}
