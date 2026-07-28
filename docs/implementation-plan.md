@@ -21,7 +21,19 @@ Like for like on the 21 questions the pre-WP0 run also scored, F1 went 0.333 →
 executable-query rate went **10/21 → 20/21**. The F1 delta rests on 3 questions and is noise at
 this size; the validity doubling is the real signal. `wp1-harness` was merged once this was read.
 
-Two measurement notes for every later gate:
+**Gate G2 attempt 1 (2026-07-28): invalid, do not cite.** The repair-loop ablation
+(1 round vs 3, paired on 10 DBLP-QuAD questions) returned a delta of +0.000 — but its
+second arm hit the `openrouter/free` **daily** cap, fallback-answering its last five
+questions in ~10 s each, while the first arm ran on real quota. The concurrent gate
+re-run exhausted the shared quota. Nothing about the repair loop follows from it.
+
+Three measurement notes for every later gate:
+
+- **Never run two LLM jobs against the free key at once**, and check for runs of
+  consecutive `fallback=true` answers (~10 s durations) before believing any number;
+  confirm with `grep -c 429 experiments/results/logs/<newest>.log`. `--quota-wait`
+  retries hourly and cannot help against a daily cap — stop the run instead, since
+  `answers.jsonl` makes it resumable.
 
 - **13 of 50 db26 gold queries fail against live DBpedia**, so a quarter of the dataset cannot be
   scored at all. Live-endpoint drift is a standing limitation of DBpedia-based benchmarks and an
