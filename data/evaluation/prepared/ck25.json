@@ -1,6 +1,7 @@
 {
  "name": "ck25",
  "dataset_id": "https://text2sparql.aksw.org/2025/corporate/",
+ "endpoint": "http://141.57.8.18:40201/corporate/sparql",
  "agent": "corporate",
  "questions": [
   {

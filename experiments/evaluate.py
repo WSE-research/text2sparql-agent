@@ -25,8 +25,9 @@ THROTTLE_S = 0.5
 # the Wikimedia API policy asks clients to identify themselves
 USER_AGENT = "mKGQAgent/0.1 (https://github.com/WSE-research/text2sparql-agent)"
 
-# per-agent endpoint resolution: env var override and public default
-AGENT_ENDPOINTS = {
+# Legacy per-agent endpoint resolution, kept only for run directories and
+# prepared datasets produced before datasets carried their own endpoint.
+LEGACY_AGENT_ENDPOINTS = {
     "dbpedia": ("DBPEDIA_SPARQL_ENDPOINT", "https://dbpedia.org/sparql"),
     "corporate": ("CORPORATE_SPARQL_ENDPOINT", "http://141.57.8.18:40201/corporate/sparql"),
     "wikidata": ("WIKIDATA_SPARQL_ENDPOINT", "https://query.wikidata.org/sparql"),
@@ -34,11 +35,28 @@ AGENT_ENDPOINTS = {
 
 
 def resolve_endpoint(args_endpoint, config, dataset):
-    """--endpoint flag > run-config override > env var > the agent's public default."""
+    """
+    Which endpoint the run is scored against.
+
+    --endpoint flag > the endpoint recorded in the run config > the dataset's
+    own endpoint. Scoring follows the dataset rather than the agent name, so a
+    knowledge graph served by the generic agent needs no entry anywhere; the
+    agent-keyed lookup remains only for runs recorded before that change.
+    """
     if args_endpoint:
         return args_endpoint
-    agent = config.get("agent") or dataset.get("agent", "dbpedia")
-    env_var, default = AGENT_ENDPOINTS[agent]
+    if config.get("endpoint"):
+        return config["endpoint"]
+    if dataset.get("endpoint"):
+        return dataset["endpoint"]
+
+    agent = config.get("agent") or dataset.get("agent")
+    if agent not in LEGACY_AGENT_ENDPOINTS:
+        raise SystemExit(
+            f"cannot determine an endpoint for run '{config.get('run_id')}': the "
+            f"dataset has no 'endpoint' field (re-run prepare_datasets.py) and "
+            f"agent={agent!r} has no legacy default. Pass --endpoint explicitly.")
+    env_var, default = LEGACY_AGENT_ENDPOINTS[agent]
     return config.get(f"{agent}_sparql_endpoint") or os.environ.get(env_var) or default
 
 

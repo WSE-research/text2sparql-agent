@@ -1,6 +1,7 @@
 {
  "name": "qald9plus_wd",
  "dataset_id": "urn:kgqa:qald-9-plus-test-wikidata",
+ "endpoint": "https://query.wikidata.org/sparql",
  "agent": "wikidata",
  "questions": [
   {

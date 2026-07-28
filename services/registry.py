@@ -38,9 +38,15 @@ def resolve(dataset: str, endpoint: str = None, registry: dict = None) -> dict:
 
     Returns {"endpoint", "agent", "icl", "known"} or None when the dataset is
     unknown *and* no endpoint was supplied -- the only case the API can still
-    reject. An explicit endpoint always wins over the registered one: that is
-    the injection path, and it lets one dataset id be pointed at a mirror or a
-    per-question endpoint.
+    reject.
+
+    An explicit endpoint always wins over the registered one, so a dataset can
+    be pointed at a mirror or, as Spider4SPARQL needs, at a different endpoint
+    per question. It does not change *which* agent serves the dataset: the
+    dataset id says what the data is, the endpoint only says where it is
+    served. A genuinely different knowledge graph is addressed with a
+    different -- or simply unregistered -- dataset id, which the generic agent
+    serves.
     """
     registry = registry if registry is not None else load_registry()
     entry = registry.get(dataset)
@@ -52,10 +58,7 @@ def resolve(dataset: str, endpoint: str = None, registry: dict = None) -> dict:
 
     return {
         "endpoint": endpoint or entry["endpoint"],
-        # an injected endpoint overrides the specialized agent too: its
-        # prompts and linking tools describe the registered knowledge graph,
-        # which the caller has just replaced
-        "agent": entry.get("agent") if not endpoint or endpoint == entry["endpoint"] else None,
+        "agent": entry.get("agent"),
         "icl": entry.get("icl"),
         "known": True,
     }

@@ -1,6 +1,7 @@
 {
  "name": "db26",
  "dataset_id": "https://text2sparql.aksw.org/2026/dbpedia/",
+ "endpoint": "https://dbpedia.org/sparql",
  "agent": "dbpedia",
  "questions": [
   {
