@@ -272,6 +272,7 @@ with the challenge metric (precision/recall/F1 over result sets):
 |---|---|---|---|---|
 | db26 | `dbpedia.org/sparql` | DBpedia agent, `openrouter/free` | 37 scored of 50 | **0.405** |
 | QALD-9-plus (de) | `query.wikidata.org` | Wikidata agent, German questions | 10 | **0.300** |
+| QALD-9-plus (en) | `query.wikidata.org` | Wikidata agent, same 10 questions | 10 | **0.300** |
 | DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL) | 5 | 0.114 |
 | DBLP-QuAD | `sparql.dblp.org` | generic agent, **warm start** (7000-example train pool) | 5 | **0.400** |
 
@@ -310,6 +311,18 @@ execution, retry on a failed plan step) were for.
 The German QALD-9-plus run is the first benchmark-scale exercise of the per-request language
 path: 3 exact answers of 10, 9 of 10 queries executable, no fallbacks. Before the WP0 language
 fix these questions were answered with English prompts and the English example pool.
+
+**German and English score identically (0.300) on the same ten questions — and succeed on
+disjoint ones.** German answered 49, 64 and 81 exactly; English answered 56, 86 and 99; the two
+agree on only 4 of 10. Equal aggregate scores from non-overlapping successes say the run-to-run
+variance of `openrouter/free` dominates any language effect at this sample size, which is the
+strongest available warning against reading small per-language differences as real.
+
+> **These gate numbers measure the WP0 code, not the current code.** The service had been running
+> since before WP1 and WP2 landed, and `redo_experiments.py` reuses a running service — keeping
+> its model, *its code*, and its tracing setting. That is correct for gate G0, which exists to
+> measure WP0, but the repair loop and answer-type gate are not in these figures. The script now
+> warns loudly and offers to abort when it reuses a service.
 
 The DBLP-QuAD figures are a baseline, not a regression — that dataset had never been run before,
 and nothing in the repository is DBLP-specific. The dominant error modes there were wrong entity

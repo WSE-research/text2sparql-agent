@@ -263,9 +263,14 @@ def main():
 
     started_proc = None
     if service_ready(args.service):
-        print(f"Service already running at {args.service} — reusing it. "
-              f"NOTE: a running service keeps ITS model; --model only applies "
-              f"to a service this script starts.")
+        print(f"\n!! Service already running at {args.service} — reusing it.\n"
+              f"!! It keeps the model, the AGENT CODE it was started with, and its\n"
+              f"!! tracing setting. --model has no effect, edits made since it started\n"
+              f"!! are NOT measured, and traces are missing unless it was started with\n"
+              f"!! EXP_TRACE_FILE. Restart it to measure current code:\n"
+              f"!!     pkill -f 'uvicorn main:app' && re-run this command\n")
+        if not args.yes and not ask_bool("Reuse it anyway?", True, False):
+            sys.exit("Aborted: stop the running service and re-run to measure current code.")
     else:
         started_proc = start_service(args.service, args.model, log_dir="experiments/results/logs")
 
