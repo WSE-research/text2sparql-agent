@@ -204,6 +204,14 @@ normalized embeddings *and* the `"query: "` task prefix on both indexed and quer
 must be rebuilt with `experiments/build_experience_pool.py` whenever this changes; agents warn on
 load when an index predates it.
 
+**Pools are optional, and always built from train splits.** A knowledge graph with no pool
+answers cold; one with a train split gets a warm start from a single command
+(`--from-qald`, `--from-dblp-quad`, or `--from-prepared`). Building a pool from the split being
+evaluated would leak the gold answers, so only train splits are ever used. Large indexes are not
+kept in the repository — the DBLP-QuAD pool alone is ~29 MB against a ~12 MB history — so a
+missing index is treated as a cold start with a warning naming the rebuild command, never as a
+failure.
+
 ## 6. Experiment harness
 
 ```mermaid
@@ -249,7 +257,20 @@ with the challenge metric (precision/recall/F1 over result sets):
 
 | Dataset | Endpoint | Setup | Questions | Macro F1 |
 |---|---|---|---|---|
+| db26 | `dbpedia.org/sparql` | DBpedia agent, `openrouter/free` | 37 scored of 50 | **0.405** |
 | DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL), `openrouter/free` | 5 | **0.114** |
+
+**Gate G0 (no regression after the WP0 correctness work).** Compared like for like on the 21
+db26 questions both runs scored:
+
+| | Macro F1 | Executable queries |
+|---|---|---|
+| before WP0 | 0.333 | 10 / 21 |
+| after WP0 | 0.380 | **20 / 21** |
+
+The F1 difference rests on 3 questions and is within noise at this sample size; the doubling of
+the executable-query rate is the real signal, and is what the WP0 fixes (working planner, typed
+execution, retry on a failed plan step) were for.
 
 This is a baseline, not a regression — DBLP-QuAD had never been run before, and nothing in the
 repository is DBLP-specific. The dominant error modes in that sample were wrong entity choice

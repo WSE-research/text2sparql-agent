@@ -11,20 +11,28 @@ Plan date: 2026-07-27, branch `refactor/base-agent` (HEAD `f2908a2` + uncommitte
 
 | WP | State | Commits |
 |---|---|---|
-| WP0 correctness baseline | **done**, gate G0 running | `20b8a9a` |
-| WP1 endpoint injection | **done** — profiler, generic linking, registry, generic agent, endpoint-driven harness, DBLP-QuAD intake | `aae33a0`, `fe16801`, `4d5d232` on `refactor/base-agent`; `ad63ad9` on branch **`wp1-harness`** |
-| WP2–WP5 | not started | — |
+| WP0 correctness baseline | **done, gate G0 passed** | `20b8a9a` |
+| WP1 endpoint injection | **done** — profiler, generic linking, registry, generic agent, endpoint-driven harness, DBLP-QuAD intake | `aae33a0`, `fe16801`, `4d5d232`, merge `3f6363e` |
+| WP2 quality loop | **repair loop + answer-type gate done**; voting and ICL-block cleanup outstanding | `1a073aa` |
+| WP3–WP5 | not started | — |
 
-`wp1-harness` is deliberately unmerged: it edits `run_experiment.py`, which the
-running G0 gate re-invokes per attempt, and swapping that mid-run would
-contaminate the measurement. **Merge it once G0 has been read.** It also carries a
-correction to `4d5d232`: an injected endpoint no longer disables the dataset's
-specialized agent, because pointing DBpedia at a mirror must keep the DBpedia
-agent — the dataset id says what the data is, the endpoint only where it is served.
+**Gate G0 passed.** db26, `openrouter/free`: macro F1 **0.405** over 37 scored questions of 50.
+Like for like on the 21 questions the pre-WP0 run also scored, F1 went 0.333 → 0.380 while the
+executable-query rate went **10/21 → 20/21**. The F1 delta rests on 3 questions and is noise at
+this size; the validity doubling is the real signal. `wp1-harness` was merged once this was read.
 
-`dblpquad` (2000 questions, `agent: null`) is ready to run as gate G1 as soon as
-LLM quota is free; the evaluator already resolves `sparql.dblp.org` from the
-dataset record alone and scores its gold queries correctly.
+Two measurement notes for every later gate:
+
+- **13 of 50 db26 gold queries fail against live DBpedia**, so a quarter of the dataset cannot be
+  scored at all. Live-endpoint drift is a standing limitation of DBpedia-based benchmarks and an
+  argument for the frozen-dump hosting in WP4.
+- **Never score by "the query executed".** A wrong query that returns rows passes that bar; an
+  ad-hoc run during WP2 reported success for a query listing arbitrary `dblp:Person` rows. Score
+  against `gold_sparql` with `evaluate.py`'s metric.
+
+`dblpquad` (2000 questions, `agent: null`) is the G1 dataset; a first 5-question sample scored
+macro F1 0.114 cold-start, which is the number the ICL warm start and the WP2 features are
+measured against.
 
 **KB-agnosticism demonstrated.** With no DBLP-specific code, a cold start and no
 ICL pool, the generic agent answered *"What are the titles of the papers authored by
