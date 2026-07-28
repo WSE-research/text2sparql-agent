@@ -68,17 +68,57 @@ flowchart LR
     EAT --> A[agent]
     P -.->|"use_eat_step = False"| A
     A -->|"plan steps left"| A
-    A -->|"plan done, no feedback yet"| F[feedback]
-    F --> A
-    A -->|"plan done, feedback given"| END([END])
+    A -->|"plan done"| F[feedback]
+    F -->|"query failed,<br/>budget left"| A
+    F -->|"answered, or<br/>budget spent"| END([END])
+    A -->|"answered, or<br/>budget spent"| END
 ```
 
 | Node | What it does |
 |---|---|
 | `planner` | Asks the LLM for an explicit step list; appends the KG's `last_task` closing instruction. Retries once, then degrades to the closing instruction alone and records `plan_degraded`. |
-| `eat` | Predicts the expected answer type (xsd datatype / resource) and appends it to the chat history. Optional (`use_eat_step`). |
+| `eat` | Predicts the expected answer type (xsd datatype / resource) via structured output, and stores it for the repair loop's type gate. Optional (`use_eat_step`). |
 | `agent` | A LangChain tool-calling agent executes the current step, with the KG's linking tools available. |
-| `feedback` | **Executes the drafted query on the endpoint** and feeds a typed result back for one rework round. |
+| `feedback` | **Executes the drafted query on the endpoint**, classifies the outcome, and hands back a targeted critique. |
+
+### The repair loop
+
+The endpoint's answer is classified rather than passed through raw, so each failure kind gets the
+instruction that can actually fix it:
+
+| Outcome | Critique |
+|---|---|
+| `ok` | Accepted — the loop stops immediately. |
+| `placeholder` | An IRI was never substituted — checked *before* executing, since a relative IRI like `<author-uri>` is legal SPARQL and an `ASK` over it answers `false` convincingly. |
+| `type_mismatch` | Executed, but answered a different kind of question — project the value actually asked for. |
+| `empty` | Questions the graph pattern, **naming the URIs the graph does not contain** (see below). |
+| `syntax_error` | The parser message, plus "fix exactly this". |
+| `timeout` | Ask for a cheaper query: selective pattern first, no unbounded paths, add `LIMIT`. |
+| `endpoint_error` | Restrict to vocabulary this graph actually provides. |
+
+**Empty-result diagnosis.** An empty result rarely means "no answer" — far more often one term is
+not in the graph. So the URIs of the failing query are extracted (prefixed names expanded via the
+query's own `PREFIX` lines and the agent's prefixes) and each is probed with a cheap `ASK`. Any URI
+the graph does not contain is named back to the model. This catches the common failure where the
+local name is right but the prefix belongs to another vocabulary — a real observed case was
+`schema:yearOfPublication` instead of `dblp:yearOfPublication`, where the query is valid, returns
+nothing, and the untargeted critique gives the model no way to find the mistake.
+
+`type_mismatch` comes from the **expected-answer-type gate**: the `eat` node predicts what kind of
+answer the question asks for, and the executed result is checked against it (`integer` vs a
+returned `uri`, and so on) using the equivalence groups in `KNOWN_EAT_MAPPINGS`. The gate only
+fires on positive evidence — an unknown predicted type, a confidence below
+`eat_gate_confidence` (default 0.8, `EAT_GATE_CONFIDENCE` overrides), or a result whose type
+cannot be read all count as a match, so the gate never invents work.
+
+The loop runs at most `max_feedback_rounds` (default 3, `MAX_FEEDBACK_ROUNDS` overrides it; `1`
+reproduces the original single-round behaviour, which is how the ablation is run). A prompt module
+may override any critique by exposing a `repair_hints` dict.
+
+Because a rework round can *regress*, drafts are ranked by how the endpoint answered them
+(`ok` > `empty` > `timeout` > `endpoint_error` > `syntax_error`) and the **best** draft is
+returned, not the last. The trace records `feedback_rounds`, the final status, and whether the
+query was accepted.
 
 Retrieved in-context examples are prepended to the system message; the final answer is
 post-processed (code fence stripped, missing prefixes prepended) by `services/ld_utils.py`.
@@ -129,6 +169,14 @@ Two behaviours here are deliberate and easy to regress:
 Relation linking matches the *profiled vocabulary* by camelCase/snake_case-aware token overlap
 before it queries anything, because property labels are identifiers (`authoredBy`) while users
 write phrases ("authored by").
+
+**Entity lookup is ordered by cost, and that ordering is load-bearing.** An exact label match is
+index-backed and answers instantly; a substring scan is linear in the number of values of the
+property being scanned. Scanning every `rdfs:label` of DBLP times out, while the same scan over
+the narrow `dblp:title` answers in seconds — so the profiler harvests the knowledge graph's *own*
+naming properties (any profiled property whose local name looks like `label`/`title`/`name`/…)
+in addition to the standard vocabularies, and each lookup fails fast so the next strategy gets
+its turn: exact match → full-text extension → substring scan, over each label property in turn.
 
 ### 4.4 Supporting services
 
@@ -194,13 +242,33 @@ dataset's endpoint rather than the agent's name.
    `prompts/<kg>.py`, a small `LLMAgentBase` subclass, and name it in the registry's `agent:`
    field.
 
-## 8. Known limitations
+## 8. Measured quality
+
+First correctness measurement of the knowledge-base-agnostic path, scored against gold queries
+with the challenge metric (precision/recall/F1 over result sets):
+
+| Dataset | Endpoint | Setup | Questions | Macro F1 |
+|---|---|---|---|---|
+| DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL), `openrouter/free` | 5 | **0.114** |
+
+This is a baseline, not a regression — DBLP-QuAD had never been run before, and nothing in the
+repository is DBLP-specific. The dominant error modes in that sample were wrong entity choice
+among same-name authors, and answering with the wrong query shape (a `COUNT` or an `ASK` where
+the question asks for a list). Both are visible in the trace, which records the repair rounds,
+the predicted answer type, and the final status per question.
+
+> **Do not score by "the query executed".** A wrong query that returns rows passes that bar: an
+> earlier ad-hoc run reported success for a query that listed arbitrary `dblp:Person` rows. Always
+> compare result sets against the dataset's `gold_sparql`.
+
+## 9. Known limitations
 
 - Generic profiling is weak on **Wikidata**: frequency-ranked sampling surfaces
   `wikiba.se/ontology#` metadata rather than `wd:`/`wdt:` domain vocabulary. This is what the
   specialized agent exists for, and the generic-vs-specialized gap is itself a measurement.
-- The feedback step allows **one** rework round, and its critique is untyped. Planned in WP2.
-- The expected-answer-type prediction is **not** checked against the executed result. Planned in WP2.
+- A question whose true answer is legitimately empty consumes the whole repair budget before
+  giving up, because an empty result is indistinguishable from a wrong graph pattern without
+  further evidence.
 - The experience pool is read-only: nothing learned at answer time is retained. Planned in WP3.
 
 ---

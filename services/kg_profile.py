@@ -83,6 +83,13 @@ SYSTEM_NAMESPACES = (
     "nodeID:",
 )
 
+# Local names that mark a knowledge graph's own naming property, used to
+# extend the standard candidates with what the profiled vocabulary offers.
+LABEL_LOCAL_NAMES = {
+    "label", "title", "name", "preflabel", "altlabel", "fullname",
+    "displayname", "prefname",
+}
+
 # Label properties probed, most specific first.
 LABEL_PROPERTY_CANDIDATES = [
     "http://www.w3.org/2000/01/rdf-schema#label",
@@ -226,10 +233,24 @@ SELECT DISTINCT ?p WHERE {{
     ], N_PROPERTIES)
 
 
-def detect_label_properties(endpoint: str, budget: _Budget) -> list:
-    """Label properties that actually carry data on this endpoint."""
+def detect_label_properties(endpoint: str, budget: _Budget, properties: list = None) -> list:
+    """
+    Label properties that actually carry data on this endpoint.
+
+    Besides the standard vocabularies, the knowledge graph's *own* naming
+    properties are picked up from the sampled vocabulary. This matters for
+    search cost as much as for coverage: scanning every rdfs:label of a large
+    graph times out, while the same scan over a narrow, KG-specific property
+    such as dblp:title answers in seconds.
+    """
+    candidates = list(LABEL_PROPERTY_CANDIDATES)
+    for item in (properties or []):
+        local = split_namespace(item["uri"])[1].lower()
+        if local in LABEL_LOCAL_NAMES and item["uri"] not in candidates:
+            candidates.append(item["uri"])
+
     found = []
-    for prop in LABEL_PROPERTY_CANDIDATES:
+    for prop in candidates:
         bindings, error = _ask(
             endpoint, f"SELECT ?o WHERE {{ ?s <{prop}> ?o }} LIMIT 1", budget, timeout=8)
         if error is None and bindings:
@@ -329,10 +350,11 @@ def build_profile(endpoint: str, budget_s: int = TOTAL_BUDGET_S) -> dict:
     profile["reachable"] = True
 
     profile["fulltext"] = detect_fulltext(endpoint, budget)
-    profile["label_properties"] = detect_label_properties(endpoint, budget)
     classes, class_strategy = sample_classes(endpoint, budget)
     properties, property_strategy = sample_properties(endpoint, budget)
     profile["sampling"] = {"classes": class_strategy, "properties": property_strategy}
+    # after sampling, so the graph's own naming properties can be considered
+    profile["label_properties"] = detect_label_properties(endpoint, budget, properties)
 
     labels = fetch_labels(
         endpoint,

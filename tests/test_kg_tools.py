@@ -120,4 +120,45 @@ def test_full_text_extension_is_used_when_available(monkeypatch):
     entity_tool, _ = build_kg_tools("http://ex.org/sparql", profile)
     entity_tool.invoke({"ne_list": ["Berlin"]})
 
-    assert "ql:contains-word" in queries[0]
+    assert any("ql:contains-word" in q for q in queries)
+
+
+def test_the_cheapest_lookup_is_tried_first(monkeypatch):
+    queries = []
+    monkeypatch.setattr(kg_tools, "execute",
+                        lambda query, **kw: queries.append(query) or ok([]))
+
+    profile = dict(PROFILE, fulltext=["qlever_contains_word"])
+    entity_tool, _ = build_kg_tools("http://ex.org/sparql", profile)
+    entity_tool.invoke({"ne_list": ["Berlin"]})
+
+    # an exact match is index-backed; the substring scan is linear and last
+    assert "VALUES ?label" in queries[0]
+    assert "CONTAINS" in queries[-1]
+
+
+def test_an_exact_match_stops_the_search(monkeypatch):
+    queries = []
+
+    def fake_execute(query, **kwargs):
+        queries.append(query)
+        return ok([{"uri": {"value": "http://ex.org/e/1"}, "label": {"value": "Berlin"}}])
+
+    monkeypatch.setattr(kg_tools, "execute", fake_execute)
+
+    entity_tool, _ = build_kg_tools("http://ex.org/sparql", PROFILE)
+    assert entity_tool.invoke({"ne_list": ["Berlin"]}) == [
+        {"label": "Berlin", "uri": "http://ex.org/e/1"}]
+    assert len(queries) == 1, "no further lookups once a term is resolved"
+
+
+def test_a_timed_out_scan_falls_through_to_the_next_strategy(monkeypatch):
+    def fake_execute(query, **kwargs):
+        if "VALUES ?label" in query:
+            return {"status": "timeout", "message": "too slow"}
+        return ok([{"uri": {"value": "http://ex.org/e/2"}, "label": {"value": "Berlin"}}])
+
+    monkeypatch.setattr(kg_tools, "execute", fake_execute)
+
+    entity_tool, _ = build_kg_tools("http://ex.org/sparql", PROFILE)
+    assert entity_tool.invoke({"ne_list": ["Berlin"]})[0]["uri"] == "http://ex.org/e/2"

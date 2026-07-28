@@ -24,7 +24,10 @@ from services.ld_utils import execute
 
 MAX_TERMS = 5          # terms linked per call
 CANDIDATES_PER_TERM = 3
-QUERY_TIMEOUT_S = 20
+MAX_LABEL_PROPERTIES = 4
+# short on purpose: a lookup that is too expensive for this graph should fail
+# fast so the next, cheaper strategy gets its turn
+QUERY_TIMEOUT_S = 10
 
 # Full-text search patterns per extension the profiler can detect. Each yields
 # ?uri and ?label for a search term.
@@ -53,6 +56,13 @@ SELECT DISTINCT ?uri ?label WHERE {{
   {type_filter}
 }} LIMIT {limit}""",
 }
+
+# Exact label match: index-backed on every engine, so it is tried first.
+EXACT_TEMPLATE = """SELECT DISTINCT ?uri ?label WHERE {{
+  ?uri <{label_property}> ?label .
+  VALUES ?label {{ "{term_escaped}" }}
+  {type_filter}
+}} LIMIT {limit}"""
 
 # Portable fallback: a case-insensitive match over a label property. Works on
 # every SPARQL 1.1 endpoint, but is only affordable with a LIMIT.
@@ -85,13 +95,29 @@ def _bif_contains_term(term: str) -> str:
 
 
 def _search(endpoint: str, profile: dict, term: str, is_property: bool) -> list:
-    """Candidates for one term: full-text where available, label filter otherwise."""
+    """
+    Candidates for one term, cheapest lookup first.
+
+    Ordering is what makes this work on large graphs: an exact label match is
+    index-backed and answers instantly, while a substring scan is linear in
+    the number of values of the property being scanned -- fine over a narrow
+    property like dblp:title, but a timeout over every rdfs:label in the
+    graph. Each attempt therefore fails fast and the next one is tried.
+    """
     label_properties = profile.get("label_properties") or [
         "http://www.w3.org/2000/01/rdf-schema#label"]
+    label_properties = label_properties[:MAX_LABEL_PROPERTIES]
     fulltext = [f for f in profile.get("fulltext", []) if f in FULLTEXT_TEMPLATES]
     type_filter = PROPERTY_TYPE_FILTER if is_property else ""
 
     attempts = []
+    for label_property in label_properties:
+        attempts.append(EXACT_TEMPLATE.format(
+            label_property=label_property,
+            term_escaped=_escape(term),
+            type_filter=type_filter,
+            limit=CANDIDATES_PER_TERM,
+        ))
     for extension in fulltext[:1]:
         attempts.append(FULLTEXT_TEMPLATES[extension].format(
             label_property=label_properties[0],
@@ -100,7 +126,7 @@ def _search(endpoint: str, profile: dict, term: str, is_property: bool) -> list:
             type_filter=type_filter,
             limit=CANDIDATES_PER_TERM,
         ))
-    for label_property in label_properties[:2]:
+    for label_property in label_properties:
         attempts.append(FILTER_TEMPLATE.format(
             label_property=label_property,
             term_escaped=_escape(term.lower()),
@@ -111,7 +137,12 @@ def _search(endpoint: str, profile: dict, term: str, is_property: bool) -> list:
 
     for query in attempts:
         result = execute(query, endpoint_url=endpoint, prefixes=[], timeout=QUERY_TIMEOUT_S)
-        if result["status"] != "ok":
+        if result["status"] not in ("ok", "empty"):
+            # a scan that is too expensive for this graph is worth knowing about
+            logging.info("kg_tools: lookup for %r gave %s, trying the next strategy",
+                         term, result["status"])
+            continue
+        if result["status"] == "empty":
             continue
         bindings = result["response"].get("results", {}).get("bindings", [])
         candidates = [

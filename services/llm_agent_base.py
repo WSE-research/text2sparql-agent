@@ -9,18 +9,67 @@ from typing import List
 import os
 import json
 import logging
+import re
 import time
 
 from langchain_community.callbacks import get_openai_callback
 
 from services.tracing import trace_event
-from services.llm_utils import Plan, get_expected_answer_type
+from services.llm_utils import (
+    Plan, get_expected_answer_type, eat_group, result_answer_type)
 from services.llm_config import build_chat_llm, get_agent_prompt, get_model_name
 from services.ld_utils import execute, post_process
 from model.agent import PlanExecute
 
 
 _embeddings_cache = {}
+
+# Bounds for the empty-result diagnosis: a handful of cheap ASK probes.
+MAX_DIAGNOSED_URIS = 8
+DIAGNOSTIC_TIMEOUT_S = 10
+
+# How a drafted query fared when executed, best first. Used to keep the best
+# draft across repair rounds instead of whatever the last round produced.
+STATUS_RANK = {
+    "ok": 5,             # executed and returned an answer of the expected type
+    "type_mismatch": 4,  # executed, but answered a different kind of question
+    "empty": 3,          # executed, but the graph had nothing to say
+    "timeout": 2,        # plausible query, too expensive
+    "endpoint_error": 1,
+    "syntax_error": 0,
+    "placeholder": 0,    # never substituted a real URI; not an answer at all
+}
+
+# Targeted critiques per failure kind. A prompt module can override any of
+# them by exposing a `repair_hints` dict.
+REPAIR_HINTS = {
+    "syntax_error": (
+        "The query could not be parsed. Fix the syntax exactly as reported "
+        "above and output the corrected query."),
+    "empty": (
+        "An empty result usually means the graph pattern does not match, not "
+        "that the answer is unknown. Check, in this order: is the property "
+        "used in the right direction (subject and object swapped)? Is the "
+        "entity URI the one the linking tool returned? Are there too many "
+        "constraints — can any be dropped or made OPTIONAL? Is a language "
+        "filter excluding the labels? Then output a corrected query."),
+    "timeout": (
+        "The query was too expensive. Make it cheaper: constrain the most "
+        "selective triple pattern first, avoid unbounded property paths and "
+        "cross products, and add a LIMIT. Then output the simplified query."),
+    "endpoint_error": (
+        "The endpoint rejected the query. Use only prefixes and vocabulary "
+        "that this knowledge graph provides, and output a corrected query."),
+    "type_mismatch": (
+        "Answer the question that was asked: project the value the question "
+        "asks for (a count, a date, a label, a URI, or ASK for a yes/no "
+        "question) rather than a related resource. Then output the corrected "
+        "query."),
+    "placeholder": (
+        "Substitute the actual URIs returned by the linking tools. If a term "
+        "could not be linked, search for it again with a shorter or more "
+        "distinctive part of the name instead of leaving a placeholder."),
+}
 
 # The e5 model family requires a task prefix on every embedded text; for
 # symmetric retrieval (question -> similar questions) it is "query: " on both
@@ -72,6 +121,14 @@ class LLMAgentBase:
     # --- optional overrides --------------------------------------------------
     default_tools: List = []            # entity/relation linking tools
     use_eat_step: bool = False          # add the expected-answer-type node
+    max_feedback_rounds: int = 3        # repair rounds before giving up;
+                                        # MAX_FEEDBACK_ROUNDS overrides it
+                                        # (1 reproduces the single-round
+                                        # behaviour, for ablations)
+    eat_gate_confidence: float = 0.8    # below this the predicted answer type
+                                        # never triggers a repair round;
+                                        # EAT_GATE_CONFIDENCE overrides it
+                                        # (>1 disables the gate entirely)
     sparql_prefixes: List = None        # KG-specific prefix declarations injected
                                         # into generated queries (list of
                                         # {name: "PREFIX name: <iri>"} dicts);
@@ -119,6 +176,10 @@ LIMIT 10"""
         self.lang = lang
         self.embedding_model_name = embedding_model_name
         self.openai_model_name = openai_model_name
+        self.max_feedback_rounds = max(1, int(os.environ.get(
+            "MAX_FEEDBACK_ROUNDS", self.max_feedback_rounds)))
+        self.eat_gate_confidence = float(os.environ.get(
+            "EAT_GATE_CONFIDENCE", self.eat_gate_confidence))
 
         ### START Initialize embeddings
         self.hf_embeddings = get_shared_embeddings(self.embedding_model_name)
@@ -221,38 +282,198 @@ LIMIT 10"""
             "gave_feedback": state["gave_feedback"]
         }
 
+    def _repair_hint(self, status: str) -> str:
+        """The targeted critique for one failure kind (prompt modules may override)."""
+        overrides = getattr(self.prompts, "repair_hints", None) or {}
+        return overrides.get(status, REPAIR_HINTS.get(status, ""))
+
+    def _query_uris(self, query: str) -> list:
+        """
+        The URIs a query refers to, with prefixed names expanded.
+
+        Prefixes are taken from the query's own PREFIX lines first, then from
+        the agent's declared prefixes (which are injected into the query
+        anyway), so a name written as dblp:title resolves the same way the
+        endpoint would resolve it.
+        """
+        namespaces = {}
+        for prefix in (self.sparql_prefixes or []):
+            declaration = list(prefix.values())[0]
+            match = re.match(r"\s*PREFIX\s+([^:]+):\s*<([^>]*)>", declaration)
+            if match:
+                namespaces[match.group(1).strip()] = match.group(2)
+        namespaces.update(dict(re.findall(r"PREFIX\s+([^:\s]+):\s*<([^>]*)>", query)))
+
+        uris = list(re.findall(r"<(https?://[^>\s]+)>", query))
+        # a colon inside a string literal is not a prefixed name
+        without_literals = re.sub(r'"[^"]*"|\'[^\']*\'', '""', query)
+        for name, local in re.findall(r"\b([A-Za-z][\w.-]*):([A-Za-z][\w.-]*)", without_literals):
+            if name in namespaces:
+                uris.append(namespaces[name] + local)
+        # keep order, drop duplicates and the SPARQL/RDF plumbing vocabulary
+        seen, out = set(), []
+        for uri in uris:
+            if uri in seen or uri.startswith("http://www.w3.org/2001/XMLSchema#"):
+                continue
+            seen.add(uri)
+            out.append(uri)
+        return out
+
+    def _placeholder_uris(self, query: str) -> list:
+        """
+        IRIs the model left as placeholders instead of substituting a real URI.
+
+        A relative IRI such as <author-uri> is legal SPARQL -- it resolves
+        against the base IRI -- so the query executes and an ASK even answers
+        `false`, which would otherwise be mistaken for a real answer.
+        """
+        return [iri for iri in re.findall(r"<([^<>\s]*)>", query)
+                if iri and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", iri)]
+
+    def _diagnose_empty(self, query: str) -> list:
+        """
+        Which URIs in an empty-returning query the knowledge graph does not know.
+
+        An empty result rarely means "no answer"; far more often one term is
+        simply not in the graph -- a misspelled local name, or the right local
+        name under the wrong prefix. Asking the endpoint which URIs occur at
+        all turns "no rows" into a pointed correction.
+        """
+        unknown = []
+        for uri in self._query_uris(query)[:MAX_DIAGNOSED_URIS]:
+            probe = (f"ASK {{ {{ ?s <{uri}> ?o }} UNION {{ <{uri}> ?p ?o }} "
+                     f"UNION {{ ?s ?p <{uri}> }} }}")
+            result = execute(probe, endpoint_url=self.sparql_endpoint, prefixes=[],
+                             timeout=DIAGNOSTIC_TIMEOUT_S)
+            if result["status"] == "ok" and result["response"].get("boolean") is False:
+                unknown.append(uri)
+        return unknown
+
     def _feedback_step(self, state: PlanExecute):
+        """
+        Execute the drafted query and turn the outcome into a targeted critique.
+
+        The endpoint's answer is classified rather than passed through raw, so
+        each failure kind gets the instruction that can actually fix it: a
+        syntax error needs the parser message, an empty result needs the
+        property direction questioned, a timeout needs a simpler query.
+        """
+        query = state['chat_history'][-1].content
         task = self._p(self.prompts.feedback_step_dict)
-        result = execute(query=state['chat_history'][-1].content,
-                         endpoint_url=self.sparql_endpoint, prefixes=self.sparql_prefixes)
-        status = result["status"]
-        if status == "ok":
+
+        placeholders = self._placeholder_uris(query)
+        if placeholders:
+            # executing it would answer a question about a non-existent
+            # resource, and an ASK would answer `false` convincingly
+            status, result = "placeholder", {}
+            feedback = ("The query still contains placeholder IRIs that were never "
+                        "replaced with real URIs:\n"
+                        + "\n".join(f"  <{iri}>" for iri in placeholders))
+        else:
+            result = execute(query=query, endpoint_url=self.sparql_endpoint,
+                             prefixes=self.sparql_prefixes)
+            status = result["status"]
+            feedback = None
+
+        if status == "placeholder":
+            pass  # the critique was already written above
+        elif status == "ok":
             response = result["response"]
             if isinstance(response, dict) and "boolean" in response:
                 feedback = json.dumps({"boolean": response["boolean"]})
             else:
                 feedback = json.dumps(response["results"]["bindings"][:3])
+            # an executable query that answers the wrong kind of question is
+            # still wrong: check the result against the predicted answer type
+            matches, observed = self._answer_type_matches(state, result)
+            if not matches:
+                status = "type_mismatch"
+                feedback += (f"\n\nThe question expects an answer of type "
+                             f"{state['expected_answer_type']}, but the query "
+                             f"returned {observed}.")
         elif status == "empty":
             feedback = ("The query is syntactically valid and was executed, "
                         "but it returned an EMPTY result.")
+            unknown = self._diagnose_empty(query)
+            if unknown:
+                feedback += ("\n\nThese URIs do not occur in this knowledge graph at all, "
+                             "so any pattern using them matches nothing:\n"
+                             + "\n".join(f"  <{uri}>" for uri in unknown)
+                             + "\nCheck the namespace: the local name may be right while the "
+                               "prefix belongs to a different vocabulary. Use the exact URIs "
+                               "the linking tools returned.")
         else:
             feedback = f"{status}: {result.get('message', '')}"
 
-        return {
-            "feedback_task": str(task.format(question=state["input"], query=state['chat_history'][-1].content, feedback=feedback, last_task=self._p(self.prompts.last_task))),
-            "gave_feedback": True
-        }
+        hint = self._repair_hint(status)
+        if hint:
+            feedback = f"{feedback}\n\n{hint}"
+
+        update = self._remember_candidate(state, query, status)
+        update.update({
+            "feedback_task": str(task.format(
+                question=state["input"], query=query, feedback=feedback,
+                last_task=self._p(self.prompts.last_task))),
+            "gave_feedback": True,
+            "feedback_rounds": state.get("feedback_rounds", 0) + 1,
+            "last_status": status,
+            "query_accepted": status == "ok",
+        })
+        return update
+
+    def _remember_candidate(self, state: PlanExecute, query: str, status: str) -> dict:
+        """
+        Keep the best draft seen, not merely the last one.
+
+        A rework round can produce a worse query than the one it was asked to
+        repair, so drafts are ranked by how the endpoint answered them and the
+        best is what the caller finally gets.
+        """
+        if STATUS_RANK.get(status, 0) <= STATUS_RANK.get(state.get("best_status"), -1):
+            return {}
+        return {"best_query": query, "best_status": status}
 
     def _eat_step(self, state: PlanExecute):
+        """Predict the expected answer type; it also gates the repair loop later."""
         try:
-            expected_answer_type = get_expected_answer_type(state['input'], self.llm)
-            state['chat_history'].append(AIMessage(expected_answer_type["expected_answer_type"]["eat"])) # update chat history
+            prediction = get_expected_answer_type(state['input'], self.llm)["expected_answer_type"]
+            state['chat_history'].append(AIMessage(prediction["eat"])) # update chat history
+            return {
+                "gave_feedback": state["gave_feedback"],
+                "expected_answer_type": prediction["eat"],
+                "eat_confidence": float(prediction.get("confidence") or 0.0),
+            }
         except Exception as e:
-            pass
+            logging.warning("%s: expected-answer-type step failed: %s", self.agent_name, e)
 
         return {
             "gave_feedback": state["gave_feedback"]
         }
+
+    def _answer_type_matches(self, state: PlanExecute, result: dict):
+        """
+        Whether an executed result has the type the question asked for.
+
+        Returns (matches, observed_type). `matches` is True whenever there is
+        no evidence to the contrary -- an unknown predicted type, a low
+        confidence, or a result whose type cannot be read must never trigger a
+        repair round.
+        """
+        expected = state.get("expected_answer_type")
+        confidence = state.get("eat_confidence") or 0.0
+        if not expected or confidence < self.eat_gate_confidence:
+            return True, None
+
+        expected_group = eat_group(expected)
+        if expected_group is None:
+            return True, None
+
+        observed = result_answer_type(result.get("response"))
+        observed_group = eat_group(observed)
+        if observed is None or observed_group is None:
+            return True, observed
+
+        return observed_group == expected_group, observed
 
     def _init_workflow(self):
         workflow = StateGraph(PlanExecute)
@@ -288,21 +509,37 @@ LIMIT 10"""
             }
         )
 
-        # From feedback we go to agent
-        workflow.add_edge("feedback", "agent")
-
+        # After a feedback round the agent reworks the query -- unless the
+        # query already answered, or the repair budget is spent
+        workflow.add_conditional_edges(
+            "feedback",
+            self._repair_router,
+            {
+                "agent": "agent",
+                END: END
+            }
+        )
 
         self.app = workflow.compile()
 
         return True
 
+    def _budget_spent(self, state: PlanExecute) -> bool:
+        return state.get("feedback_rounds", 0) >= self.max_feedback_rounds
+
     def _feedback_router(self, state: PlanExecute):
+        """After an agent step: keep executing the plan, then verify the query."""
         if len(state["plan"]) > 0:
             return "agent"
-        if len(state["plan"]) == 0 and state["gave_feedback"] == False:
-            return "feedback"
-        if len(state["plan"]) == 0 and state["gave_feedback"] == True:
+        if state.get("query_accepted") or self._budget_spent(state):
             return END
+        return "feedback"
+
+    def _repair_router(self, state: PlanExecute):
+        """After a feedback round: rework the query, or stop."""
+        if state.get("query_accepted") or self._budget_spent(state):
+            return END
+        return "agent"
 
     def generate_sparql(self, input_question: str) -> str:
         """Convert a natural language question to a SPARQL query string."""
@@ -350,10 +587,13 @@ LIMIT 10"""
                 agent_result = self.app.invoke(
                     {"input": input_question, "chat_history": [SystemMessage(content=f"""{self._p(self.prompts.system_prompt)}
                     {example}""")],
-                    "gave_feedback": False}
+                    "gave_feedback": False, "feedback_rounds": 0}
                 )
 
-            sparql_result = agent_result['chat_history'][-1].content
+            # the last draft is not necessarily the best one: a repair round
+            # can regress, so the best-scoring draft wins when one was verified
+            sparql_result = (agent_result.get("best_query")
+                             or agent_result['chat_history'][-1].content)
 
             generated_query = post_process(sparql_result, prefixes=self.sparql_prefixes)
 
@@ -368,6 +608,11 @@ LIMIT 10"""
                 "past_steps": agent_result.get("past_steps"),
                 "intermediate_steps": agent_result.get("intermediate_steps"),
                 "feedback_task": agent_result.get("feedback_task"),
+                "feedback_rounds": agent_result.get("feedback_rounds", 0),
+                "expected_answer_type": agent_result.get("expected_answer_type"),
+                "eat_confidence": agent_result.get("eat_confidence"),
+                "final_status": agent_result.get("best_status"),
+                "query_accepted": bool(agent_result.get("query_accepted")),
                 "final_query": generated_query,
                 "fallback": False,
                 "duration_s": round(time.time() - t_start, 2),

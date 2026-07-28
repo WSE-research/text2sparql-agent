@@ -146,3 +146,26 @@ def test_cached_profile_is_valid_json(monkeypatch, tmp_path):
     written = os.path.join(tmp_path, os.listdir(tmp_path)[0])
     with open(written, encoding="utf-8") as f:
         assert json.load(f)["endpoint"] == "http://ex.org/sparql"
+
+
+def test_label_properties_include_the_graphs_own_naming_property(monkeypatch):
+    monkeypatch.setattr(kg_profile, "_ask", FakeEndpoint([
+        ("dblp.org/rdf/schema#title", [{"o": {"type": "literal", "value": "A paper"}}], None),
+        ("rdf-schema#label", [{"o": {"type": "literal", "value": "A label"}}], None),
+    ]))
+    properties = [{"uri": "https://dblp.org/rdf/schema#title", "label": "title"},
+                  {"uri": "https://dblp.org/rdf/schema#authoredBy", "label": "authoredBy"}]
+
+    found = kg_profile.detect_label_properties("http://ex.org/sparql", _Budget(10), properties)
+
+    assert "https://dblp.org/rdf/schema#title" in found, (
+        "a narrow KG-specific title property is what makes label search affordable")
+    assert "https://dblp.org/rdf/schema#authoredBy" not in found
+
+
+def test_label_property_detection_ignores_properties_without_data(monkeypatch):
+    monkeypatch.setattr(kg_profile, "_ask", FakeEndpoint([
+        ("ex.org/name", [], None),
+    ]))
+    properties = [{"uri": "http://ex.org/name", "label": "name"}]
+    assert kg_profile.detect_label_properties("http://ex.org/sparql", _Budget(10), properties) == []

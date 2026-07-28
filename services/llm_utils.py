@@ -6,7 +6,7 @@ import ast
 
 from typing import List
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from langchain.tools import tool
 
 
@@ -27,18 +27,94 @@ KNOWN_EAT_MAPPINGS = [
         "http://www.w3.org/2001/XMLSchema#float", "double", "decimal", "float"],
 ]
 
+
+def eat_group(type_uri: str):
+    """
+    The equivalence group a type name belongs to, or None if unknown.
+
+    Groups collapse the spellings that mean the same thing (xsd:string and
+    "literal", the several rdfs container types and "uri"), so a predicted
+    type and an observed one can be compared without string equality.
+    """
+    if not type_uri:
+        return None
+    needle = str(type_uri).strip()
+    for index, group in enumerate(KNOWN_EAT_MAPPINGS):
+        if needle in group:
+            return index
+    return None
+
+
+def result_answer_type(result: dict):
+    """
+    The type actually returned by an executed query, in EAT vocabulary.
+
+    Returns a type name comparable via eat_group(), or None when the result
+    carries no usable evidence (no rows, or an unrecognized shape).
+    """
+    if not isinstance(result, dict):
+        return None
+    if "boolean" in result:
+        return "boolean"
+    bindings = result.get("results", {}).get("bindings") or []
+    if not bindings:
+        return None
+    # judge by the first bound value of the first row
+    for value in bindings[0].values():
+        if not isinstance(value, dict):
+            continue
+        if value.get("type") == "uri":
+            return "uri"
+        datatype = value.get("datatype")
+        if datatype:
+            return datatype
+        return "literal"
+    return None
+
+
 class Plan(BaseModel):
     """Plan to follow in future"""
 
     steps: List[str] = Field(
         description="different steps to follow, should be in sorted order"
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _accept_plan_key(cls, data):
+        """
+        Accept the key the planner prompts actually ask for.
+
+        Every prompt module instructs the model to answer with
+        {"plan": [...]}, while this schema calls the field `steps`. Models
+        follow the prompt, so the plan would fail validation and the agent
+        would silently fall back to a single-step plan.
+        """
+        if isinstance(data, dict) and "steps" not in data and "plan" in data:
+            data = {**data, "steps": data["plan"]}
+        return data
     
 class NELInput(BaseModel):
     ne_list: list = Field(description="should be a list of named entities (strings) to be linked to Knowledge Graph URIs")
 
 class RELInput(BaseModel):
     rel_list: list = Field(description="should be a list of relations (strings) to be linked to the Knowledge Graph  URIs")
+
+class ExpectedAnswerType(BaseModel):
+    """The type of answer a question asks for."""
+
+    eat: str = Field(description="RDF datatype or resource type URI of the expected answer")
+    confidence: float = Field(description="confidence between 0 and 1")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unwrap(cls, data):
+        """Accept the nested shape the few-shot examples demonstrate."""
+        if isinstance(data, dict) and "eat" not in data:
+            nested = data.get("expected_answer_type")
+            if isinstance(nested, dict):
+                return nested
+        return data
 
 def falcon_external(text: str):
     url = 'https://labs.tib.eu/falcon/falcon2/api'
@@ -272,26 +348,9 @@ def get_expected_answer_type(text, llm):
         )
     ]
 
-    result_text = llm.invoke(messages).content
-
-    # parse the result
-    try:
-        # load JSON data from result_text using ' as the quote character
-        result = ast.literal_eval(result_text)
-        logging.info("LLM EAT result for question '%s': %s", text, result)
-    except json.JSONDecodeError:
-        logging.error("JSONDecodeError: %s", result_text)
-        return ["None"]
-
-    eat = result.get("expected_answer_type", {}).get("eat", None)
-    confidence = result.get("expected_answer_type", {}).get("confidence", None)
-
-    if eat is None:
-        logging.error("LLM EAT result contains invalid eat: %s", result)
-        raise ValueError("LLM EAT result contains invalid eat: %s", result)
-    if confidence is None:
-        logging.error("LLM EAT result contains invalid confidence: %s", result)
-        raise ValueError(
-            "LLM EAT result contains invalid confidence: %s", result)
-
-    return result
+    # structured output rather than parsing free-form text: the answer type
+    # gates a repair round, so it has to be reliable
+    prediction = llm.with_structured_output(ExpectedAnswerType).invoke(messages)
+    logging.info("LLM EAT result for question '%s': %s / %s",
+                 text, prediction.eat, prediction.confidence)
+    return eat_json_answer_template(text, prediction.eat, prediction.confidence)
