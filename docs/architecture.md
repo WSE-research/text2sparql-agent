@@ -360,7 +360,49 @@ failures; the grounding check above is only the safety net.
 > earlier ad-hoc run reported success for a query that listed arbitrary `dblp:Person` rows. Always
 > compare result sets against the dataset's `gold_sparql`.
 
-## 9. Known limitations
+## 9. Running experiments on the HTWK GPU servers
+
+The hosted free tier enforces a **daily** cap, which silently turns a benchmark into a
+run of fallback answers (see §8). The GPU servers remove that constraint: both run a
+**vLLM manager** on port 8081 that loads models on demand and speaks the OpenAI API, so
+the agent needs configuration only, no code path of its own.
+
+| Server | VRAM | Suits |
+|---|---|---|
+| `h200` | 141 GB | up to 72B (AWQ), 32B bf16 |
+| `gpu01` | 46 GB | up to ~14B |
+
+```bash
+# once: a personal token (SSH proves you have an account)
+ssh h200 /data/shared/scripts/generate-token.sh
+
+# then, in .env
+LLM_BASE_URL=http://h200:8081/v1
+LLM_API_KEY=<token>
+LLM_MODEL_NAME=Qwen/Qwen2.5-32B-Instruct
+
+python experiments/preflight.py        # confirms the endpoint serves that model
+python experiments/redo_experiments.py --datasets db26 --langs en --yes
+```
+
+Three things this required, none of them obvious:
+
+- **`LLM_API_KEY`.** The key was previously sent only to OpenRouter, so a self-hosted
+  endpoint received an OpenRouter key — which authenticates nothing there.
+- **Thinking suppression.** Qwen3 and later wrap replies in `<think>…</think>`; the agent
+  extracts SPARQL from the reply, so this breaks generation outright rather than merely
+  padding it. Suppressed automatically for models whose name looks like Qwen3
+  (`LLM_DISABLE_THINKING` overrides).
+- **A preflight that lists the served models.** A manager that was never told about the
+  model, or a wrong token, otherwise shows up only as every question falling back —
+  indistinguishable from a quota wall.
+
+The servers are reachable only through the HTWK VPN, and the `h200`/`gpu01` SSH aliases
+must exist in `~/.ssh/config`. Model loading is shared: the manager evicts by LRU, so for
+a long sweep take a **lease** (`POST :8081/lock/acquire`) to stop another user's load
+evicting the model mid-experiment.
+
+## 10. Known limitations
 
 - Generic profiling is weak on **Wikidata**: frequency-ranked sampling surfaces
   `wikiba.se/ontology#` metadata rather than `wd:`/`wdt:` domain vocabulary. This is what the

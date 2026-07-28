@@ -1,4 +1,5 @@
 import os
+import re
 
 from langchain_openai import ChatOpenAI
 
@@ -9,24 +10,60 @@ def get_model_name() -> str:
     return os.environ.get("LLM_MODEL_NAME", DEFAULT_MODEL_NAME)
 
 
+def api_key_for(base_url: str = None) -> str:
+    """
+    The key to authenticate with, for whichever endpoint is configured.
+
+    LLM_API_KEY wins, so any OpenAI-compatible server can be used -- a
+    self-hosted vLLM behind the GPU-server manager needs its own bearer token,
+    and sending an OpenRouter key there authenticates nothing.
+    """
+    explicit = os.environ.get("LLM_API_KEY")
+    if explicit:
+        return explicit
+    if base_url and "openrouter.ai" in base_url:
+        return os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    return os.environ.get("OPENAI_API_KEY")
+
+
+def thinking_disabled_body(model: str) -> dict:
+    """
+    Extra request body suppressing "thinking" output where a model emits it.
+
+    Qwen3 and later wrap their answer in <think>...</think> unless told not to.
+    The agent parses a SPARQL query out of the reply, so leaving it on breaks
+    generation outright rather than merely padding the output.
+    """
+    if os.environ.get("LLM_DISABLE_THINKING", "auto").lower() in ("0", "false", "no"):
+        return {}
+    looks_like_qwen3 = re.search(r"qwen-?3", model or "", re.IGNORECASE)
+    if os.environ.get("LLM_DISABLE_THINKING", "auto").lower() == "auto" and not looks_like_qwen3:
+        return {}
+    return {"chat_template_kwargs": {"enable_thinking": False}}
+
+
 def build_chat_llm(**kwargs) -> ChatOpenAI:
     """
     Build a ChatOpenAI instance configured from the environment:
       LLM_MODEL_NAME    model id (default: gpt-4o-2024-05-13)
       LLM_BASE_URL      OpenAI-compatible endpoint, e.g. https://openrouter.ai/api/v1
-      OPENROUTER_API_KEY / OPENAI_API_KEY  key matching the endpoint
+                        or http://h200:8081/v1 for the GPU-server vLLM manager
+      LLM_API_KEY       key for that endpoint; falls back to
+                        OPENROUTER_API_KEY / OPENAI_API_KEY
+      LLM_DISABLE_THINKING  auto (default) | 1 | 0 -- see thinking_disabled_body
     Keyword arguments override the environment (e.g. model=..., temperature=...).
     """
-    params = {"model": get_model_name()}
+    model = kwargs.get("model") or get_model_name()
+    params = {"model": model}
 
     base_url = os.environ.get("LLM_BASE_URL")
     if base_url:
         params["base_url"] = base_url
-        if "openrouter.ai" in base_url:
-            params["api_key"] = (
-                os.environ.get("OPENROUTER_API_KEY")
-                or os.environ.get("OPENAI_API_KEY")
-            )
+        params["api_key"] = api_key_for(base_url)
+
+    extra_body = thinking_disabled_body(model)
+    if extra_body:
+        params["extra_body"] = extra_body
 
     params.update(kwargs)
     return ChatOpenAI(**params)

@@ -25,9 +25,40 @@ def check(name, fn, warn_only=False):
 
 
 def check_env():
-    if not os.environ.get("OPENROUTER_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
-        raise RuntimeError("neither OPENROUTER_API_KEY nor OPENAI_API_KEY set")
+    if not (os.environ.get("LLM_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
+            or os.environ.get("OPENAI_API_KEY")):
+        raise RuntimeError("no LLM key: set LLM_API_KEY (any OpenAI-compatible "
+                           "server, including the GPU-server vLLM manager), or "
+                           "OPENROUTER_API_KEY / OPENAI_API_KEY")
     return f"model={os.environ.get('LLM_MODEL_NAME', 'gpt-4o-2024-05-13')}, base_url={os.environ.get('LLM_BASE_URL', 'api.openai.com')}"
+
+
+def check_llm_endpoint():
+    """
+    The configured endpoint actually serves the configured model.
+
+    Self-hosting is why this check exists: pointing at a vLLM manager that was
+    never told about the model, or presenting the wrong token, otherwise shows
+    up only as every question falling back.
+    """
+    base_url = os.environ.get("LLM_BASE_URL")
+    if not base_url:
+        return "hosted OpenAI (no LLM_BASE_URL set)"
+
+    from services.llm_config import api_key_for, get_model_name
+    headers = {}
+    key = api_key_for(base_url)
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    r = requests.get(f"{base_url.rstrip('/')}/models", headers=headers, timeout=15)
+    r.raise_for_status()
+    served = {m.get("id") for m in r.json().get("data", [])}
+    wanted = get_model_name()
+    if served and wanted not in served:
+        raise RuntimeError(
+            f"{base_url} does not serve '{wanted}'. Available: "
+            f"{', '.join(sorted(served)[:6])}{' ...' if len(served) > 6 else ''}")
+    return f"{base_url} serves '{wanted}' ({len(served)} model(s) listed)"
 
 
 def check_llm():
@@ -109,6 +140,7 @@ if __name__ == "__main__":
 
     results = [
         check("env configuration", check_env),
+        check("LLM endpoint serves the model", check_llm_endpoint),
         check("LLM smoke call", check_llm),
     ]
     results += [check(name, fn) for name, fn in registry_endpoint_checks()]
