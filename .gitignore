@@ -179,3 +179,9 @@ data/evaluation/gold-cache/
 
 # cached KG profiles (regenerated online on first contact)
 data/kg-profiles/
+
+# Large experience pools are regenerated in one command and would dominate the
+# repository (the DBLP-QuAD pool alone is ~29 MB against a ~12 MB history):
+#   python experiments/build_experience_pool.py data/datasets/dblp_quad_train_en.json
+# A missing pool is a cold start, which the agent supports.
+data/experience-pool/dblp_quad_train_*/

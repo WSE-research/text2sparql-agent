@@ -67,6 +67,9 @@ datasets:
   # dataset id alone is enough to reach them.
   "urn:kgqa:dblp":
     endpoint: https://sparql.dblp.org/sparql
+    # warm start from the DBLP-QuAD *train* split (the test split is what the
+    # dblpquad benchmark evaluates, so it is never used here)
+    icl: ./data/datasets/dblp_quad_train_{lang}.json
 
   "urn:kgqa:uniprot":
     endpoint: https://sparql.uniprot.org/sparql

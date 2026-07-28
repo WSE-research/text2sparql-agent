@@ -204,6 +204,19 @@ normalized embeddings *and* the `"query: "` task prefix on both indexed and quer
 must be rebuilt with `experiments/build_experience_pool.py` whenever this changes; agents warn on
 load when an index predates it.
 
+**Reproducing the DBLP setup.** DBLP-QuAD is not vendored beyond its test split; the train split
+(6.7 MB) and the FAISS index built from it (~29 MB) are fetched and generated locally:
+
+```bash
+curl -L -o DBLP-QuAD.zip https://zenodo.org/api/records/7643971/files/DBLP-QuAD.zip/content
+unzip DBLP-QuAD.zip
+python experiments/build_experience_pool.py --from-dblp-quad DBLP-QuAD/train/questions.json \
+    --name dblp_quad_train --lang en
+```
+
+That writes `data/datasets/dblp_quad_train_en.json` and its index; the registry already points
+`urn:kgqa:dblp` at it. Skipping this step is fine — the agent answers cold.
+
 **Pools are optional, and always built from train splits.** A knowledge graph with no pool
 answers cold; one with a train split gets a warm start from a single command
 (`--from-qald`, `--from-dblp-quad`, or `--from-prepared`). Building a pool from the split being
@@ -258,7 +271,28 @@ with the challenge metric (precision/recall/F1 over result sets):
 | Dataset | Endpoint | Setup | Questions | Macro F1 |
 |---|---|---|---|---|
 | db26 | `dbpedia.org/sparql` | DBpedia agent, `openrouter/free` | 37 scored of 50 | **0.405** |
-| DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL), `openrouter/free` | 5 | **0.114** |
+| DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL) | 5 | 0.114 |
+| DBLP-QuAD | `sparql.dblp.org` | generic agent, **warm start** (7000-example train pool) | 5 | **0.400** |
+
+**The in-context pool is worth more than anything else measured so far.** Same questions, same
+code, same model; only the pool differs:
+
+| | Macro F1 | Exact answers |
+|---|---|---|
+| cold start | 0.114 | 0 / 5 |
+| warm start | **0.400** | **2 / 5** |
+
+(Over the six questions the warm run scored — one gold query had failed transiently in the cold
+run — it reaches 0.500 with 3 exact answers.) Retrieving five worked examples from a train split
+costs minutes of offline work and nothing at answer time, and it is what teaches the model the
+graph's query *idiom*, which no amount of vocabulary profiling conveys.
+
+Two cautions about these numbers. The sample is tiny, and `openrouter/free` is genuinely
+non-deterministic — the same question has produced both a correct 130-row answer and a degenerate
+query on consecutive runs, so differences of one question are noise. And every one of the six
+warm-start queries ended `accepted` by the repair loop, yet three scored 0: **the loop's
+acceptance test (it executed and returned rows of the expected type) is much weaker than
+correctness**, which is the next thing worth strengthening.
 
 **Gate G0 (no regression after the WP0 correctness work).** Compared like for like on the 21
 db26 questions both runs scored:

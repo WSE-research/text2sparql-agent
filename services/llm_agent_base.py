@@ -235,6 +235,15 @@ LIMIT 10"""
 
         icl_faiss_vdb = icl_file_path.split("/")[-1].replace(".json", "")
         icl_faiss_vdb_path = os.path.join(".", "data", "experience-pool", icl_faiss_vdb)
+        if not os.path.isdir(icl_faiss_vdb_path):
+            # large pools are not kept in the repository; a missing index is a
+            # cold start, which the agent supports, not a reason to fail
+            logging.warning(
+                "%s: no FAISS index at %s — answering without in-context "
+                "examples. Build it with: python experiments/build_experience_pool.py %s",
+                self.agent_name, icl_faiss_vdb_path, icl_file_path)
+            self.icl_json_data = []
+            return
         meta_path = os.path.join(icl_faiss_vdb_path, "pool_meta.json")
         if not os.path.exists(meta_path):
             logging.warning(

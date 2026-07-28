@@ -251,6 +251,25 @@ def test_empty_feedback_includes_the_diagnosis(monkeypatch):
     assert "https://schema.org/yearOfPublication" in update["feedback_task"]
 
 
+def test_a_missing_pool_is_a_cold_start_not_a_failure(tmp_path, monkeypatch, caplog):
+    """Large pools are not kept in the repository, so the index may be absent."""
+    agent = _bare_agent("en")
+    agent.agent_name = "test"
+    agent.icl_dataset_template = str(tmp_path / "icl_{lang}.json")
+    agent.icl_lang = "en"
+    agent.icl_db = None
+    agent.icl_json_data = ["stale"]
+    (tmp_path / "icl_en.json").write_text('[{"question": "q", "sparql": "SELECT 1"}]',
+                                          encoding="utf-8")
+
+    with caplog.at_level("WARNING"):
+        agent._load_icl_pool("en")
+
+    assert agent.icl_db is None, "no index means no retrieval, not a crash"
+    assert agent.icl_json_data == []
+    assert "build_experience_pool" in caplog.text
+
+
 def test_placeholder_iris_are_detected():
     agent = _bare_agent("en")
     query = "ASK { <author-uri> <https://dblp.org/rdf/schema#authoredBy> ?paper }"
