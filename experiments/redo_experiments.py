@@ -34,17 +34,28 @@ import requests
 from dotenv import load_dotenv
 
 PREPARED_DIR = "data/evaluation/prepared"
+TRACE_FILE = "experiments/results/traces.jsonl"
 SERVICE_READY_TIMEOUT_S = 420   # embeddings + FAISS loading takes ~100 s cold
 QUOTA_EXIT_CODE = 3             # run_experiment.py: consecutive fallbacks/errors
 
 
 def load_prepared_datasets():
-    """name -> {agent, langs, n} for every prepared dataset."""
+    """
+    name -> {agent, endpoint, langs, n} for every prepared dataset.
+
+    A dataset without an `agent` is served by the generic, profile-driven
+    agent; it is shown as "generic" rather than left empty.
+    """
     datasets = {}
     for path in sorted(glob.glob(os.path.join(PREPARED_DIR, "*.json"))):
         ds = json.load(open(path, encoding="utf-8"))
         langs = sorted({l for q in ds["questions"] for l in q["texts"]})
-        datasets[ds["name"]] = {"agent": ds["agent"], "langs": langs, "n": len(ds["questions"])}
+        datasets[ds["name"]] = {
+            "agent": ds.get("agent") or "generic",
+            "endpoint": ds.get("endpoint"),
+            "langs": langs,
+            "n": len(ds["questions"]),
+        }
     return datasets
 
 
@@ -104,7 +115,11 @@ def start_service(service_url, model, log_dir):
     os.makedirs(log_dir, exist_ok=True)
     log_path = os.path.join(
         log_dir, f"service_{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}.log")
-    env = {**os.environ, "LLM_MODEL_NAME": model, "PYTHONUNBUFFERED": "1"}
+    # trace every question: the plan, repair rounds and final status are how a
+    # run is diagnosed afterwards, and they are lost if this is not set before
+    # the service starts
+    env = {**os.environ, "LLM_MODEL_NAME": model, "PYTHONUNBUFFERED": "1",
+           "EXP_TRACE_FILE": os.environ.get("EXP_TRACE_FILE", TRACE_FILE)}
     log = open(log_path, "w")
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", port],
