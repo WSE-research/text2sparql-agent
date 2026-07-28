@@ -271,6 +271,7 @@ with the challenge metric (precision/recall/F1 over result sets):
 | Dataset | Endpoint | Setup | Questions | Macro F1 |
 |---|---|---|---|---|
 | db26 | `dbpedia.org/sparql` | DBpedia agent, `openrouter/free` | 37 scored of 50 | **0.405** |
+| QALD-9-plus (de) | `query.wikidata.org` | Wikidata agent, German questions | 10 | **0.300** |
 | DBLP-QuAD | `sparql.dblp.org` | generic agent, cold start (no ICL) | 5 | 0.114 |
 | DBLP-QuAD | `sparql.dblp.org` | generic agent, **warm start** (7000-example train pool) | 5 | **0.400** |
 
@@ -306,11 +307,18 @@ The F1 difference rests on 3 questions and is within noise at this sample size; 
 the executable-query rate is the real signal, and is what the WP0 fixes (working planner, typed
 execution, retry on a failed plan step) were for.
 
-This is a baseline, not a regression — DBLP-QuAD had never been run before, and nothing in the
-repository is DBLP-specific. The dominant error modes in that sample were wrong entity choice
-among same-name authors, and answering with the wrong query shape (a `COUNT` or an `ASK` where
-the question asks for a list). Both are visible in the trace, which records the repair rounds,
-the predicted answer type, and the final status per question.
+The German QALD-9-plus run is the first benchmark-scale exercise of the per-request language
+path: 3 exact answers of 10, 9 of 10 queries executable, no fallbacks. Before the WP0 language
+fix these questions were answered with English prompts and the English example pool.
+
+The DBLP-QuAD figures are a baseline, not a regression — that dataset had never been run before,
+and nothing in the repository is DBLP-specific. The dominant error modes there were wrong entity
+choice among same-name authors, and answering with the wrong query shape (a `COUNT` or an `ASK`
+where the question asks for a list).
+
+Traces record the plan, repair rounds, predicted answer type and final status per question, but
+only when `EXP_TRACE_FILE` is set *before the service starts* — the first G0 runs produced none,
+so `redo_experiments.py` now sets it for services it launches.
 
 > **Do not score by "the query executed".** A wrong query that returns rows passes that bar: an
 > earlier ad-hoc run reported success for a query that listed arbitrary `dblp:Person` rows. Always
