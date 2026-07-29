@@ -4,7 +4,7 @@
 This document describes how the running system is put together; it is updated as the
 architecture changes (see [Document history](#document-history) at the end).
 
-Companion documents: [`dataset-agnostic-agent.md`](dataset-agnostic-agent.md) (why the
+Companion documents: [`experiments.md`](experiments.md) (how to run the benchmarks), [`dataset-agnostic-agent.md`](dataset-agnostic-agent.md) (why the
 dataset-agnostic design looks like this) and [`implementation-plan.md`](implementation-plan.md)
 (what is built, what is next, and the gates that measure it).
 
