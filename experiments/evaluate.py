@@ -184,6 +184,7 @@ def main():
         "n_gold_failed": len(per_question) - len(scored),
         "n_valid": sum(e["valid"] for e in scored),
         "n_fallback": sum(e["fallback"] for e in scored),
+        "n_fallback_all": sum(e["fallback"] for e in per_question),   # incl. questions whose gold failed
         "macro_precision": round(sum(e["p"] for e in scored) / n, 4),
         "macro_recall": round(sum(e["r"] for e in scored) / n, 4),
         "macro_f1": round(sum(e["f1"] for e in scored) / n, 4),

@@ -1,0 +1,764 @@
+{
+ "name": "okn_climate",
+ "dataset_id": "urn:kgqa:okn-climatemodelskg",
+ "endpoint": "https://apps.okn.us/climatemodelskg/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "40_1",
+   "texts": {
+    "en": "What are the names and, if available, the versions of the first five regional climate models (ordered alphabetically by name) involved in projects that the DMI institute has participated in?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> SELECT DISTINCT ?rcmName ?rcmVersion WHERE { ?institute a cp:Institute ; cp:name \"DMI\" ; cp:PARTICIPATED_IN ?project . ?rcm a cp:RCM ; cp:PART_OF_PROJECT ?project ; cp:name ?rcmName . OPTIONAL { ?rcm cp:rcm_version ?rcmVersion . } } ORDER BY ?rcmName LIMIT 5"
+  },
+  {
+   "id": "3_2",
+   "texts": {
+    "en": "What are the titles of the papers that mention both a MIP era and a country subdivision, but do not mention any ocean circulation?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#> SELECT DISTINCT ?paperName WHERE { ?paper a cpo:Paper ; cpo:name ?paperName ; cpo:PAPER_MENTIONS ?mipEra ; cpo:PAPER_MENTIONS ?subdiv . ?mipEra a cpo:MIPEra . ?subdiv a cpo:Country_Subdivision . FILTER NOT EXISTS { ?paper cpo:PAPER_MENTIONS ?oceanCirc . ?oceanCirc a cpo:Ocean_Circulation . } }"
+  },
+  {
+   "id": "29_1",
+   "texts": {
+    "en": "What are the titles and unique metric counts of the top 5 papers that mention the 'ocean' realm, ranked in descending order by the number of unique metrics they mention?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?paperTitle (COUNT(DISTINCT ?metric) AS ?numMetrics) WHERE {\n  ?paper a cp:Paper ;\n         cp:title ?paperTitle ;\n         cp:PAPER_MENTIONS ?realm .\n  ?realm a cp:Realm ;\n         cp:name \"ocean\" .\n  ?paper cp:PAPER_MENTIONS ?metric .\n  ?metric a cp:Metric .\n}\nGROUP BY ?paperTitle\nORDER BY DESC(?numMetrics)\nLIMIT 5"
+  },
+  {
+   "id": "82_1",
+   "texts": {
+    "en": "What are the descriptions of the problems faced by the tasks of papers that use the 'E3SM-1-0' model, specifically those containing the word 'predict'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?problemDescription WHERE {\n  ?model a cp:Source ;\n         cp:name \"E3SM-1-0\" .\n  ?paper a cp:Paper ;\n         cp:PAPER_USES_MODEL ?model ;\n         cp:PAPER_WORKS_ON_TASK/cp:TASK_FACES_PROBLEM ?problem .\n  ?problem a cp:Problem ;\n           cp:name ?problemDescription .\n  FILTER(CONTAINS(LCASE(?problemDescription), \"predict\"))\n}"
+  },
+  {
+   "id": "98_2",
+   "texts": {
+    "en": "Is there any paper with the ID 'CNRM' that mentions either a continent or a weather event?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> ASK WHERE { ?paper a cp:Paper ; cp:id \"CNRM\" . { ?paper cp:PAPER_MENTIONS ?mention . ?mention a cp:Continent . } UNION { ?paper cp:PAPER_MENTIONS ?mention . ?mention a cp:Weather_Event . } }"
+  },
+  {
+   "id": "27_0",
+   "texts": {
+    "en": "What are the first three realm names, in alphabetical order, that the 'KIOST-ESM' source applies to?"
+   },
+   "gold_sparql": "PREFIX cpg: <https://climatepub4kg.github.io/ontology#>\nSELECT ?realmName WHERE {\n  ?source a cpg:Source ;\n          cpg:name \"KIOST-ESM\" ;\n          cpg:APPLIES_TO_REALM ?realm .\n  ?realm a cpg:Realm ;\n         cpg:name ?realmName .\n}\nORDER BY ASC(?realmName)\nLIMIT 3"
+  },
+  {
+   "id": "46_2",
+   "texts": {
+    "en": "How many distinct physical features or instruments are mentioned by the paper with the ID 'E3SM'?"
+   },
+   "gold_sparql": "PREFIX onto: <https://climatepub4kg.github.io/ontology#>\nSELECT (COUNT(DISTINCT ?entity) AS ?entityCount) WHERE {\n  ?paper a onto:Paper ;\n         onto:id \"E3SM\" ;\n         onto:PAPER_MENTIONS ?entity .\n  {\n    ?entity a onto:PhysicalFeature .\n  } UNION {\n    ?entity a onto:Instrument .\n  }\n}"
+  },
+  {
+   "id": "51_0",
+   "texts": {
+    "en": "What are the titles of the papers that mention the 'HighResMIP' activity and address at least one task?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?title WHERE {\n  ?paper a cp:Paper ;\n         cp:title ?title ;\n         cp:PAPER_MENTIONS ?activity .\n  ?activity a cp:Activity ;\n            cp:name ?activityName .\n  FILTER(CONTAINS(?activityName, \"HighResMIP\"))\n  FILTER EXISTS { ?paper cp:PAPER_WORKS_ON_TASK ?task }\n}"
+  },
+  {
+   "id": "15_1",
+   "texts": {
+    "en": "Which realms do activities mentioned in papers focus on?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?realmName WHERE {\n  ?paper a cp:Paper ;\n         cp:PAPER_MENTIONS ?activity .\n  ?activity a cp:Activity ;\n            cp:FOCUSES_ON_REALM ?realm .\n  ?realm a cp:Realm ;\n         cp:name ?realmName .\n}"
+  },
+  {
+   "id": "95_3",
+   "texts": {
+    "en": "Are there any sources that have a component mentioned in a paper which also mentions a weather event?"
+   },
+   "gold_sparql": "PREFIX cp4kg: <https://climatepub4kg.github.io/ontology#>\n\nASK WHERE {\n  ?source a cp4kg:Source ;\n          cp4kg:HAS_SOURCE_COMPONENT ?sc .\n  ?sc a cp4kg:SourceComponent .\n  ?paper a cp4kg:Paper ;\n         cp4kg:PAPER_MENTIONS ?sc ;\n         cp4kg:PAPER_MENTIONS ?event .\n  ?event a cp4kg:Weather_Event .\n}"
+  },
+  {
+   "id": "63_1",
+   "texts": {
+    "en": "Which papers mention the source named 'BCC-ESM1' and also use at least one model?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?paperTitle WHERE {\n  ?paper a cp:Paper ;\n         cp:title ?paperTitle ;\n         cp:PAPER_MENTIONS ?source .\n  ?source a cp:Source ;\n          cp:name \"BCC-ESM1\" .\n  FILTER EXISTS { ?paper cp:PAPER_USES_MODEL ?model . }\n}"
+  },
+  {
+   "id": "83_1",
+   "texts": {
+    "en": "What are the names of the evaluation metrics used by the 'BCC-ESM1' model, and optionally, what are the names of the results evaluated with these metrics?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?metricName ?resultName WHERE {\n  ?model a cp:Source ;\n         cp:name \"BCC-ESM1\" ;\n         cp:MODEL_USES_METRIC ?metric .\n  ?metric a cp:EvaluationMetric ;\n          cp:name ?metricName .\n  OPTIONAL {\n    ?result a cp:Result ;\n            cp:RESULT_HAS_METRIC ?metric ;\n            cp:name ?resultName .\n  }\n}"
+  },
+  {
+   "id": "69_1",
+   "texts": {
+    "en": "How many different water bodies with a northern bounding latitude greater than 0 are mentioned by the paper 'Two decades of Earth system modeling with an emphasis on Model for Interdisciplinary Research on Climate (MIROC)'?"
+   },
+   "gold_sparql": "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> PREFIX cpg: <https://climatepub4kg.github.io/ontology#> SELECT (COUNT(DISTINCT ?wb) AS ?wbCount) WHERE { ?paper a cpg:Paper ; cpg:name \"Two decades of Earth system modeling with an emphasis on Model for Interdisciplinary Research on Climate (MIROC)\" ; cpg:PAPER_MENTIONS ?wb . ?wb a cpg:Water_Bodies ; cpg:north ?north . FILTER(xsd:float(?north) > 0.0) }"
+  },
+  {
+   "id": "74_1",
+   "texts": {
+    "en": "How many distinct tasks are addressed by methods applied in the paper titled 'Configuration and spin-up of ACCESS-CM2, the new generation Australian Community Climate and Earth System Simulator Coupled Model' that also experiment on at least one observational dataset?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nSELECT (COUNT(DISTINCT ?task) AS ?taskCount) WHERE {\n  ?paper a cpo:Paper ;\n         cpo:name \"Configuration and spin-up of ACCESS-CM2, the new generation Australian Community Climate and Earth System Simulator Coupled Model\" ;\n         cpo:PAPER_APPLIES_METHOD ?method .\n  ?method cpo:METHOD_WORKS_ON_TASK ?task .\n  ?task a cpo:Task .\n  FILTER EXISTS { ?method cpo:METHOD_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset . }\n}"
+  },
+  {
+   "id": "21_2",
+   "texts": {
+    "en": "How many unique metrics are used by papers that include the model named 'MIROC6'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> SELECT (COUNT(DISTINCT ?metric) AS ?metricCount) WHERE { ?model a cp:Model ; cp:name \"MIROC6\" . ?paper a cp:Paper ; cp:PAPER_HAS_MODEL ?model ; cp:PAPER_USES_METRIC ?metric . ?metric a cp:Metric . }"
+  },
+  {
+   "id": "24_3",
+   "texts": {
+    "en": "Is there any source that applies to the 'land' realm and has a simulation type named 'centennial-scale projections'?"
+   },
+   "gold_sparql": "PREFIX ont: <https://climatepub4kg.github.io/ontology#> ASK WHERE { ?source a ont:Source ; ont:APPLIES_TO_REALM ?realm ; ont:HAS_SIMULATION_TYPE ?simType . ?realm a ont:Realm ; ont:names ?realmNames . FILTER(CONTAINS(?realmNames, \"land\")) ?simType a ont:SimulationType ; ont:name \"centennial-scale projections\" . }"
+  },
+  {
+   "id": "84_0",
+   "texts": {
+    "en": "What are the names of the source components used by the source named 'HadGEM3-GC31-LL', and what are the IDs of the papers they were added from, if available?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> SELECT ?componentName ?paperId WHERE { ?source a cp:Source ; cp:name 'HadGEM3-GC31-LL' ; cp:HAS_SOURCE_COMPONENT ?component . ?component a cp:SourceComponent ; cp:name ?componentName . OPTIONAL { ?component cp:added_from_paper_id ?paperId . } }"
+  },
+  {
+   "id": "2_2",
+   "texts": {
+    "en": "How many distinct tasks are addressed by methods that include the word 'climate' in their name and are evaluated on the 'ERA-40' observational dataset?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nSELECT (COUNT(DISTINCT ?task) AS ?taskCount) WHERE {\n  ?method a cpo:Method ;\n          cpo:name ?methodName ;\n          cpo:METHOD_WORKS_ON_TASK ?task ;\n          cpo:METHOD_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n  ?dataset a cpo:ObservationalDataset ;\n           cpo:name \"ERA-40\" .\n  ?task a cpo:Task .\n  FILTER(CONTAINS(LCASE(?methodName), \"climate\"))\n}"
+  },
+  {
+   "id": "58_2",
+   "texts": {
+    "en": "What are the first five domains, in alphabetical order, covered by the regional climate model 'HIRHAM5', along with the projects it participates in?"
+   },
+   "gold_sparql": "PREFIX cp4kg: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?domainName ?projectName WHERE {\n  ?rcm a cp4kg:RCM ;\n       cp4kg:name \"HIRHAM5\" ;\n       cp4kg:COVERS_DOMAIN ?domain ;\n       cp4kg:PART_OF_PROJECT ?project .\n  ?domain a cp4kg:Domain ;\n          cp4kg:name ?domainName .\n  ?project a cp4kg:Project ;\n           cp4kg:name ?projectName .\n}\nORDER BY ASC(?domainName)\nLIMIT 5"
+  },
+  {
+   "id": "90_1",
+   "texts": {
+    "en": "What are the descriptions of the innovations of methods applied in papers that use the 'MIROC6' model, that contain the word 'Earth'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?innovationDesc WHERE {\n  ?model a cp:Source ;\n         cp:name \"MIROC6\" .\n  ?paper a cp:Paper ;\n         cp:PAPER_USES_MODEL ?model ;\n         cp:PAPER_APPLIES_METHOD ?method .\n  ?method a cp:Method ;\n          cp:METHOD_HAS_INNOVATION ?innovation .\n  ?innovation a cp:Innovation ;\n              cp:name ?innovationDesc .\n  FILTER(CONTAINS(?innovationDesc, \"Earth\"))\n}"
+  },
+  {
+   "id": "v2_1",
+   "texts": {
+    "en": "What are the names of the problems solved by the paper titled 'Taiwan Earth System Model Version 1: description and evaluation of mean state', and what are their associated paper IDs if any are provided?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nSELECT ?problemName ?paperId\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:title \"Taiwan Earth System Model Version 1: description and evaluation of mean state\" ;\n         cpo:PAPER_SOLVES_PROBLEM ?problem .\n  ?problem a cpo:Problem ;\n           cpo:name ?problemName .\n  OPTIONAL { ?problem cpo:paper_id ?paperId . }\n}"
+  },
+  {
+   "id": "v2_3",
+   "texts": {
+    "en": "How many models that have generated results solve the problem described in the 'NorESM2' paper?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> SELECT (COUNT(?model) AS ?modelCount) WHERE { ?problem a cp:Problem ; cp:paper_id \"NorESM2\" . ?model a cp:Model ; cp:MODEL_SOLVES_PROBLEM ?problem . FILTER EXISTS { ?model cp:MODEL_HAS_RESULT ?result . } }"
+  },
+  {
+   "id": "v2_4",
+   "texts": {
+    "en": "What are the titles of the papers belonging to the 'Earth system modelling' field that mention either a teleconnection or a source component?"
+   },
+   "gold_sparql": "PREFIX ckg: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?title\nWHERE {\n  ?paper a ckg:Paper ;\n         ckg:title ?title ;\n         ckg:PAPER_BELONGS_TO_FIELD ?field .\n  ?field a ckg:Field ;\n         ckg:name \"Earth system modelling\" .\n  {\n    ?paper ckg:PAPER_MENTIONS ?teleconnection .\n    ?teleconnection a ckg:Teleconnection .\n  } UNION {\n    ?paper ckg:PAPER_MENTIONS ?component .\n    ?component a ckg:SourceComponent .\n  }\n}"
+  },
+  {
+   "id": "v2_5",
+   "texts": {
+    "en": "Which models are used in papers that mention the activity 'LUMIP' and also mention at least one institute?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?modelName WHERE {\n  ?activity a cp:Activity ;\n            cp:name \"LUMIP\" .\n  ?paper a cp:Paper ;\n         cp:PAPER_MENTIONS ?activity ;\n         cp:PAPER_USES_MODEL ?model .\n  ?model a cp:Source ;\n         cp:name ?modelName .\n  FILTER EXISTS {\n    ?paper cp:PAPER_MENTIONS ?institute .\n    ?institute a cp:Institute .\n  }\n}"
+  },
+  {
+   "id": "v2_6",
+   "texts": {
+    "en": "What are the names of the sources that apply to the 'ocean' realm, along with their source types, if any? Only include sources that have at least one component."
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?sourceName ?sourceTypeName WHERE {\n  ?source a cp:Source ;\n          cp:name ?sourceName ;\n          cp:APPLIES_TO_REALM ?realm .\n  ?realm a cp:Realm ;\n         cp:name \"ocean\" .\n  FILTER EXISTS { ?source cp:HAS_SOURCE_COMPONENT ?component }\n  OPTIONAL {\n    ?source cp:IS_OF_TYPE ?sourceType .\n    ?sourceType a cp:SourceType ;\n                cp:name ?sourceTypeName .\n  }\n}"
+  },
+  {
+   "id": "v2_7",
+   "texts": {
+    "en": "What are the names of the 'BGC' sources generated by the 'LUMIP' activity, and what realms, if any, do they apply to?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?sourceName ?realmName WHERE {\n  ?source a cp:Source ;\n          cp:name ?sourceName ;\n          cp:GENERATED_BY_ACTIVITY ?activity ;\n          cp:IS_OF_TYPE ?type .\n  ?activity a cp:Activity ;\n            cp:name \"LUMIP\" .\n  ?type a cp:SourceType ;\n        cp:name \"BGC\" .\n  OPTIONAL {\n    ?source cp:APPLIES_TO_REALM ?realm .\n    ?realm a cp:Realm ;\n           cp:name ?realmName .\n  }\n}"
+  },
+  {
+   "id": "v2_8",
+   "texts": {
+    "en": "What are the names of the institutes starting with the letter 'C' that produced sources mentioned in papers that also mention a weather event?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?instituteName WHERE {\n  ?paper a cpo:Paper ;\n         cpo:PAPER_MENTIONS ?source ;\n         cpo:PAPER_MENTIONS ?weatherEvent .\n  ?weatherEvent a cpo:Weather_Event .\n  ?source a cpo:Source ;\n          cpo:PRODUCED_BY_INSTITUTE ?institute .\n  ?institute a cpo:Institute ;\n             cpo:name ?instituteName .\n  FILTER(STRSTARTS(?instituteName, \"C\"))\n}"
+  },
+  {
+   "id": "v2_9",
+   "texts": {
+    "en": "How many unique papers either have the keyword 'Equilibrium Climate Sensitivity' or mention the ocean circulation named 'Atlantic Meridional Overturning Circulation'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT (COUNT(DISTINCT ?paper) AS ?paperCount) WHERE {\n    ?paper a cp:Paper .\n    {\n        ?paper cp:PAPER_HAS_KEYWORD ?keyword .\n        ?keyword a cp:Keyword ;\n                 cp:name \"Equilibrium Climate Sensitivity\" .\n    }\n    UNION\n    {\n        ?paper cp:PAPER_MENTIONS ?oc .\n        ?oc a cp:Ocean_Circulation ;\n            cp:name \"Atlantic Meridional Overturning Circulation\" .\n    }\n}"
+  },
+  {
+   "id": "v2_11",
+   "texts": {
+    "en": "How many distinct methods are applied by the paper 'CNRM-ESM2-1'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#> SELECT (COUNT(DISTINCT ?method) AS ?methodCount) WHERE { ?paper a cp:Paper ; cp:id 'CNRM-ESM2-1' ; cp:PAPER_APPLIES_METHOD ?method . ?method a cp:Method . }"
+  },
+  {
+   "id": "v2_12",
+   "texts": {
+    "en": "What are the titles of the papers that mention the source named 'TRMM' or 'UCI-fut2CAntarctic-1-0'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?paperTitle WHERE {\n  ?paper a cp:Paper ;\n         cp:title ?paperTitle ;\n         cp:PAPER_MENTIONS ?source .\n  ?source a cp:Source .\n  {\n    ?source cp:name \"TRMM\" .\n  } UNION {\n    ?source cp:name \"UCI-fut2CAntarctic-1-0\" .\n  }\n}"
+  },
+  {
+   "id": "v2_13",
+   "texts": {
+    "en": "List the names of sources that are either associated with the member named 's1996-r13i1p2f1' or are part of the 'DRCDP' project."
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?sourceName WHERE {\n  {\n    ?member cp:name \"s1996-r13i1p2f1\" .\n    ?source cp:ASSOCIATED_WITH_MEMBER ?member .\n  }\n  UNION\n  {\n    ?project cp:name \"DRCDP\" .\n    ?source cp:PART_OF_PROJECT ?project .\n  }\n  ?source cp:name ?sourceName .\n}"
+  },
+  {
+   "id": "v2_14",
+   "texts": {
+    "en": "What are the names of the top 5 papers that apply the highest number of distinct methods using a metric?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paperName\nWHERE {\n  {\n    SELECT ?paper (COUNT(DISTINCT ?method) AS ?methodCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:PAPER_APPLIES_METHOD ?method .\n      ?method a cpo:Method ;\n              cpo:METHOD_USES_METRIC ?metric .\n    }\n    GROUP BY ?paper\n  }\n  ?paper a cpo:Paper ;\n         cpo:name ?paperName .\n}\nORDER BY DESC(?methodCount)\nLIMIT 5"
+  },
+  {
+   "id": "v2_15",
+   "texts": {
+    "en": "How many regional climate models cover the domain 'EUR-11i' and also participate in at least one project?"
+   },
+   "gold_sparql": "PREFIX cp4kg: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?rcm) AS ?modelCount) WHERE {\n  ?rcm a cp4kg:RCM ;\n       cp4kg:COVERS_DOMAIN ?domain .\n  ?domain a cp4kg:Domain ;\n          cp4kg:name \"EUR-11i\" .\n  FILTER EXISTS {\n    ?rcm cp4kg:PART_OF_PROJECT ?project .\n  }\n}"
+  },
+  {
+   "id": "v2_17",
+   "texts": {
+    "en": "What are the names of the regional climate models or sources that produce the variable with the long name 'Wet Deposition Rate of Dust'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?producerName WHERE {\n  { ?producer a cp:RCM ; cp:name ?producerName . }\n  UNION\n  { ?producer a cp:Source ; cp:name ?producerName . }\n  ?producer cp:PRODUCES_VARIABLE ?var .\n  ?var a cp:Variable ;\n       cp:variable_long_name \"Wet Deposition Rate of Dust\" .\n}"
+  },
+  {
+   "id": "v2_18",
+   "texts": {
+    "en": "How many papers that mention at least one institute use the 'CERES' observational dataset in experiments?"
+   },
+   "gold_sparql": "PREFIX cp4kg: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?paper) AS ?paperCount) WHERE {\n  ?dataset a cp4kg:ObservationalDataset ;\n           cp4kg:name \"CERES\" .\n  ?paper a cp4kg:Paper ;\n         cp4kg:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n  FILTER EXISTS {\n    ?paper cp4kg:PAPER_MENTIONS ?institute .\n    ?institute a cp4kg:Institute .\n  }\n}"
+  },
+  {
+   "id": "v2_19",
+   "texts": {
+    "en": "What are the names of the models used by papers that experiment on the observational dataset named either 'CERES EBAF Ed4.1 (Loeb et al., 2019)' or 'EN4'?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?modelName WHERE {\n  ?dataset a cp:ObservationalDataset .\n  { ?dataset cp:name \"CERES EBAF Ed4.1 (Loeb et al., 2019)\" . }\n  UNION\n  { ?dataset cp:name \"EN4\" . }\n  ?paper a cp:Paper ;\n         cp:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset ;\n         cp:PAPER_USES_MODEL ?model .\n  ?model a cp:Source ;\n         cp:name ?modelName .\n}"
+  },
+  {
+   "id": "v2_20",
+   "texts": {
+    "en": "How many distinct tasks are addressed by papers that mention the 'piControl simulation' and evaluate at least one model?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT (COUNT(DISTINCT ?task) AS ?taskCount) WHERE {\n  ?simulation a cp:SimulationType ;\n              cp:name 'piControl simulation' .\n  ?paper a cp:Paper ;\n         cp:PAPER_MENTIONS ?simulation ;\n         cp:PAPER_WORKS_ON_TASK ?task .\n  ?task a cp:Task .\n  FILTER EXISTS { ?paper cp:PAPER_HAS_MODEL ?model . ?model a cp:Model }\n}"
+  },
+  {
+   "id": "v2_21",
+   "texts": {
+    "en": "What are the titles of the papers that use the 'CNRM-CM6-1' model and work on at least one task?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT DISTINCT ?paperTitle WHERE {\n  ?model a cp:Source ;\n         cp:name \"CNRM-CM6-1\" .\n  ?paper a cp:Paper ;\n         cp:title ?paperTitle ;\n         cp:PAPER_USES_MODEL ?model .\n  FILTER EXISTS { ?paper cp:PAPER_WORKS_ON_TASK ?task . }\n}"
+  },
+  {
+   "id": "v2_22",
+   "texts": {
+    "en": "What is the name of each source and the number of variables it produces?"
+   },
+   "gold_sparql": "PREFIX cp4kg: <https://climatepub4kg.github.io/ontology#>\nSELECT ?sourceName (COUNT(?variable) AS ?variableCount)\nWHERE {\n  ?source a cp4kg:Source ;\n          cp4kg:name ?sourceName ;\n          cp4kg:PRODUCES_VARIABLE ?variable .\n  ?variable a cp4kg:Variable .\n}\nGROUP BY ?sourceName"
+  },
+  {
+   "id": "v2_23",
+   "texts": {
+    "en": "Which project includes the source 'UReading-CCMI-ssp245-1-0', and what are the names of its associated members, if any?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\nSELECT ?projectName ?memberName WHERE {\n  ?source cp:name \"UReading-CCMI-ssp245-1-0\" .\n  ?source cp:PART_OF_PROJECT ?project .\n  ?project cp:name ?projectName .\n  OPTIONAL {\n    ?source cp:ASSOCIATED_WITH_MEMBER ?member .\n    ?member cp:name ?memberName .\n  }\n}"
+  },
+  {
+   "id": "v3_1",
+   "texts": {
+    "en": "Among papers with at least one result, which 10 mention the largest numbers of distinct experiments performed by NCAR, and how many such experiments does each paper mention?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paperTitle (COUNT(DISTINCT ?experiment) AS ?experimentCount)\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:title ?paperTitle ;\n         cpo:PAPER_HAS_RESULT ?result ;\n         cpo:PAPER_MENTIONS ?experiment .\n  ?result a cpo:Result .\n  ?experiment a cpo:Experiment ;\n              cpo:PERFORMED_BY_INSTITUTE ?institute .\n  ?institute a cpo:Institute ;\n             cpo:name \"NCAR\" .\n}\nGROUP BY ?paper ?paperTitle\nORDER BY DESC(?experimentCount)\nLIMIT 10"
+  },
+  {
+   "id": "v3_4",
+   "texts": {
+    "en": "Which papers report at least one result and either mention the 1pctCO2 experiment or are tagged with “Aerosol forcing,” and how many distinct results does each report? Rank them by descending result count, breaking ties in ascending order by paper title."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paper ?title (COUNT(DISTINCT ?result) AS ?resultCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title ?title ;\n         climate:PAPER_HAS_RESULT ?result .\n  ?result a climate:Result .\n\n  {\n    ?paper climate:PAPER_MENTIONS ?experiment .\n    ?experiment a climate:Experiment ;\n                climate:name \"1pctCO2\" .\n  }\n  UNION\n  {\n    ?paper climate:PAPER_HAS_KEYWORD ?keyword .\n    ?keyword a climate:Keyword ;\n             climate:name \"Aerosol forcing\" .\n  }\n}\nGROUP BY ?paper ?title\nORDER BY DESC(?resultCount) ?title"
+  },
+  {
+   "id": "v3_5",
+   "texts": {
+    "en": "Which experiments mentioned in the paper “The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution” contain “CO2,” case-insensitively, in either their name or descriptive title, and what are those names and titles? List them in ascending order by experiment name."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?experiment ?experimentName ?experimentTitle\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title \"The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution\" ;\n         climate:PAPER_MENTIONS ?experiment .\n  ?experiment a climate:Experiment ;\n              climate:name ?experimentName ;\n              climate:experiment_title ?experimentTitle .\n  FILTER(\n    CONTAINS(LCASE(STR(?experimentName)), \"co2\") ||\n    CONTAINS(LCASE(STR(?experimentTitle)), \"co2\")\n  )\n}\nORDER BY ?experimentName"
+  },
+  {
+   "id": "v3_6",
+   "texts": {
+    "en": "What are the 10 keywords most frequently assigned to papers that mention the 1pctCO2 experiment and report at least one result, ranked by the number of distinct papers in descending order, with ties ordered in ascending order by keyword name?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?keyword ?keywordName (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?experiment ;\n         climate:PAPER_HAS_KEYWORD ?keyword .\n  ?experiment a climate:Experiment ;\n              climate:name \"1pctCO2\" .\n  ?keyword a climate:Keyword ;\n           climate:name ?keywordName .\n  FILTER EXISTS {\n    ?paper climate:PAPER_HAS_RESULT ?result .\n    ?result a climate:Result .\n  }\n}\nGROUP BY ?keyword ?keywordName\nORDER BY DESC(?paperCount) ?keywordName\nLIMIT 10"
+  },
+  {
+   "id": "v3_7",
+   "texts": {
+    "en": "Among the five research fields with the largest numbers of distinct papers that mention the 1pctCO2 experiment and use an observational dataset in their experiments, what are the titles and fields of those papers, and how many qualifying papers are in each field?"
+   },
+   "gold_sparql": "PREFIX cp: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paperTitle ?fieldName ?paperCount\nWHERE {\n  {\n    SELECT ?field (COUNT(DISTINCT ?rankedPaper) AS ?paperCount)\n    WHERE {\n      ?rankedPaper a cp:Paper ;\n                   cp:PAPER_MENTIONS ?rankedExperiment ;\n                   cp:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?rankedDataset ;\n                   cp:PAPER_BELONGS_TO_FIELD ?field .\n      ?rankedExperiment a cp:Experiment ;\n                        cp:name \"1pctCO2\" .\n      ?rankedDataset a cp:ObservationalDataset .\n      ?field a cp:Field .\n    }\n    GROUP BY ?field\n    ORDER BY DESC(?paperCount)\n    LIMIT 5\n  }\n\n  ?paper a cp:Paper ;\n         cp:title ?paperTitle ;\n         cp:PAPER_MENTIONS ?experiment ;\n         cp:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset ;\n         cp:PAPER_BELONGS_TO_FIELD ?field .\n  ?experiment a cp:Experiment ;\n              cp:name \"1pctCO2\" .\n  ?dataset a cp:ObservationalDataset .\n  ?field a cp:Field ;\n         cp:name ?fieldName .\n}\nORDER BY DESC(?paperCount) ?fieldName ?paperTitle"
+  },
+  {
+   "id": "v3_8",
+   "texts": {
+    "en": "Which papers mention the ensemble member r12i1p1f1, conduct experiments on an observational dataset, and apply a method? For each paper, what are its ID and title, the name of each applied method, any source components it mentions, and, when available, the ID of the paper from which each source component was added?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paperId ?title ?methodDescription ?sourceComponent ?sourcePaperProvenance\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:id ?paperId ;\n         cpo:title ?title ;\n         cpo:PAPER_MENTIONS ?member ;\n         cpo:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset ;\n         cpo:PAPER_APPLIES_METHOD ?method .\n  ?member a cpo:Member ;\n          cpo:name ?memberName .\n  ?dataset a cpo:ObservationalDataset .\n  ?method a cpo:Method ;\n          cpo:name ?methodDescription .\n\n  FILTER(STR(?memberName) = \"r12i1p1f1\")\n\n  OPTIONAL {\n    ?paper cpo:PAPER_MENTIONS ?sourceComponent .\n    ?sourceComponent a cpo:SourceComponent .\n    OPTIONAL {\n      ?sourceComponent cpo:added_from_paper_id ?sourcePaperProvenance .\n    }\n  }\n}"
+  },
+  {
+   "id": "v3_9",
+   "texts": {
+    "en": "Considering all papers that apply at least one method and conduct experiments on at least one observational dataset—including papers that mention no source components—which papers mention more distinct source components than the average number per paper in that full set? Identify each paper, include its ID and title when available, provide its distinct source-component count, and order the results from highest to lowest count?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paper ?paperId ?title ?sourceComponentCount\nWHERE {\n  {\n    SELECT ?paper\n           (COUNT(DISTINCT ?sourceComponent) AS ?sourceComponentCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:PAPER_APPLIES_METHOD ?method ;\n             cpo:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n      ?method a cpo:Method .\n      ?dataset a cpo:ObservationalDataset .\n\n      OPTIONAL {\n        ?paper cpo:PAPER_MENTIONS ?sourceComponent .\n        ?sourceComponent a cpo:SourceComponent .\n      }\n    }\n    GROUP BY ?paper\n  }\n\n  {\n    SELECT (AVG(?perPaperSourceComponentCount) AS ?averageSourceComponentCount)\n    WHERE {\n      {\n        SELECT ?eligiblePaper\n               (COUNT(DISTINCT ?averageSourceComponent) AS ?perPaperSourceComponentCount)\n        WHERE {\n          ?eligiblePaper a cpo:Paper ;\n                         cpo:PAPER_APPLIES_METHOD ?averageMethod ;\n                         cpo:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?averageDataset .\n          ?averageMethod a cpo:Method .\n          ?averageDataset a cpo:ObservationalDataset .\n\n          OPTIONAL {\n            ?eligiblePaper cpo:PAPER_MENTIONS ?averageSourceComponent .\n            ?averageSourceComponent a cpo:SourceComponent .\n          }\n        }\n        GROUP BY ?eligiblePaper\n      }\n    }\n  }\n\n  FILTER(?sourceComponentCount > ?averageSourceComponentCount)\n  OPTIONAL { ?paper cpo:id ?paperId . }\n  OPTIONAL { ?paper cpo:title ?title . }\n}\nORDER BY DESC(?sourceComponentCount)"
+  },
+  {
+   "id": "v3_10",
+   "texts": {
+    "en": "Which distinct keyword names, in alphabetical order, are assigned to at least one paper that mentions both Eastern Africa and Western Africa and also to at least one paper that mentions the Andes Mountains?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?keywordName\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:PAPER_HAS_KEYWORD ?keyword ;\n         cpo:PAPER_MENTIONS ?easternAfrica, ?westernAfrica .\n  ?keyword a cpo:Keyword ;\n           cpo:name ?keywordName .\n  ?easternAfrica a cpo:No_Country_Region ;\n                  cpo:asciiname \"Eastern Africa\" .\n  ?westernAfrica a cpo:No_Country_Region ;\n                  cpo:asciiname \"Western Africa\" .\n\n  FILTER EXISTS {\n    ?andesPaper a cpo:Paper ;\n                cpo:PAPER_HAS_KEYWORD ?keyword ;\n                cpo:PAPER_MENTIONS ?andes .\n    ?andes a cpo:No_Country_Region ;\n           cpo:asciiname \"Andes Mountains\" .\n  }\n}\nORDER BY ?keywordName"
+  },
+  {
+   "id": "v3_13",
+   "texts": {
+    "en": "Which papers mention which resolutions along with Bering Strait Valley, Drake Passage, or both, and which of those two geographic features does each paper–resolution combination mention?"
+   },
+   "gold_sparql": "PREFIX clim: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paper ?resolution ?feature ?featureName\nWHERE {\n  ?paper a clim:Paper ;\n         clim:PAPER_MENTIONS ?resolution .\n  ?resolution a clim:Resolution .\n\n  {\n    ?paper clim:PAPER_MENTIONS ?feature .\n    ?feature a clim:No_Country_Region ;\n             clim:name \"Bering Strait Valley\" .\n  }\n  UNION\n  {\n    ?paper clim:PAPER_MENTIONS ?feature .\n    ?feature a clim:No_Country_Region ;\n             clim:name \"Drake Passage\" .\n  }\n\n  ?feature clim:name ?featureName .\n}"
+  },
+  {
+   "id": "v3_14",
+   "texts": {
+    "en": "What are the five northernmost named geographic features, and their recorded latitude values, among those mentioned by papers that also mention a resolution? Rank them by recorded numeric latitude from highest to lowest, breaking latitude ties alphabetically by feature name."
+   },
+   "gold_sparql": "PREFIX clim: <https://climatepub4kg.github.io/ontology#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?feature ?name ?latitude\nWHERE {\n  ?feature a clim:No_Country_Region ;\n           clim:name ?name ;\n           clim:latitude ?latitude .\n  ?paper a clim:Paper ;\n         clim:PAPER_MENTIONS ?feature, ?resolution .\n  ?resolution a clim:Resolution .\n  FILTER(REGEX(STR(?latitude), \"^[+-]?[0-9]+(\\\\.[0-9]+)?$\"))\n}\nORDER BY DESC(xsd:decimal(?latitude)) ?name\nLIMIT 5"
+  },
+  {
+   "id": "v3_15",
+   "texts": {
+    "en": "What is the full title of the 1pctCO2-4xext experiment that uses CESM2, and, for each CESM2 component, what is the identifier of the paper from which it was added, if one is recorded?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nPREFIX source: <https://climatepub4kg.github.io/id/Source/>\nPREFIX experiment: <https://climatepub4kg.github.io/id/Experiment/>\n\nSELECT DISTINCT ?experimentTitle ?component ?paperProvenanceIdentifier\nWHERE {\n  source:CESM2 a cpo:Source ;\n               cpo:USED_IN_EXPERIMENT experiment:1pctCO2-4xext ;\n               cpo:HAS_SOURCE_COMPONENT ?component .\n  experiment:1pctCO2-4xext a cpo:Experiment ;\n                            cpo:experiment_title ?experimentTitle .\n  ?component a cpo:SourceComponent .\n  OPTIONAL {\n    ?component cpo:added_from_paper_id ?paperProvenanceIdentifier .\n  }\n}"
+  },
+  {
+   "id": "v3_16",
+   "texts": {
+    "en": "Across the AWI-CM paper and papers that mention Germany, which five platforms are mentioned by the largest number of distinct papers, and how many papers mention each?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?platform (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:PAPER_MENTIONS ?platform .\n  ?platform a cpo:Platform .\n  {\n    ?paper cpo:id \"AWI-CM\" .\n  }\n  UNION\n  {\n    ?paper cpo:PAPER_MENTIONS ?country .\n    ?country a cpo:Country ;\n             cpo:country \"Germany\" .\n  }\n}\nGROUP BY ?platform\nORDER BY DESC(?paperCount)\nLIMIT 5"
+  },
+  {
+   "id": "v3_17",
+   "texts": {
+    "en": "Among papers with a recorded ID that mention both Germany and a platform, which five have the highest numbers of distinct results, considering only those whose number of distinct results exceeds the average for all papers that mention both Germany and a platform and report at least one result? Return each paper, its ID, its number of distinct results, and the overall average, ordering ties by paper ID in ascending order."
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paper ?paperId ?resultCount ?averageResultCount\nWHERE {\n  {\n    SELECT ?paper ?paperId (COUNT(DISTINCT ?result) AS ?resultCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:id ?paperId ;\n             cpo:PAPER_MENTIONS ?country, ?platform ;\n             cpo:PAPER_HAS_RESULT ?result .\n      ?country a cpo:Country ;\n               cpo:country \"Germany\" .\n      ?platform a cpo:Platform .\n      ?result a cpo:Result .\n    }\n    GROUP BY ?paper ?paperId\n  }\n  {\n    SELECT (AVG(?candidateResultCount) AS ?averageResultCount)\n    WHERE {\n      {\n        SELECT ?candidatePaper (COUNT(DISTINCT ?candidateResult) AS ?candidateResultCount)\n        WHERE {\n          ?candidatePaper a cpo:Paper ;\n                          cpo:PAPER_MENTIONS ?candidateCountry, ?candidatePlatform ;\n                          cpo:PAPER_HAS_RESULT ?candidateResult .\n          ?candidateCountry a cpo:Country ;\n                            cpo:country \"Germany\" .\n          ?candidatePlatform a cpo:Platform .\n          ?candidateResult a cpo:Result .\n        }\n        GROUP BY ?candidatePaper\n      }\n    }\n  }\n  FILTER(?resultCount > ?averageResultCount)\n}\nORDER BY DESC(?resultCount) ?paperId\nLIMIT 5"
+  },
+  {
+   "id": "v3_18",
+   "texts": {
+    "en": "Which countries with a recorded population of at least 82,927,922 are mentioned in papers that also mention a platform and report at least one result, and what are each country’s recorded population and number of distinct such papers?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?countryName ?population (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:PAPER_MENTIONS ?country, ?platform ;\n         cpo:PAPER_HAS_RESULT ?result .\n  ?country a cpo:Country ;\n           cpo:country ?countryName ;\n           cpo:population ?population .\n  ?platform a cpo:Platform .\n  ?result a cpo:Result .\n  FILTER(xsd:decimal(?population) >= 82927922)\n}\nGROUP BY ?countryName ?population\nORDER BY DESC(?paperCount) ?countryName"
+  },
+  {
+   "id": "v3_19",
+   "texts": {
+    "en": "Which platforms are mentioned in papers that mention both the Middle East and Eastern Africa?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?platform\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?middleEast ;\n         climate:PAPER_MENTIONS ?platform .\n  ?middleEast a climate:No_Country_Region ;\n              climate:name \"Middle East\" .\n  ?platform a climate:Platform .\n\n  FILTER EXISTS {\n    ?paper climate:PAPER_MENTIONS ?easternAfrica .\n    ?easternAfrica a climate:No_Country_Region ;\n                   climate:name \"Eastern Africa\" .\n  }\n}"
+  },
+  {
+   "id": "v3_20",
+   "texts": {
+    "en": "Which five platforms are mentioned by the largest numbers of distinct papers that mention both Eastern Africa and Western Africa, and how many such papers mention each platform?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?platform (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?easternAfrica ;\n         climate:PAPER_MENTIONS ?westernAfrica ;\n         climate:PAPER_MENTIONS ?platform .\n  ?easternAfrica a climate:No_Country_Region ;\n                  climate:name \"Eastern Africa\" .\n  ?westernAfrica a climate:No_Country_Region ;\n                  climate:name \"Western Africa\" .\n  ?platform a climate:Platform .\n}\nGROUP BY ?platform\nORDER BY DESC(?paperCount) ?platform\nLIMIT 5"
+  },
+  {
+   "id": "v3_21",
+   "texts": {
+    "en": "How many distinct papers mention Central America and at least one platform but do not mention the Middle East?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?centralAmerica ;\n         climate:PAPER_MENTIONS ?platform .\n  ?centralAmerica a climate:No_Country_Region ;\n                  climate:name \"Central America\" .\n  ?platform a climate:Platform .\n\n  FILTER NOT EXISTS {\n    ?paper climate:PAPER_MENTIONS ?middleEast .\n    ?middleEast a climate:No_Country_Region ;\n                climate:name \"Middle East\" .\n  }\n}"
+  },
+  {
+   "id": "v3_22",
+   "texts": {
+    "en": "Which five geographic regions with listed country codes have the highest numbers of distinct platforms co-mentioned with them across papers, and what are their country codes and platform counts?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?regionName ?countryCodes (COUNT(DISTINCT ?platform) AS ?platformCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?region ;\n         climate:PAPER_MENTIONS ?platform .\n  ?region a climate:No_Country_Region ;\n          climate:name ?regionName ;\n          climate:cc2 ?countryCodes .\n  ?platform a climate:Platform .\n  FILTER(STR(?countryCodes) != \"nan\")\n}\nGROUP BY ?region ?regionName ?countryCodes\nORDER BY DESC(?platformCount) ?regionName\nLIMIT 5"
+  },
+  {
+   "id": "v3_23",
+   "texts": {
+    "en": "Which papers, identified by ID and title, mention the ensemble member named r12i1p1f1 and more than one distinct simulation type, and how many distinct simulation types does each mention? Order the papers by decreasing simulation-type count and then by title in ascending order."
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paperId ?paperTitle ?simulationTypeCount\nWHERE {\n  {\n    SELECT ?paper ?paperId ?paperTitle\n           (COUNT(DISTINCT ?simulationType) AS ?simulationTypeCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:id ?paperId ;\n             cpo:title ?paperTitle ;\n             cpo:PAPER_MENTIONS ?member, ?simulationType .\n      ?member a cpo:Member ;\n              cpo:name ?memberName .\n      FILTER(STR(?memberName) = \"r12i1p1f1\")\n      ?simulationType a cpo:SimulationType .\n    }\n    GROUP BY ?paper ?paperId ?paperTitle\n  }\n  FILTER(?simulationTypeCount > 1)\n}\nORDER BY DESC(?simulationTypeCount) ?paperTitle"
+  },
+  {
+   "id": "v3_24",
+   "texts": {
+    "en": "For methods associated with results reported in either “Simulations for CMIP6 With the AWI Climate Model AWI-CM-1-1” or “The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution,” what are the method descriptions and paper IDs, ordered by paper ID and then by description?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?method ?methodDescription ?methodPaperId\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_HAS_RESULT ?result .\n  {\n    ?paper climate:title \"Simulations for CMIP6 With the AWI Climate Model AWI-CM-1-1\" .\n  }\n  UNION\n  {\n    ?paper climate:title \"The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution\" .\n  }\n  ?result a climate:Result .\n  ?method a climate:Method ;\n          climate:METHOD_HAS_RESULT ?result ;\n          climate:name ?methodDescription ;\n          climate:paper_id ?methodPaperId .\n}\nORDER BY ?methodPaperId ?methodDescription"
+  },
+  {
+   "id": "v3_25",
+   "texts": {
+    "en": "Which papers mention JMA and Europe, which weather events do they mention that are also mentioned by at least one other paper, and what results do they report?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paper ?weatherEvent ?result\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?institute, ?continent, ?weatherEvent ;\n         climate:PAPER_HAS_RESULT ?result .\n  ?institute a climate:Institute ;\n             climate:name \"JMA\" .\n  ?continent a climate:Continent ;\n             climate:name \"Europe\" .\n  ?weatherEvent a climate:Weather_Event .\n  ?result a climate:Result .\n\n  {\n    SELECT ?weatherEvent\n    WHERE {\n      ?sourcePaper a climate:Paper ;\n                   climate:PAPER_MENTIONS ?weatherEvent .\n      ?weatherEvent a climate:Weather_Event .\n    }\n    GROUP BY ?weatherEvent\n    HAVING (COUNT(DISTINCT ?sourcePaper) > 1)\n  }\n}\nORDER BY ?paper ?weatherEvent ?result"
+  },
+  {
+   "id": "v3_26",
+   "texts": {
+    "en": "How many distinct weather events are mentioned across papers that each mention JMA and Europe, discuss multiple distinct weather events, and report at least one result?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?weatherEvent) AS ?weatherEventCount)\nWHERE {\n  {\n    SELECT ?paper\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?institute, ?continent, ?candidateWeatherEvent ;\n             climate:PAPER_HAS_RESULT ?candidateResult .\n      ?institute a climate:Institute ;\n                 climate:name \"JMA\" .\n      ?continent a climate:Continent ;\n                 climate:name \"Europe\" .\n      ?candidateWeatherEvent a climate:Weather_Event .\n      ?candidateResult a climate:Result .\n    }\n    GROUP BY ?paper\n    HAVING (COUNT(DISTINCT ?candidateWeatherEvent) > 1)\n  }\n\n  ?paper climate:PAPER_MENTIONS ?weatherEvent .\n  ?weatherEvent a climate:Weather_Event .\n}"
+  },
+  {
+   "id": "v3_27",
+   "texts": {
+    "en": "Among institutes mentioned by an above-average number of distinct papers that also mention Europe and at least one weather event and report at least one result, which 10 have the largest such paper counts?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?institute ?instituteName ?paperCount\nWHERE {\n  {\n    SELECT ?institute ?instituteName (COUNT(DISTINCT ?paper) AS ?paperCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?institute, ?continent, ?weatherEvent ;\n             climate:PAPER_HAS_RESULT ?result .\n      ?institute a climate:Institute ;\n                 climate:name ?instituteName .\n      ?continent a climate:Continent ;\n                 climate:name \"Europe\" .\n      ?weatherEvent a climate:Weather_Event .\n      ?result a climate:Result .\n    }\n    GROUP BY ?institute ?instituteName\n  }\n\n  {\n    SELECT (AVG(?perInstituteCount) AS ?averagePaperCount)\n    WHERE {\n      {\n        SELECT ?avgInstitute (COUNT(DISTINCT ?avgPaper) AS ?perInstituteCount)\n        WHERE {\n          ?avgPaper a climate:Paper ;\n                    climate:PAPER_MENTIONS ?avgInstitute, ?avgContinent, ?avgWeatherEvent ;\n                    climate:PAPER_HAS_RESULT ?avgResult .\n          ?avgInstitute a climate:Institute ;\n                        climate:name ?avgInstituteName .\n          ?avgContinent a climate:Continent ;\n                        climate:name \"Europe\" .\n          ?avgWeatherEvent a climate:Weather_Event .\n          ?avgResult a climate:Result .\n        }\n        GROUP BY ?avgInstitute\n      }\n    }\n  }\n\n  FILTER(?paperCount > ?averagePaperCount)\n}\nORDER BY DESC(?paperCount) LCASE(STR(?instituteName))\nLIMIT 10"
+  },
+  {
+   "id": "v3_28",
+   "texts": {
+    "en": "How many distinct results does the paper “Climate Simulations Using MRI-AGCM3.2 with 20-km Grid” report, and how many distinct institutes and source components does it mention?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?resultCount ?instituteCount ?sourceComponentCount\nWHERE {\n  {\n    SELECT (COUNT(DISTINCT ?result) AS ?resultCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:title \"Climate Simulations Using MRI-AGCM3.2 with 20-km Grid\" ;\n             climate:PAPER_HAS_RESULT ?result .\n      ?result a climate:Result .\n    }\n  }\n  {\n    SELECT (COUNT(DISTINCT ?institute) AS ?instituteCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:title \"Climate Simulations Using MRI-AGCM3.2 with 20-km Grid\" ;\n             climate:PAPER_MENTIONS ?institute .\n      ?institute a climate:Institute .\n    }\n  }\n  {\n    SELECT (COUNT(DISTINCT ?sourceComponent) AS ?sourceComponentCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:title \"Climate Simulations Using MRI-AGCM3.2 with 20-km Grid\" ;\n             climate:PAPER_MENTIONS ?sourceComponent .\n      ?sourceComponent a climate:SourceComponent .\n    }\n  }\n}"
+  },
+  {
+   "id": "v3_30",
+   "texts": {
+    "en": "For each paper with at least two distinct named evaluation metrics, how many such metrics are used by tasks whose problems are addressed by a method documented in the same paper?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paperId (COUNT(DISTINCT ?metricName) AS ?metricCount)\nWHERE {\n  ?task climate:paper_id ?taskPaperId ;\n        climate:TASK_USES_METRIC ?metric ;\n        climate:TASK_FACES_PROBLEM ?problem .\n  ?metric climate:name ?metricName .\n  ?method climate:paper_id ?methodPaperId ;\n          climate:METHOD_SOLVES_PROBLEM ?problem .\n\n  FILTER(STR(?taskPaperId) = STR(?methodPaperId))\n  BIND(STR(?taskPaperId) AS ?paperId)\n}\nGROUP BY ?paperId\nHAVING (COUNT(DISTINCT ?metricName) >= 2)\nORDER BY DESC(?metricCount) ?paperId"
+  },
+  {
+   "id": "v3_31",
+   "texts": {
+    "en": "Which sources belonging to the r0i0p0 ensemble member in the 1pctCO2 experiment also belong to at least one other ensemble member in that experiment, and how many distinct ensemble members of the experiment does each source belong to?"
+   },
+   "gold_sparql": "PREFIX clim: <https://climatepub4kg.github.io/ontology#>\nPREFIX expid: <https://climatepub4kg.github.io/id/Experiment/>\n\nSELECT DISTINCT ?source ?ensembleMemberCount\nWHERE {\n  {\n    SELECT ?source (COUNT(DISTINCT ?member) AS ?ensembleMemberCount)\n    WHERE {\n      expid:1pctCO2 a clim:Experiment ;\n          clim:INCLUDES_ENSEMBLE_MEMBER ?member .\n      ?member a clim:Ensemble .\n      ?source a clim:Source ;\n          clim:PART_OF_ENSEMBLE ?member .\n    }\n    GROUP BY ?source\n    HAVING (COUNT(DISTINCT ?member) > 1)\n  }\n\n  expid:1pctCO2 clim:INCLUDES_ENSEMBLE_MEMBER ?ensemble .\n  ?ensemble a clim:Ensemble ;\n      clim:name \"r0i0p0\" .\n  ?source clim:PART_OF_ENSEMBLE ?ensemble .\n}\nORDER BY DESC(?ensembleMemberCount) ?source"
+  },
+  {
+   "id": "v3_32",
+   "texts": {
+    "en": "Which ensemble member included in the 1pctCO2 experiment has the greatest number of distinct associated sources, and how many does it have?"
+   },
+   "gold_sparql": "PREFIX clim: <https://climatepub4kg.github.io/ontology#>\nPREFIX expid: <https://climatepub4kg.github.io/id/Experiment/>\n\nSELECT ?ensemble ?ensembleName (COUNT(DISTINCT ?source) AS ?sourceCount)\nWHERE {\n  expid:1pctCO2 a clim:Experiment ;\n      clim:INCLUDES_ENSEMBLE_MEMBER ?ensemble .\n  ?ensemble a clim:Ensemble ;\n      clim:name ?ensembleName .\n  OPTIONAL {\n    ?source a clim:Source ;\n        clim:PART_OF_ENSEMBLE ?ensemble .\n  }\n}\nGROUP BY ?ensemble ?ensembleName\nORDER BY DESC(?sourceCount) ?ensembleName\nLIMIT 1"
+  },
+  {
+   "id": "v3_33",
+   "texts": {
+    "en": "How many distinct ocean-circulation topics mentioned by the NORESM1-F paper are also mentioned by at least one other paper?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?oceanTopic) AS ?numberOfSharedOceanCirculationTopics)\nWHERE {\n  <https://climatepub4kg.github.io/id/Paper/Paper_cfcb771b-74e3-4dc8-a07c-b0a625055c98>\n      a climate:Paper ;\n      climate:PAPER_MENTIONS ?oceanTopic .\n  ?oceanTopic a climate:Ocean_Circulation .\n\n  FILTER EXISTS {\n    ?otherPaper a climate:Paper ;\n                climate:PAPER_MENTIONS ?oceanTopic .\n    FILTER(\n      ?otherPaper != <https://climatepub4kg.github.io/id/Paper/Paper_cfcb771b-74e3-4dc8-a07c-b0a625055c98>\n    )\n  }\n}"
+  },
+  {
+   "id": "v3_34",
+   "texts": {
+    "en": "For CNRM-ESM2-1 in the r0i0p0 ensemble, which five source components have the largest numbers of distinct provenance paper identifiers, how many does each have, and what are those identifiers?"
+   },
+   "gold_sparql": "PREFIX ont: <https://climatepub4kg.github.io/ontology#>\nPREFIX src: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT DISTINCT ?component ?paperIdentifier ?paperCount\nWHERE {\n  {\n    SELECT ?component (COUNT(DISTINCT ?countedPaperIdentifier) AS ?paperCount)\n    WHERE {\n      src:CNRM-ESM2-1 ont:HAS_SOURCE_COMPONENT ?component ;\n                        ont:PART_OF_ENSEMBLE ?ensemble .\n      ?ensemble ont:name \"r0i0p0\" .\n      ?component ont:added_from_paper_id ?countedPaperIdentifier .\n    }\n    GROUP BY ?component\n    ORDER BY DESC(?paperCount)\n    LIMIT 5\n  }\n  ?component ont:added_from_paper_id ?paperIdentifier .\n}\nORDER BY DESC(?paperCount)"
+  },
+  {
+   "id": "v3_35",
+   "texts": {
+    "en": "Among the recorded units used by at least 10 distinct variables produced by CNRM-ESM2-1 in the r0i0p0 ensemble, how many distinct variables use each unit, ordered from highest to lowest count?"
+   },
+   "gold_sparql": "PREFIX ont: <https://climatepub4kg.github.io/ontology#>\nPREFIX src: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT ?units ?variableCount\nWHERE {\n  {\n    SELECT ?units (COUNT(DISTINCT ?variable) AS ?variableCount)\n    WHERE {\n      src:CNRM-ESM2-1 ont:PART_OF_ENSEMBLE ?ensemble ;\n                        ont:PRODUCES_VARIABLE ?variable .\n      ?ensemble ont:name \"r0i0p0\" .\n      ?variable ont:variable_units ?units .\n    }\n    GROUP BY ?units\n  }\n  FILTER(?variableCount >= 10)\n}\nORDER BY DESC(?variableCount)"
+  },
+  {
+   "id": "v3_36",
+   "texts": {
+    "en": "What are the IDs and titles of papers that mention the 1pctCO2 experiment, report a solution to a research problem, and belong to a field named Earth system modeling or Earth system modelling, regardless of capitalization? Order the results by paper ID in ascending order."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paperId ?title\nWHERE {\n  ?paper a climate:Paper ;\n         climate:id ?paperId ;\n         climate:title ?title ;\n         climate:PAPER_MENTIONS <https://climatepub4kg.github.io/id/Experiment/1pctCO2> ;\n         climate:PAPER_BELONGS_TO_FIELD ?field ;\n         climate:PAPER_SOLVES_PROBLEM ?problem .\n  ?field a climate:Field .\n  ?problem a climate:Problem .\n\n  {\n    ?field climate:name ?fieldName .\n    FILTER(LCASE(STR(?fieldName)) = \"earth system modeling\")\n  }\n  UNION\n  {\n    ?field climate:name ?fieldName .\n    FILTER(LCASE(STR(?fieldName)) = \"earth system modelling\")\n  }\n}\nORDER BY ?paperId"
+  },
+  {
+   "id": "v3_37",
+   "texts": {
+    "en": "What are the title and research field of each paper whose title contains the exact, case-sensitive text “BCC-CSM”, mentions the 1pctCO2 experiment, and reports a solution to a research problem?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?title ?fieldName\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title ?title ;\n         climate:PAPER_MENTIONS <https://climatepub4kg.github.io/id/Experiment/1pctCO2> ;\n         climate:PAPER_BELONGS_TO_FIELD ?field ;\n         climate:PAPER_SOLVES_PROBLEM ?problem .\n  ?field a climate:Field ;\n         climate:name ?fieldName .\n  ?problem a climate:Problem .\n  FILTER(CONTAINS(STR(?title), \"BCC-CSM\"))\n}"
+  },
+  {
+   "id": "v3_38",
+   "texts": {
+    "en": "What are the names and distinct-paper counts of the five research fields associated with the largest numbers of distinct papers that mention the 1pctCO2 experiment and report solutions to research problems? Rank them by distinct-paper count in descending order, breaking ties by field name in ascending order."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?fieldName (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS <https://climatepub4kg.github.io/id/Experiment/1pctCO2> ;\n         climate:PAPER_BELONGS_TO_FIELD ?field ;\n         climate:PAPER_SOLVES_PROBLEM ?problem .\n  ?field a climate:Field ;\n         climate:name ?fieldName .\n  ?problem a climate:Problem .\n}\nGROUP BY ?fieldName\nORDER BY DESC(?paperCount) ?fieldName\nLIMIT 5"
+  },
+  {
+   "id": "v3_39",
+   "texts": {
+    "en": "Which papers address a research problem, mention NCAR, and apply a method whose name contains “aerosol,” regardless of capitalization, and what is the name of each such method?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paperTitle ?method\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title ?paperTitle ;\n         climate:PAPER_SOLVES_PROBLEM ?problem ;\n         climate:PAPER_MENTIONS ?instituteEntity ;\n         climate:PAPER_APPLIES_METHOD ?methodEntity .\n  ?problem a climate:Problem .\n  ?instituteEntity a climate:Institute ;\n                   climate:name \"NCAR\" .\n  ?methodEntity a climate:Method ;\n                climate:name ?method .\n  FILTER(CONTAINS(LCASE(STR(?method)), \"aerosol\"))\n}"
+  },
+  {
+   "id": "v3_40",
+   "texts": {
+    "en": "Among papers whose titles contain the phrase “Earth System Model,” regardless of capitalization, and that both apply a method and address a research problem, which three institutes are mentioned by the largest numbers of distinct papers, and how many papers mention each? Rank them by decreasing paper count and break ties alphabetically by institute name."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?institute (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_APPLIES_METHOD ?method ;\n         climate:PAPER_SOLVES_PROBLEM ?problem ;\n         climate:PAPER_MENTIONS ?instituteEntity .\n  ?method a climate:Method .\n  ?problem a climate:Problem .\n  ?instituteEntity a climate:Institute ;\n                   climate:name ?institute .\n  ?paper climate:title ?paperTitle .\n  FILTER(CONTAINS(LCASE(STR(?paperTitle)), \"earth system model\"))\n}\nGROUP BY ?instituteEntity ?institute\nORDER BY DESC(?paperCount) ?institute\nLIMIT 3"
+  },
+  {
+   "id": "v3_41",
+   "texts": {
+    "en": "What spatial resolutions are recorded for each of BCC-ESM1 and CNRM-CM6-1?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\nPREFIX source: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT DISTINCT ?source ?resolution\nWHERE {\n  {\n    BIND(source:BCC-ESM1 AS ?source)\n    ?source climate:HAS_SPATIAL_RESOLUTION ?resolution .\n  }\n  UNION\n  {\n    BIND(source:CNRM-CM6-1 AS ?source)\n    ?source climate:HAS_SPATIAL_RESOLUTION ?resolution .\n  }\n}\nORDER BY ?source ?resolution"
+  },
+  {
+   "id": "v3_42",
+   "texts": {
+    "en": "Which sources have both 50 km and 1 × 1 degree spatial resolutions, and how many distinct documented physical features does each have?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?source ?physicalFeatureCount\nWHERE {\n  {\n    SELECT ?source (COUNT(DISTINCT ?physicalFeature) AS ?physicalFeatureCount)\n    WHERE {\n      ?source a climate:Source ;\n              climate:HAS_PHYSICAL_FEATURE ?physicalFeature .\n    }\n    GROUP BY ?source\n  }\n  ?source climate:HAS_SPATIAL_RESOLUTION <https://climatepub4kg.github.io/id/Resolution/50+km> ;\n          climate:HAS_SPATIAL_RESOLUTION <https://climatepub4kg.github.io/id/Resolution/1x1+degree> .\n}\nORDER BY ?source"
+  },
+  {
+   "id": "v3_43",
+   "texts": {
+    "en": "After excluding the 1x1 degree grid, how many distinct spatial resolutions are recorded for each source that has at least one documented physical feature?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?source (COUNT(DISTINCT ?resolution) AS ?resolutionCount)\nWHERE {\n  ?source a climate:Source ;\n          climate:HAS_PHYSICAL_FEATURE ?physicalFeature .\n  OPTIONAL {\n    ?source climate:HAS_SPATIAL_RESOLUTION ?resolution .\n    FILTER(?resolution != <https://climatepub4kg.github.io/id/Resolution/1x1+degree>)\n  }\n}\nGROUP BY ?source\nORDER BY DESC(?resolutionCount) ?source"
+  },
+  {
+   "id": "v3_45",
+   "texts": {
+    "en": "Which of the following climate metrics are associated with both CNRM-ESM2-1 and NorESM2-MM, with both models belonging to the r0i0p0 ensemble: transient climate sensitivity or equilibrium climate sensitivity?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nPREFIX src: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT DISTINCT ?metricName\nWHERE {\n  src:CNRM-ESM2-1 a cpo:Source ;\n      cpo:PART_OF_ENSEMBLE ?ensemble ;\n      cpo:HAS_METRIC ?metric .\n  src:NorESM2-MM a cpo:Source ;\n      cpo:PART_OF_ENSEMBLE ?ensemble ;\n      cpo:HAS_METRIC ?metric .\n  ?ensemble a cpo:Ensemble ;\n      cpo:name \"r0i0p0\" .\n  ?metric a cpo:Metric ;\n      cpo:name ?metricName .\n  FILTER(\n    LCASE(STR(?metricName)) IN (\n      \"transient climate sensitivity\",\n      \"equilibrium climate sensitivity\"\n    )\n  )\n}\nORDER BY LCASE(STR(?metricName))"
+  },
+  {
+   "id": "v3_46",
+   "texts": {
+    "en": "For CNRM-ESM2-1, which activities generated it, which ensembles does it belong to, and which source components does it have? Where available, include the names of the activities and ensembles and the identifier of the paper from which each component was added."
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nPREFIX source: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT DISTINCT ?activity ?activityName ?ensemble ?ensembleName\n                ?component ?paperProvenance\nWHERE {\n  source:CNRM-ESM2-1 a cpo:Source ;\n      cpo:GENERATED_BY_ACTIVITY ?activity ;\n      cpo:PART_OF_ENSEMBLE ?ensemble ;\n      cpo:HAS_SOURCE_COMPONENT ?component .\n  ?activity a cpo:Activity .\n  ?ensemble a cpo:Ensemble .\n  ?component a cpo:SourceComponent .\n\n  OPTIONAL { ?activity cpo:names ?activityName . }\n  OPTIONAL { ?ensemble cpo:name ?ensembleName . }\n  OPTIONAL { ?component cpo:added_from_paper_id ?paperProvenance . }\n}"
+  },
+  {
+   "id": "v3_47",
+   "texts": {
+    "en": "How many distinct source components of CNRM-ESM2-1 have an identifier for the paper from which they were added?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\nPREFIX source: <https://climatepub4kg.github.io/id/Source/>\n\nSELECT (COUNT(DISTINCT ?component) AS ?sourceComponentCount)\nWHERE {\n  source:CNRM-ESM2-1 a cpo:Source ;\n      cpo:HAS_SOURCE_COMPONENT ?component .\n  ?component a cpo:SourceComponent .\n\n  FILTER EXISTS {\n    ?component cpo:added_from_paper_id ?paperProvenance .\n  }\n}"
+  },
+  {
+   "id": "v3_49",
+   "texts": {
+    "en": "Among papers classified under Earth system modeling or climate modeling that mention a Model Intercomparison Project (MIP) era, which five mention the greatest numbers of distinct cities? For each paper, which of those fields is it classified under, and what are the names and GeoNames IDs of the cities it mentions?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paperTitle ?fields ?cityCount ?cityName ?geoNamesId\nWHERE {\n  {\n    SELECT ?paper ?paperTitle\n           (GROUP_CONCAT(DISTINCT ?fieldName; separator=\", \") AS ?fields)\n           (COUNT(DISTINCT ?rankCity) AS ?cityCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:title ?paperTitle ;\n             cpo:PAPER_BELONGS_TO_FIELD ?field ;\n             cpo:PAPER_MENTIONS ?rankCity, ?mipEra .\n      ?field a cpo:Field .\n      {\n        ?field cpo:name \"Earth system modeling\" .\n        BIND(\"Earth system modeling\" AS ?fieldName)\n      }\n      UNION\n      {\n        ?field cpo:name \"climate modeling\" .\n        BIND(\"climate modeling\" AS ?fieldName)\n      }\n      ?rankCity a cpo:City .\n      ?mipEra a cpo:MIPEra .\n    }\n    GROUP BY ?paper ?paperTitle\n    ORDER BY DESC(?cityCount) ?paperTitle\n    LIMIT 5\n  }\n  ?paper cpo:PAPER_MENTIONS ?city .\n  ?city a cpo:City ;\n        cpo:name ?cityName ;\n        cpo:geonameid ?geoNamesId .\n}\nORDER BY DESC(?cityCount) ?paperTitle ?cityName ?geoNamesId"
+  },
+  {
+   "id": "v3_50",
+   "texts": {
+    "en": "For each research field, how many distinct papers mention at least one city and at least one Model Intercomparison Project (MIP) era, and what is the average number of distinct cities mentioned per such paper, ranked from highest to lowest by paper count?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?fieldName\n       (COUNT(DISTINCT ?paper) AS ?paperCount)\n       (AVG(?cityCount) AS ?averageCitiesPerPaper)\nWHERE {\n  {\n    SELECT ?field ?paper (COUNT(DISTINCT ?city) AS ?cityCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:PAPER_BELONGS_TO_FIELD ?field ;\n             cpo:PAPER_MENTIONS ?city, ?mipEra .\n      ?city a cpo:City .\n      ?mipEra a cpo:MIPEra .\n    }\n    GROUP BY ?field ?paper\n  }\n  ?field a cpo:Field ;\n         cpo:name ?fieldName .\n}\nGROUP BY ?field ?fieldName\nORDER BY DESC(?paperCount)"
+  },
+  {
+   "id": "v3_51",
+   "texts": {
+    "en": "Which ten papers that mention Yokohama mention the largest numbers of distinct instruments, how many distinct instruments does each mention, which instruments are they, and which research fields does each paper belong to?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?paper ?field ?instrument ?instrumentCount\nWHERE {\n  {\n    SELECT ?paper (COUNT(DISTINCT ?rankedInstrument) AS ?instrumentCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:PAPER_MENTIONS ?rankedCity ;\n             cpo:PAPER_MENTIONS ?rankedInstrument .\n      ?rankedCity a cpo:City ;\n                  cpo:name ?rankedCityName .\n      ?rankedInstrument a cpo:Instrument .\n      FILTER(LCASE(STR(?rankedCityName)) = \"yokohama\")\n    }\n    GROUP BY ?paper\n    ORDER BY DESC(?instrumentCount)\n    LIMIT 10\n  }\n  ?paper cpo:PAPER_BELONGS_TO_FIELD ?field ;\n         cpo:PAPER_MENTIONS ?instrument .\n  ?field a cpo:Field .\n  ?instrument a cpo:Instrument .\n}\nORDER BY DESC(?instrumentCount) ?paper ?field ?instrument"
+  },
+  {
+   "id": "v3_52",
+   "texts": {
+    "en": "For each Japanese city and research field represented by papers that mention both the city and an instrument, how many distinct instruments do those papers mention?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?city ?cityName ?field (COUNT(DISTINCT ?instrument) AS ?instrumentCount)\nWHERE {\n  ?paper a cpo:Paper ;\n         cpo:PAPER_BELONGS_TO_FIELD ?field ;\n         cpo:PAPER_MENTIONS ?city ;\n         cpo:PAPER_MENTIONS ?instrument .\n  ?city a cpo:City ;\n        cpo:name ?cityName ;\n        cpo:country_code ?countryCode .\n  ?field a cpo:Field .\n  ?instrument a cpo:Instrument .\n  FILTER(STR(?countryCode) = \"JP\")\n}\nGROUP BY ?city ?cityName ?field\nORDER BY ?cityName ?field"
+  },
+  {
+   "id": "v3_53",
+   "texts": {
+    "en": "Among cities in India, which city or cities are associated with the greatest number of distinct instruments through papers that mention both the city and those instruments, and what is that number?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?city ?cityName ?instrumentCount\nWHERE {\n  {\n    SELECT ?city (COUNT(DISTINCT ?instrument) AS ?instrumentCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:PAPER_MENTIONS ?city ;\n             cpo:PAPER_MENTIONS ?instrument .\n      ?city a cpo:City .\n      ?instrument a cpo:Instrument .\n      FILTER EXISTS {\n        ?city cpo:country_code \"IN\" .\n      }\n    }\n    GROUP BY ?city\n  }\n  {\n    SELECT (MAX(?candidateCount) AS ?maximumCount)\n    WHERE {\n      {\n        SELECT ?candidateCity (COUNT(DISTINCT ?candidateInstrument) AS ?candidateCount)\n        WHERE {\n          ?candidatePaper a cpo:Paper ;\n                          cpo:PAPER_MENTIONS ?candidateCity ;\n                          cpo:PAPER_MENTIONS ?candidateInstrument .\n          ?candidateCity a cpo:City .\n          ?candidateInstrument a cpo:Instrument .\n          FILTER EXISTS {\n            ?candidateCity cpo:country_code \"IN\" .\n          }\n        }\n        GROUP BY ?candidateCity\n      }\n    }\n  }\n  ?city cpo:name ?cityName .\n  FILTER(?instrumentCount = ?maximumCount)\n}\nORDER BY ?cityName"
+  },
+  {
+   "id": "v3_54",
+   "texts": {
+    "en": "Which regional climate models cover the country with ISO 3166-1 alpha-3 code SXM and participate in at least two distinct projects, and for each model, what projects does it participate in, what versions are available for it, and what domains does it cover, with the results ordered by model, project, and domain?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?rcm ?version ?project ?domain\nWHERE {\n  {\n    SELECT ?rcm\n    WHERE {\n      ?rcm climate:PART_OF_PROJECT ?countedProject .\n      ?countedProject a climate:Project .\n    }\n    GROUP BY ?rcm\n    HAVING (COUNT(DISTINCT ?countedProject) >= 2)\n  }\n\n  ?rcm a climate:RCM ;\n       climate:PART_OF_PROJECT ?project ;\n       climate:COVERS_REGION ?country .\n  ?project a climate:Project .\n  ?country a climate:Country ;\n           climate:iso3 \"SXM\" .\n\n  OPTIONAL {\n    ?rcm climate:rcm_version ?version .\n  }\n  OPTIONAL {\n    ?rcm climate:COVERS_DOMAIN ?domain .\n    ?domain a climate:Domain .\n  }\n}\nORDER BY ?rcm ?project ?domain"
+  },
+  {
+   "id": "v3_55",
+   "texts": {
+    "en": "Which project has the greatest number of distinct regional climate models covering the country whose capital is Philipsburg, with ties broken by project identifier in ascending order, and how many distinct domains do those models cover?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?project\n       (COUNT(DISTINCT ?rcm) AS ?rcmCount)\n       (COUNT(DISTINCT ?domain) AS ?domainCount)\nWHERE {\n  ?rcm a climate:RCM ;\n       climate:PART_OF_PROJECT ?project ;\n       climate:COVERS_REGION ?country .\n  ?project a climate:Project .\n  ?country a climate:Country ;\n           climate:capital \"Philipsburg\" .\n\n  OPTIONAL {\n    ?rcm climate:COVERS_DOMAIN ?domain .\n    ?domain a climate:Domain .\n  }\n}\nGROUP BY ?project\nORDER BY DESC(?rcmCount) ?project\nLIMIT 1"
+  },
+  {
+   "id": "v3_56",
+   "texts": {
+    "en": "Which projects involve at least two distinct regional climate models that each cover the country with ISO 3166-1 alpha-3 code SXM and more than one distinct domain, and how many such models does each project involve, ordered by that count from highest to lowest and then by project identifier in ascending order?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?project (COUNT(DISTINCT ?rcm) AS ?qualifyingRcmCount)\nWHERE {\n  {\n    SELECT ?project ?rcm\n    WHERE {\n      ?rcm a climate:RCM ;\n           climate:PART_OF_PROJECT ?project ;\n           climate:COVERS_REGION ?country ;\n           climate:COVERS_DOMAIN ?domain .\n      ?project a climate:Project .\n      ?country a climate:Country ;\n               climate:iso3 \"SXM\" .\n      ?domain a climate:Domain .\n    }\n    GROUP BY ?project ?rcm\n    HAVING (COUNT(DISTINCT ?domain) > 1)\n  }\n}\nGROUP BY ?project\nHAVING (COUNT(DISTINCT ?rcm) >= 2)\nORDER BY DESC(?qualifyingRcmCount) ?project"
+  },
+  {
+   "id": "v3_57",
+   "texts": {
+    "en": "Which ten pairs—each consisting of a paper’s ID and title and a different paper ID associated with one or more tasks—have the highest numbers of distinct observational datasets used in experiments by both the paper and at least one of those tasks, and what is each number?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paperId ?paperTitle ?taskPaperId ?sharedDatasetCount\nWHERE {\n  {\n    SELECT ?paperId ?paperTitle ?taskPaperId\n           (COUNT(DISTINCT ?dataset) AS ?sharedDatasetCount)\n    WHERE {\n      ?paper a cpo:Paper ;\n             cpo:id ?paperId ;\n             cpo:title ?paperTitle ;\n             cpo:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n      ?dataset a cpo:ObservationalDataset .\n      ?task a cpo:Task ;\n            cpo:paper_id ?taskPaperId ;\n            cpo:TASK_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n      FILTER(STR(?paperId) != STR(?taskPaperId))\n    }\n    GROUP BY ?paperId ?paperTitle ?taskPaperId\n  }\n}\nORDER BY DESC(?sharedDatasetCount)\nLIMIT 10"
+  },
+  {
+   "id": "v3_58",
+   "texts": {
+    "en": "Among papers that report experiments on observational datasets and mention teleconnections, which 10 rank highest when ordered first by the number of distinct teleconnections mentioned, then by the number of distinct observational datasets used in their experiments, and finally alphabetically by title? For each paper, what are its title, its distinct teleconnection count, and its distinct observational-dataset count?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paper ?title\n       (COUNT(DISTINCT ?dataset) AS ?observationalDatasetCount)\n       (COUNT(DISTINCT ?teleconnection) AS ?teleconnectionCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title ?title ;\n         climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset ;\n         climate:PAPER_MENTIONS ?teleconnection .\n  ?dataset a climate:ObservationalDataset .\n  ?teleconnection a climate:Teleconnection .\n}\nGROUP BY ?paper ?title\nORDER BY DESC(?teleconnectionCount) DESC(?observationalDatasetCount) ?title\nLIMIT 10"
+  },
+  {
+   "id": "v3_59",
+   "texts": {
+    "en": "How many distinct teleconnections are mentioned across the papers titled “The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution” and “The Beijing Climate Center Climate System Model (BCC-CSM): the main progress from CMIP5 to CMIP6,” considering a paper only if it reports experiments on at least one observational dataset?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT (COUNT(DISTINCT ?teleconnection) AS ?teleconnectionCount)\nWHERE {\n  {\n    ?paper a climate:Paper ;\n           climate:title \"The DOE E3SM Coupled Model Version 1: Overview and Evaluation at Standard Resolution\" .\n  }\n  UNION\n  {\n    ?paper a climate:Paper ;\n           climate:title \"The Beijing Climate Center Climate System Model (BCC-CSM): the main progress from CMIP5 to CMIP6\" .\n  }\n  ?paper climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset ;\n         climate:PAPER_MENTIONS ?teleconnection .\n  ?dataset a climate:ObservationalDataset .\n  ?teleconnection a climate:Teleconnection .\n}"
+  },
+  {
+   "id": "v3_60",
+   "texts": {
+    "en": "Which ten papers that mention Taiwan conduct experiments on the largest numbers of distinct observational datasets, and what are their titles, identifiers, and dataset counts?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?title ?paperId (COUNT(DISTINCT ?dataset) AS ?datasetCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title ?title ;\n         climate:id ?paperId ;\n         climate:PAPER_MENTIONS ?subdivision ;\n         climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n  ?subdivision a climate:Country_Subdivision ;\n               climate:name \"Taiwan\" .\n  ?dataset a climate:ObservationalDataset .\n}\nGROUP BY ?paper ?title ?paperId\nORDER BY DESC(?datasetCount)\nLIMIT 10"
+  },
+  {
+   "id": "v3_61",
+   "texts": {
+    "en": "Which country subdivisions mentioned by papers that conduct experiments on observational datasets have a northern geographic bound of at least 66.5° N, and what are their names, codes, and northern, southern, eastern, and western geographic bounds?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?subdivisionName ?code ?north ?south ?east ?west\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?subdivision ;\n         climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n  ?dataset a climate:ObservationalDataset .\n  ?subdivision a climate:Country_Subdivision ;\n               climate:name ?subdivisionName ;\n               climate:code ?code ;\n               climate:north ?north ;\n               climate:south ?south ;\n               climate:east ?east ;\n               climate:west ?west .\n  FILTER(xsd:decimal(?north) >= 66.5)\n}"
+  },
+  {
+   "id": "v3_62",
+   "texts": {
+    "en": "What are the titles and identifiers of the paper or papers that mention Alaska and conduct experiments on the greatest number of distinct observational datasets, and what is that number?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?title ?paperId ?datasetCount\nWHERE {\n  {\n    SELECT ?paper (COUNT(DISTINCT ?dataset) AS ?datasetCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?subdivision ;\n             climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?dataset .\n      ?subdivision a climate:Country_Subdivision ;\n                   climate:name \"Alaska\" .\n      ?dataset a climate:ObservationalDataset .\n    }\n    GROUP BY ?paper\n  }\n  {\n    SELECT (MAX(?candidateCount) AS ?maxDatasetCount)\n    WHERE {\n      {\n        SELECT ?candidatePaper (COUNT(DISTINCT ?candidateDataset) AS ?candidateCount)\n        WHERE {\n          ?candidatePaper a climate:Paper ;\n                          climate:PAPER_MENTIONS ?candidateSubdivision ;\n                          climate:PAPER_EXPERIMENTS_ON_OBSERVATIONAL_DATASET ?candidateDataset .\n          ?candidateSubdivision a climate:Country_Subdivision ;\n                                climate:name \"Alaska\" .\n          ?candidateDataset a climate:ObservationalDataset .\n        }\n        GROUP BY ?candidatePaper\n      }\n    }\n  }\n  FILTER(?datasetCount = ?maxDatasetCount)\n  ?paper climate:title ?title ;\n         climate:id ?paperId .\n}"
+  },
+  {
+   "id": "v3_63",
+   "texts": {
+    "en": "Among papers that mention sources producing both ocean mixed-layer thickness defined by sigma-T and mean daily maximum ocean mixed-layer thickness defined by a mixing scheme, which paper–source pair has a source that produces the greatest total number of distinct variables, and what is that number?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\nPREFIX variable: <https://climatepub4kg.github.io/id/Variable/>\n\nSELECT DISTINCT ?paper ?source ?variableCount\nWHERE {\n  ?paper climate:PAPER_MENTIONS ?source .\n  ?source climate:PRODUCES_VARIABLE variable:mlotst ;\n          climate:PRODUCES_VARIABLE variable:omldamax .\n  {\n    SELECT ?source (COUNT(DISTINCT ?producedVariable) AS ?variableCount)\n    WHERE {\n      ?source climate:PRODUCES_VARIABLE ?producedVariable .\n    }\n    GROUP BY ?source\n  }\n}\nORDER BY DESC(?variableCount)\nLIMIT 1"
+  },
+  {
+   "id": "v3_66",
+   "texts": {
+    "en": "How many distinct source types other than AGCM does CNRM-ESM2-1 have in the r0i0p0 ensemble?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\nPREFIX source: <https://climatepub4kg.github.io/id/Source/>\nPREFIX sourceType: <https://climatepub4kg.github.io/id/SourceType/>\n\nSELECT (COUNT(DISTINCT ?sourceType) AS ?sourceTypeCount)\nWHERE {\n  source:CNRM-ESM2-1 climate:PART_OF_ENSEMBLE ?ensemble ;\n                      climate:IS_OF_TYPE ?sourceType .\n  ?ensemble climate:name \"r0i0p0\" .\n  FILTER (?sourceType != sourceType:AGCM)\n}"
+  },
+  {
+   "id": "v3_67",
+   "texts": {
+    "en": "Which papers mention a MIP era and at least two distinct simulation types? Return their identifiers, titles, and numbers of distinct simulation types mentioned, ordered by title in ascending order."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?id ?title ?simulationTypeCount\nWHERE {\n  {\n    SELECT ?paper (COUNT(DISTINCT ?simulationType) AS ?simulationTypeCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?mipEra ;\n             climate:PAPER_MENTIONS ?simulationType .\n      ?mipEra a climate:MIPEra .\n      ?simulationType a climate:SimulationType .\n    }\n    GROUP BY ?paper\n    HAVING (COUNT(DISTINCT ?simulationType) >= 2)\n  }\n  ?paper climate:id ?id ;\n         climate:title ?title .\n}\nORDER BY ?title"
+  },
+  {
+   "id": "v3_68",
+   "texts": {
+    "en": "Among papers that mention both a MIP era and a simulation type, which paper or papers mention the greatest total number of distinct MIP eras and simulation types combined? Return each paper’s identifier, title, and combined count, ordered by title in ascending order."
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?id ?title ?mentionedConceptCount\nWHERE {\n  {\n    SELECT ?paper (COUNT(DISTINCT ?mentionedConcept) AS ?mentionedConceptCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?mipEra ;\n             climate:PAPER_MENTIONS ?simulationType ;\n             climate:PAPER_MENTIONS ?mentionedConcept .\n      ?mipEra a climate:MIPEra .\n      ?simulationType a climate:SimulationType .\n      {\n        ?mentionedConcept a climate:MIPEra .\n      }\n      UNION\n      {\n        ?mentionedConcept a climate:SimulationType .\n      }\n    }\n    GROUP BY ?paper\n  }\n  {\n    SELECT (MAX(?candidateCount) AS ?maximumCount)\n    WHERE {\n      {\n        SELECT ?candidatePaper (COUNT(DISTINCT ?candidateConcept) AS ?candidateCount)\n        WHERE {\n          ?candidatePaper a climate:Paper ;\n                          climate:PAPER_MENTIONS ?candidateEra ;\n                          climate:PAPER_MENTIONS ?candidateSimulationType ;\n                          climate:PAPER_MENTIONS ?candidateConcept .\n          ?candidateEra a climate:MIPEra .\n          ?candidateSimulationType a climate:SimulationType .\n          {\n            ?candidateConcept a climate:MIPEra .\n          }\n          UNION\n          {\n            ?candidateConcept a climate:SimulationType .\n          }\n        }\n        GROUP BY ?candidatePaper\n      }\n    }\n  }\n  FILTER(?mentionedConceptCount = ?maximumCount)\n  ?paper climate:id ?id ;\n         climate:title ?title .\n}\nORDER BY ?title"
+  },
+  {
+   "id": "v3_69",
+   "texts": {
+    "en": "Which project has the greatest number of distinct sources generated by its activities, and what is that number?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?project (COUNT(DISTINCT ?source) AS ?sourceCount)\nWHERE {\n  ?activity cpo:PART_OF_PROJECT ?project .\n  ?source cpo:GENERATED_BY_ACTIVITY ?activity .\n}\nGROUP BY ?project\nORDER BY DESC(?sourceCount) STR(?project)\nLIMIT 1"
+  },
+  {
+   "id": "v3_70",
+   "texts": {
+    "en": "Which teleconnections or countries are mentioned in the paper “Development of the MIROC-ES2L Earth system model and the evaluation of biogeochemical processes and feedbacks”?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?teleconnection ?country\nWHERE {\n  ?paper a climate:Paper ;\n         climate:title \"Development of the MIROC-ES2L Earth system model and the evaluation of biogeochemical processes and feedbacks\" .\n  {\n    ?paper climate:PAPER_MENTIONS ?teleconnection .\n    ?teleconnection a climate:Teleconnection .\n  }\n  UNION\n  {\n    ?paper climate:PAPER_MENTIONS ?country .\n    ?country a climate:Country .\n  }\n}"
+  },
+  {
+   "id": "v3_71",
+   "texts": {
+    "en": "Which regional climate models cover a region in the country where Sendagi is located?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT DISTINCT ?regionalClimateModel\nWHERE {\n  ?sendagi a climate:City ;\n           climate:alternatenames ?alternateNames ;\n           climate:IN_COUNTRY ?country .\n  ?country a climate:Country .\n  ?regionalClimateModel a climate:RCM ;\n                        climate:COVERS_REGION/climate:IN_COUNTRY ?country .\n  FILTER(CONTAINS(LCASE(STR(?alternateNames)), \"sendagi\"))\n}"
+  },
+  {
+   "id": "v3_72",
+   "texts": {
+    "en": "Which 10 papers that mention the country with ISO numeric code 392 have the highest counts of distinct teleconnections mentioned, and what are those counts and the papers’ titles, where available?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?paper (SAMPLE(?paperTitleValue) AS ?paperTitle)\n       (COUNT(DISTINCT ?teleconnection) AS ?teleconnectionCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?country, ?teleconnection .\n  ?country a climate:Country ;\n           climate:isonumeric \"392\" .\n  ?teleconnection a climate:Teleconnection .\n  OPTIONAL { ?paper climate:title ?paperTitleValue . }\n}\nGROUP BY ?paper\nORDER BY DESC(?teleconnectionCount)\nLIMIT 10"
+  },
+  {
+   "id": "v3_73",
+   "texts": {
+    "en": "For each regional climate model that covers both at least one city and at least one country subdivision, how many distinct cities and distinct country subdivisions does it cover?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?rcm ?numberOfCities ?numberOfCountrySubdivisions\nWHERE {\n  {\n    SELECT ?rcm (COUNT(DISTINCT ?city) AS ?numberOfCities)\n    WHERE {\n      ?rcm a cpo:RCM ;\n           cpo:COVERS_REGION ?city .\n      ?city a cpo:City .\n    }\n    GROUP BY ?rcm\n  }\n  {\n    SELECT ?rcm (COUNT(DISTINCT ?countrySubdivision) AS ?numberOfCountrySubdivisions)\n    WHERE {\n      ?rcm a cpo:RCM ;\n           cpo:COVERS_REGION ?countrySubdivision .\n      ?countrySubdivision a cpo:Country_Subdivision .\n    }\n    GROUP BY ?rcm\n  }\n}"
+  },
+  {
+   "id": "v3_74",
+   "texts": {
+    "en": "Which five regional climate models cover the most distinct cities, and how many cities does each cover?"
+   },
+   "gold_sparql": "PREFIX cpo: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?rcm (COUNT(DISTINCT ?city) AS ?numberOfCities)\nWHERE {\n  ?rcm a cpo:RCM ;\n       cpo:COVERS_REGION ?city .\n  ?city a cpo:City .\n}\nGROUP BY ?rcm\nORDER BY DESC(?numberOfCities) ?rcm\nLIMIT 5"
+  },
+  {
+   "id": "v3_75",
+   "texts": {
+    "en": "What are the ten physical features mentioned by the greatest numbers of distinct papers that also mention Japan, and how many such papers mention each feature?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?physicalFeature (COUNT(DISTINCT ?paper) AS ?paperCount)\nWHERE {\n  ?paper a climate:Paper ;\n         climate:PAPER_MENTIONS ?country ;\n         climate:PAPER_MENTIONS ?physicalFeature .\n  ?country a climate:Country ;\n           climate:iso \"JP\" .\n  ?physicalFeature a climate:PhysicalFeature .\n}\nGROUP BY ?physicalFeature\nORDER BY DESC(?paperCount)\nLIMIT 10"
+  },
+  {
+   "id": "v3_76",
+   "texts": {
+    "en": "For each regional climate model that covers at least one city in Japan, how many distinct Japanese cities does it cover?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?regionalClimateModel ?japaneseCityCount\nWHERE {\n  ?regionalClimateModel a climate:RCM .\n  {\n    SELECT ?regionalClimateModel (COUNT(DISTINCT ?city) AS ?japaneseCityCount)\n    WHERE {\n      ?regionalClimateModel climate:COVERS_REGION ?city .\n      ?city a climate:City ;\n            climate:IN_COUNTRY ?country .\n      ?country a climate:Country ;\n               climate:iso \"JP\" .\n    }\n    GROUP BY ?regionalClimateModel\n  }\n}"
+  },
+  {
+   "id": "v3_77",
+   "texts": {
+    "en": "For each country mentioned by at least one paper that also mentions a physical feature, how many distinct such papers mention the country, and how many distinct regional climate models cover at least one city in it?"
+   },
+   "gold_sparql": "PREFIX climate: <https://climatepub4kg.github.io/ontology#>\n\nSELECT ?country ?paperCount\n       (COALESCE(?regionalClimateModelCountRaw, 0) AS ?regionalClimateModelCount)\nWHERE {\n  {\n    SELECT ?country (COUNT(DISTINCT ?paper) AS ?paperCount)\n    WHERE {\n      ?paper a climate:Paper ;\n             climate:PAPER_MENTIONS ?country ;\n             climate:PAPER_MENTIONS ?physicalFeature .\n      ?country a climate:Country .\n      ?physicalFeature a climate:PhysicalFeature .\n    }\n    GROUP BY ?country\n  }\n  OPTIONAL {\n    {\n      SELECT ?country\n             (COUNT(DISTINCT ?regionalClimateModel) AS ?regionalClimateModelCountRaw)\n      WHERE {\n        ?regionalClimateModel a climate:RCM ;\n                              climate:COVERS_REGION ?city .\n        ?city a climate:City ;\n              climate:IN_COUNTRY ?country .\n        ?country a climate:Country .\n      }\n      GROUP BY ?country\n    }\n  }\n}"
+  }
+ ]
+}

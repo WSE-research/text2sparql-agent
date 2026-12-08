@@ -1,3 +1,4 @@
+import re
 import socket
 
 from SPARQLWrapper import SPARQLWrapper, JSON
@@ -43,9 +44,20 @@ def extract_code_blocks(text):
 
 
 def add_missing_prefixes(query: str, prefixes: list):
-    """Prepend every prefix declaration from `prefixes` that the query does not declare itself."""
-    parse_object = parseQuery(query)
-    query_prefixes = [prefix.prefix for prefix in parse_object[0]] if len(parse_object[0]) > 0 else []
+    """Prepend every prefix declaration from `prefixes` that the query does not declare itself.
+
+    A query rdflib cannot parse (e.g. an aggregate without AS, which several
+    endpoints accept) is kept: its declared prefixes are read by a text scan.
+    Raising here once replaced the model's query by the static fallback query.
+    """
+    try:
+        parse_object = parseQuery(query)
+        query_prefixes = [prefix.prefix for prefix in parse_object[0]] if len(parse_object[0]) > 0 else []
+    except Exception:
+        # only query-shaped text is kept; prose still raises (-> fallback)
+        if not re.search(r'(?is)\b(SELECT|ASK|CONSTRUCT|DESCRIBE)\b.*\{', query):
+            raise
+        query_prefixes = re.findall(r'(?i)\bPREFIX\s+([A-Za-z0-9_.-]*)\s*:', query)
     missing = [list(pref.values())[0] for pref in prefixes if list(pref.keys())[0] not in query_prefixes]
     if len(missing) > 0:
         query = '\n'.join(missing) + '\n' + query

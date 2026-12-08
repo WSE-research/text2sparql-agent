@@ -1,0 +1,1520 @@
+{
+ "name": "sib_uniprot",
+ "dataset_id": "urn:kgqa:uniprot",
+ "endpoint": "https://sparql.uniprot.org/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "100_uniprot_organelles_or_plasmids",
+   "texts": {
+    "en": "List the proteins encoded by a gene that is located in an organelle other than the nucleus, or on a plasmid rather than a chromosome. In these cases the gene location is stored with encodedIn properties. Note that if a plasmid has several names, they are listed as multiple rdfs:label properties."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?protein \n    ?plasmidOrOrganelle\n    ?label\nWHERE {\n    ?protein a up:Protein ;\n      up:encodedIn ?plasmidOrOrganelle .\n    OPTIONAL {\n        ?plasmidOrOrganelle rdfs:label ?label .\n    }\n}"
+  },
+  {
+   "id": "101_uniprot_potential_isoforms",
+   "texts": {
+    "en": "List all human UniProtKB entries and their computationaly mapped potential isoforms."
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?entry ?sequence\nWHERE {\n  # We don't want to look into the UniParc graph which will \n  # confuse matters\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n      # we need the UniProt entries that are human\n      ?entry a up:Protein ;\n        up:organism taxon:9606 ;\n      # and we select the computationally mapped sequences\n        up:potentialSequence ?sequence .\n  }\n}"
+  },
+  {
+   "id": "102_uniprot_primary_accession",
+   "texts": {
+    "en": "Extracting an UniProtKB primary accession from our IRIs. Is done with a bit of string manipulation. While UniProt primary accession are unique within UniProtKB they may be reused by accident or itentionally by other data sources. If we provided them as strings (not IRI) and if you used them in a query that way, you might accidentaly retrieve completely wrong records."
+   },
+   "gold_sparql": "PREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?primaryAccession\n  ?protein\nWHERE {\n  ?protein a up:Protein .\n  BIND(substr(str(?protein), strlen(str(uniprotkb:))+1) AS ?primaryAccession)\n}"
+  },
+  {
+   "id": "103_uniprot_proteome_location_of_gene",
+   "texts": {
+    "en": "List UniProtKB proteins with genetic replicon that they are encoded on using the Proteome data."
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n    ?proteomeData\n    ?replicon\n    ?proteome  \nWHERE {\n  # reviewed entries (UniProtKB/Swiss-Prot)\n  ?protein up:reviewed true . \n  # restricted to Human taxid\n  ?protein up:organism taxon:9606 .\n  ?protein up:proteome ?proteomeData .\n  BIND( strbefore( str(?proteomeData), \"#\" ) as ?proteome )\n  BIND( strafter( str(?proteomeData), \"#\" ) as ?replicon )\n}"
+  },
+  {
+   "id": "104_uniprot_recomended_protein_full_name",
+   "texts": {
+    "en": "The recommended protein full names for UniProtKB entries"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein\n  ?fullName\nWHERE {\n  ?protein a up:Protein ;\n           up:recommendedName ?recommendedName .\n  ?recommendedName up:fullName ?fullName .\n}"
+  },
+  {
+   "id": "105_uniprot_recomended_protein_short_name",
+   "texts": {
+    "en": "The recommended protein short names for UniProtKB entries"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein \n  ?fullName\nWHERE {\n  ?protein a up:Protein ;\n           up:recommendedName ?recommendedName .\n  ?recommendedName up:shortName ?fullName .\n}"
+  },
+  {
+   "id": "106_uniprot_reviewed_or_not",
+   "texts": {
+    "en": "List all UniProtKB proteins and if they are reviewed (Swiss-Prot) or unreviewed (TrEMBL)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?reviewed\nWHERE {\n  ?protein a up:Protein . \n  ?protein up:reviewed ?reviewed . \n}"
+  },
+  {
+   "id": "107_uniprot_sequences_and_mark_which_is_cannonical_for_human",
+   "texts": {
+    "en": "List all human UniProtKB entries and their sequences, marking if the sequence listed is the cannonical sequence of the matching entry."
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?entry ?sequence ?isCanonical\nWHERE {\n  # We don't want to look into the UniParc graph which will \n  # confuse matters\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n      # we need the UniProt entries that are human\n      ?entry a up:Protein ;\n\tup:organism taxon:9606 ;\n      \tup:sequence ?sequence .\n      # If the sequence is a \"Simple_Sequence\" it is likely to be the \n      # cannonical sequence\n      OPTIONAL {\n       \t?sequence a up:Simple_Sequence .\n        BIND(true AS ?likelyIsCanonical)\n      }\n      # unless we are dealing with an external isoform\n      # see https://www.uniprot.org/help/canonical_and_isoforms\n      OPTIONAL {\n       \tFILTER(?likelyIsCanonical)\n        ?sequence a up:External_Sequence .\n        BIND(true AS ?isComplicated)\n      }\n      # If it is an external isoform it's id would not match the \n      # entry primary accession. We test that the variable is bound\n      # else an UNDEF might fail the query from working\n      BIND(IF(BOUND(?isComplicated), STRENDS(STR(?entry), STRBEFORE(SUBSTR(STR(?sequence), 34),'-')),?likelyIsCanonical) AS ?isCanonical)\n  }\n}"
+  },
+  {
+   "id": "108_uniprot_signature_match_start_end",
+   "texts": {
+    "en": "List all InterPro member database signature match start and end for a specific UniProtKB protein."
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?protein ?interproMemberDatabaseXref ?matchStart ?matchEnd\nWHERE{\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    VALUES ?protein {<http://purl.uniprot.org/uniprot/P05067>} .\n    ?protein rdfs:seeAlso ?sa .\n  }\n  GRAPH <http://sparql.uniprot.org/uniparc> {\n    ?uniparc up:sequenceFor ?protein ;\n      rdfs:seeAlso ?interproMemberDatabaseXref .\n    ?interproMemberDatabaseXref up:signatureSequenceMatch ?sam .\n    ?sam faldo:begin ?sab ;\n      faldo:end ?sae .\n    ?sab faldo:position ?matchStart ;\n      faldo:reference ?uniparc .\n    ?sae  faldo:position ?matchEnd ;\n      faldo:reference ?uniparc .\n  }\n}"
+  },
+  {
+   "id": "109_uniprot_transporter_in_liver",
+   "texts": {
+    "en": "Find human transporter proteins in reviewed UniProtKB/Swiss-Prot, that are expressed in the liver (Uses Bgee and UBERON)."
+   },
+   "gold_sparql": "PREFIX genex: <http://purl.org/genex#>\nPREFIX lscr: <http://purl.org/lscr#>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\nPREFIX orth: <http://purl.org/net/orth#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX uberon: <http://purl.obolibrary.org/obo/uo#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?rhea\n  ?protein\n  ?anat\nWHERE\n{\n  GRAPH <https://sparql.rhea-db.org/rhea> {\n    ?rhea rh:isTransport true .\n  }\n  ?protein up:annotation ?ann .\n  ?protein up:organism taxon:9606 .\n  ?ann up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n  BIND(uberon:0002107 AS ?anat)\n  SERVICE <https://www.bgee.org/sparql/> {\n    ?seq genex:isExpressedIn ?anat .\n    ?seq lscr:xrefUniprot ?protein .\n    ?seq orth:organism ?organism .\n    ?organism obo:RO_0002162 taxon:9606 .\n  }\n}"
+  },
+  {
+   "id": "10_human_variant_leading_to_transposition_of_tyrosine_to_phenylalanine",
+   "texts": {
+    "en": "Select all human UniProtKB entries with a sequence variant that leads to a tyrosine to phenylalanine substitution"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?annotation ?begin ?text\nWHERE\n{\n        ?protein a up:Protein ;\n            up:organism taxon:9606 ; \n            up:annotation ?annotation .\n        ?annotation a up:Natural_Variant_Annotation ;\n            rdfs:comment ?text ;\n            up:substitution ?substitution ;\n            up:range/faldo:begin\n                [ faldo:position ?begin ;\n                  faldo:reference ?sequence ] .\n        ?sequence rdf:value ?value .\n        BIND (substr(?value, ?begin, 1) as ?original) .\n        FILTER(?original = 'Y' && ?substitution = 'F') .\n}"
+  },
+  {
+   "id": "110_uniprot_unamed_plasmids",
+   "texts": {
+    "en": "Sometimes it is known that a gene encoding a protein UniProtKB is located on a plasmid or an organelle, but the name of the plasmid is unknown."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?protein \n    ?plasmidOrOrganelle\n    ?label\nWHERE {\n    ?protein a up:Protein ;\n      up:encodedIn ?plasmidOrOrganelle .\n    OPTIONAL {\n        ?plasmidOrOrganelle rdfs:label ?label .\n    }\n}"
+  },
+  {
+   "id": "111_uniprot_make_chain_sequence_fasta",
+   "texts": {
+    "en": "Given an UniProt chain identifier, generate the matching sequence as a FASTA"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT (CONCAT('>', ?chainSeqId, '\\n', (SUBSTR(?iupacAA, ?begin, (?end-?begin+1))))  AS ?chainFasta)\nWHERE {\n  BIND(\"PRO_0000268053\" AS ?chainSeqId) \n  BIND(IRI(CONCAT(\"http://purl.uniprot.org/annotation/\", ?chainSeqId)) AS ?annId)\n  ?annId up:range ?range .\n  ?range faldo:begin [ faldo:reference ?reference ; faldo:position ?begin ] ;\n     faldo:end [ faldo:position ?end ] .\n  ?reference rdf:value ?iupacAA .\n}"
+  },
+  {
+   "id": "112_count_human_transporters",
+   "texts": {
+    "en": "Count the number of Human Transporter Proteins"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT  \n  (COUNT(DISTINCT ?protein) AS ?humanTransportEnzymes)\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?protein up:organism taxon:9606 ;\n             up:annotation ?a .\n    ?a a up:Catalytic_Activity_Annotation ;\n      up:catalyticActivity ?ca .\n    ?ca up:catalyzedReaction ?rhea .\n  }\n  GRAPH <https://sparql.rhea-db.org/rhea>{\n  \t?rhea rh:isTransport true .\n  }\n}"
+  },
+  {
+   "id": "113_UniProtKB_Swiss-Prot_entries_annotated_with_CC-CA_Rhea_involving_lipids",
+   "texts": {
+    "en": "UniProtKB/Swiss-Prot entries annotated with CC-CA/Rhea involving lipids"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n# select all pairs (sprot,rhea) where rhea involves a lipid\nPREFIX rh:<http://rdf.rhea-db.org/>\nPREFIX CHEBI:<http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX up:<http://purl.uniprot.org/core/>\nPREFIX uniprotkb:<http://purl.uniprot.org/uniprot/>\n\nSELECT \n  (COUNT(*) as ?cnt) \nWHERE \n{\n  {\n    SELECT ?protein ?rhea \n    WHERE {\n      SERVICE <https://sparql.rhea-db.org/sparql> {\n        SELECT \n          distinct \n           ?rhea \n        WHERE {\n          ?rhea rdfs:subClassOf rh:Reaction .\n          ?rhea rh:status rh:Approved .\n          ?rhea rh:side ?reactionSide .\n          ?reactionSide rh:contains ?participant .\n          ?participant rh:compound ?compound .\n          ?compound rh:chebi ?chebi .\n          ?chebi rdfs:subClassOf+ CHEBI:18059 .\n        }\n      }\n    }\n  }\n  ?protein a up:Protein .\n  ?protein up:reviewed true .\n  ?protein up:annotation ?a .\n  ?a a up:Catalytic_Activity_Annotation .\n  ?a up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n}"
+  },
+  {
+   "id": "114_Number_of_EC_numbers_described_at_protein_domain_and_component_levels",
+   "texts": {
+    "en": "Number of EC numbers described at protein, domain and component levels"
+   },
+   "gold_sparql": "\nPREFIX up:<http://purl.uniprot.org/core/>\nPREFIX ec:<http://purl.uniprot.org/enzyme/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT \n  (count(distinct ?protein) as ?proteinCount)\nWHERE\n{\n  ?protein up:reviewed true .\n  OPTIONAL{?protein up:enzyme ?ecNumber}\n  OPTIONAL{?protein up:domain/up:enzyme ?ecNumber}\n  OPTIONAL{?protein up:component/up:enzyme ?ecNumber}\n  FILTER (BOUND(?ecNumber))\n}\n"
+  },
+  {
+   "id": "115_Number_of_complete_EC_numbers_described_at_protein_level_at_domain_levels_at_component_level",
+   "texts": {
+    "en": "Number of _complete_ EC numbers described at protein level, at domain levels, at component level"
+   },
+   "gold_sparql": "PREFIX up:<http://purl.uniprot.org/core/>\nPREFIX ec:<http://purl.uniprot.org/enzyme/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT \n  (count(distinct ?ecProt) as ?ecNumberInProteinCount)\n  (count(distinct ?ecDomain) as ?ecNumberInDomainCount)\n  (count(distinct ?ecComponent) as ?ecNumberInComponentCount)\nWHERE\n{\n  ?protein up:reviewed true .\n  OPTIONAL {?protein up:enzyme ?ecProt . } .\n  OPTIONAL {?protein up:domain/up:enzyme ?ecDomain . } .\n  OPTIONAL {?protein up:component/up:enzyme ?ecComponent . } .\n}\n"
+  },
+  {
+   "id": "116_biosodafrontend_rabit_mouse_orthologs",
+   "texts": {
+    "en": "Rabbit's proteins encoded by genes that are orthologous to Mouse's HBB-Y gene and their cross reference links to Uniprot"
+   },
+   "gold_sparql": "PREFIX lscr: <http://purl.org/lscr#>\nPREFIX orth: <http://purl.org/net/orth#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?PROTEIN_1 ?PROTEIN_2 ?UNIPROT_XREF_1 ?UNIPROT_XREF_2 WHERE {\n\t?taxon_1 up:commonName 'Mouse' .\n\t?taxon_2 up:commonName 'Rabbit' .\n\tSERVICE <https://sparql.omabrowser.org/sparql/> {\n\t\t?cluster a orth:OrthologsCluster .\n\t\t?cluster orth:hasHomologousMember ?node1 .\n\t\t?cluster orth:hasHomologousMember ?node2 .\n\t\t?node2 orth:hasHomologousMember* ?PROTEIN_2 .\n\t\t?node1 orth:hasHomologousMember* ?PROTEIN_1 .\n\t\t?PROTEIN_1 a orth:Protein .\n\t\t?PROTEIN_1 orth:organism/obo:RO_0002162 ?taxon_1 ;\n\t\t\trdfs:label 'HBB-Y' ;\n\t\t\tlscr:xrefUniprot ?UNIPROT_XREF_1 .\n\t\t?PROTEIN_2 a orth:Protein .\n\t\t?PROTEIN_2 orth:organism/obo:RO_0002162 ?taxon_2 .\n\t\t?PROTEIN_2 lscr:xrefUniprot ?UNIPROT_XREF_2 .\n\t\tFILTER ( ?node1 != ?node2 )\n\t}\n}"
+  },
+  {
+   "id": "117_biosodafrontend_glioblastoma_orthologs_rat",
+   "texts": {
+    "en": "Which are the proteins associated with glioblastoma and the orthologs expressed in the rat brain?"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\nPREFIX orth: <http://purl.org/net/orth#>\nPREFIX sio: <http://semanticscience.org/resource/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX lscr: <http://purl.org/lscr#>\nPREFIX genex: <http://purl.org/genex#>\nSELECT DISTINCT ?protein ?orthologous_protein ?gene ?annotation_text WHERE {\n  {\n  \tSELECT ?protein ?annotation_text WHERE {\n      ?protein a up:Protein ;\n          up:organism taxon:9606 ;\n          up:annotation ?annotation .\n      ?annotation rdfs:comment ?annotation_text .\n      ?annotation a up:Disease_Annotation .\n      FILTER CONTAINS (?annotation_text, \"glioblastoma\")\n    }\n  }\n  SERVICE <https://sparql.omabrowser.org/sparql/> {\n    SELECT ?orthologous_protein ?protein ?gene WHERE {\n    ?protein_OMA a orth:Protein .\n    ?orthologous_protein a orth:Protein .\n    ?cluster a orth:OrthologsCluster .\n    ?cluster orth:hasHomologousMember ?node1 .\n    ?cluster\n    orth:hasHomologousMember ?node2 .\n    ?node2 orth:hasHomologousMember* ?protein_OMA .\n    ?node1 orth:hasHomologousMember* ?orthologous_protein .\n    ?orthologous_protein orth:organism/obo:RO_0002162 taxon:10116 . # rattus norvegicus\n    ?orthologous_protein sio:SIO_010079 ?gene .\n    ?protein_OMA lscr:xrefUniprot ?protein .\n    FILTER(?node1 != ?node2)\n\t\t}\n\t}\n  SERVICE <https://www.bgee.org/sparql/> {\n    ?gene genex:isExpressedIn ?a .\n    ?a rdfs:label \"brain\" .\n    ?gene orth:organism ?s . \n    ?s obo:RO_0002162 taxon:10116.\n\t}\n}"
+  },
+  {
+   "id": "118_biosodafrontend_rat_brain_human_cancer",
+   "texts": {
+    "en": "What are the Homo sapiens genes associated with cancer and their orthologs expressed in the Rattus norvegicus brain?"
+   },
+   "gold_sparql": "PREFIX up:<http://purl.uniprot.org/core/>\nPREFIX taxon:<http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\nPREFIX orth:<http://purl.org/net/orth#>\nPREFIX dcterms:<http://purl.org/dc/terms/>\nPREFIX obo:<http://purl.obolibrary.org/obo/>\nPREFIX lscr:<http://purl.org/lscr#>\nPREFIX genex:<http://purl.org/genex#>\nPREFIX sio: <http://semanticscience.org/resource/>\nSELECT ?gene ?orthologous_protein2 WHERE {\n  {\n    SELECT ?protein1 WHERE {\n      ?protein1 a up:Protein;\n        up:organism/up:scientificName 'Homo sapiens' ;\n        up:annotation ?annotation .\n      ?annotation rdfs:comment ?annotation_text.\n      ?annotation a up:Disease_Annotation .\n      FILTER CONTAINS (?annotation_text, \"cancer\")\n    }\n  }\n  SERVICE <https://sparql.omabrowser.org/sparql/> {\n    SELECT ?orthologous_protein2 ?protein1 ?gene WHERE {\n      ?protein_OMA a orth:Protein .\n      ?orthologous_protein2 a orth:Protein .\n      ?cluster a orth:OrthologsCluster .\n      ?cluster orth:hasHomologousMember ?node1 .\n      ?cluster orth:hasHomologousMember ?node2 .\n      ?node2 orth:hasHomologousMember* ?protein_OMA .\n      ?node1 orth:hasHomologousMember* ?orthologous_protein2 \n      .?orthologous_protein2 orth:organism/obo:RO_0002162/up:scientificName 'Rattus norvegicus' .\n      ?orthologous_protein2 sio:SIO_010079 ?gene .\n      ?protein_OMA lscr:xrefUniprot ?protein1 .\n      FILTER(?node1 != ?node2)\n    }\n  }\n  SERVICE <https://www.bgee.org/sparql/> {\n    ?gene genex:isExpressedIn ?anatEntity .\n    ?anatEntity rdfs:label 'brain' .\n    ?gene orth:organism ?org . \n    ?org obo:RO_0002162 taxon:10116 .\n  }\n}"
+  },
+  {
+   "id": "119_uniref_distinct_ec_in_seed",
+   "texts": {
+    "en": "Distinct Enzymes in UniRef50 seed entries"
+   },
+   "gold_sparql": "PREFIX up:<http://purl.uniprot.org/core/>\nSELECT \n  (COUNT(DISTINCT ?enzyme) AS ?distinctEnzymesInUniRef50Seed)\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniprot>{\n  \t?protein ( up:enzyme | up:domain/up:enzyme | up:component/up:enzyme ) ?enzyme .\n  }\n  GRAPH <http://sparql.uniprot.org/uniref>{\n    ?protein up:seedFor ?cluster .\n    ?cluster up:identity 0.5 .\n  }\n}"
+  },
+  {
+   "id": "11_entries_with_transmem_on_cannonical_sequence",
+   "texts": {
+    "en": "Select all UniProtKB entries with annotated transmembrane regions and the regions' begin and end coordinates on the canonical sequence"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?begin ?end\nWHERE \n{\n\t?protein a up:Protein .\n\t?protein up:annotation ?annotation .\n\t?annotation a up:Transmembrane_Annotation .\n\t?annotation up:range ?range .\n\t?range faldo:begin/faldo:position ?begin .\n\t?range faldo:end/faldo:position ?end\n}"
+  },
+  {
+   "id": "120_for_taxon_find_reference_proteomes",
+   "texts": {
+    "en": "For a ncbi taxon identifier as a digit find it's reference proteome(s) if they exist"
+   },
+   "gold_sparql": "\nPREFIX up:<http://purl.uniprot.org/core/>\nPREFIX taxon:<http://purl.uniprot.org/taxonomy/>\n\nSELECT ?taxon ?reference_proteome\nWHERE\n{\n  VALUES (?taxid) {\n    (623) # Shigella flexneri\n    (633) # Yersinia pseudotuberculosis\n  } \n  # Convert the digit to a correct IRI\n  BIND(IRI(CONCAT(STR(taxon:), ?taxid)) AS ?taxon)\n  ?taxon up:scientificName ?taxonName .\n  OPTIONAL {\n    ?reference_proteome a up:Reference_Proteome .\n    ?reference_proteome up:organism ?taxon .\n  }\n}"
+  },
+  {
+   "id": "121_proteins_and_diseases_linked",
+   "texts": {
+    "en": "List all UniProtKB proteins and the diseases are annotated to be related."
+   },
+   "gold_sparql": "\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n\t?protein\n\t?disease\nWHERE {\n\t?protein a up:Protein ;\n    \tup:annotation ?annotation .\n\t?annotation a up:Disease_Annotation ;\n    \tup:disease ?disease .\n\t?disease a up:Disease .\n}"
+  },
+  {
+   "id": "122_enzymes_transporting_lipids_in_reviewed_human",
+   "texts": {
+    "en": "List all UniProtKB SwissProt entries, facilitation the transport of lipids."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  ?protein\n  ?chebi\nWHERE {\n  GRAPH <https://sparql.rhea-db.org/rhea> {\n    ?rhea rh:isTransport true .\n    ?rhea rh:side/rh:contains/rh:compound ?compound .\n    ?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n  }\n  # CHEBI:18059 is the class for all Lipids\n  ?chebi rdfs:subClassOf* CHEBI:18059 .\n \n  \n  # Select human reviewed entries from Swiss-Prot\n  ?protein up:reviewed true ; \n    up:organism taxon:9606 .\n   # Link protein to catalytic activity, then to Rhea reaction\n  ?protein up:annotation ?annotation .\n  ?annotation up:catalyticActivity ?catalytic_activity .\n  ?catalytic_activity up:catalyzedReaction ?rhea .\n}"
+  },
+  {
+   "id": "123_list_EC_numbers_not_linked_to_UniProt_entries",
+   "texts": {
+    "en": "list = EC numbers not linked to UniProt entries"
+   },
+   "gold_sparql": "PREFIX up:<http://purl.uniprot.org/core/>\nPREFIX ec:<http://purl.uniprot.org/enzyme/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  (COUNT(DISTINCT ?ecNumber) AS ?ecCount)\nWHERE\n{\n  ?ecNumber rdfs:subClassOf up:Enzyme .\n  FILTER (NOT EXISTS {?ecNumber up:obsolete true .} )\n  FILTER (!regex(?ecNumber,'-')) .\n\n  FILTER (NOT EXISTS {\n    ?protein up:enzyme ?ecNumber .\n    ?protein up:reviewed true .\n  })\n  FILTER (NOT EXISTS {\n    ?protein up:domain/up:enzyme ?ecNumber .\n    ?protein up:reviewed true .\n  })\n  FILTER (NOT EXISTS {\n    ?protein up:reviewed true .\n    ?protein up:component/up:enzyme ?ecNumber .\n  })\n}\n"
+  },
+  {
+   "id": "124_list_protein_components_ec",
+   "texts": {
+    "en": "list = protein - components -ec"
+   },
+   "gold_sparql": "\nPREFIX up:<http://purl.uniprot.org/core/>\nPREFIX ec:<http://purl.uniprot.org/enzyme/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\nSELECT\n  DISTINCT\n    ?enzyme\nWHERE\n{\n  ?protein up:reviewed true .\n  ?protein up:mnemonic ?mnemonic .\n  ?protein up:domain ?domain .\n  ?domain up:enzyme ?enzyme .\n}\n"
+  },
+  {
+   "id": "125_CORDIS_EURIO_cited_project_results_in_uniprot",
+   "texts": {
+    "en": "Use the CORDIS EURIO Knowledge Graph in combination with UniProt to find the count of outputs(DOIs) of their funded projects cited in UniProt."
+   },
+   "gold_sparql": "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX eurio: <http://data.europa.eu/s66#> \nPREFIX patent: <http://purl.uniprot.org/EPO/>\nPREFIX pubmed: <http://purl.uniprot.org/pubmed/>\nSELECT \n  (IRI(CONCAT('https://cordis.europa.eu/project/id/', SAMPLE(?identifier))) AS ?id)\n  (SAMPLE(?project_title) AS ?project_titles)\n  (COUNT(DISTINCT ?doi_string) AS ?doisInSwissProt)\n  (COUNT(DISTINCT ?protein) AS ?entriesInSwissProt)\nWHERE { \n  SERVICE <https://cordis.europa.eu/datalab/sparql> {\n  \t?project a eurio:Project ;\n            eurio:identifier ?identifier ;\n  \t\teurio:title ?project_title ;\n  \t \teurio:hasResult ?result .\n  \t?result eurio:doi ?doi .\n  }\n  #EURIO use literals of type xsd:anyURI to represent DOIs \n  #without the leading doi: indicator\n  BIND(CONCAT(\"doi:\", STR(?doi)) AS ?doi_string)\n  ?citation a up:Journal_Citation ;\n     dcterms:identifier ?doi_string .\n  ?protein up:citation ?citation . \n  BIND(xsd:int(?identifier) AS ?intid)\n} GROUP BY ?project ORDER BY DESC(?intid)"
+  },
+  {
+   "id": "126_count_venom_related_proteins",
+   "texts": {
+    "en": "Count the number of entries that are annotated to be related to venomous activity in selected taxonomic groups"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up:  <http://purl.uniprot.org/core/>\nPREFIX location: <http://purl.uniprot.org/locations/>\nSELECT\n  (COUNT(DISTINCT ?protein) AS ?proteins)\n  ?grouping\n  ?groupingScientificName\nWHERE\n{\n  VALUES ?grouping {\n    taxon:6103 #sea anemones\n    taxon:8570 #snakes\n    taxon:6855 #scorpions\n    taxon:6893 #Araneae\n    taxon:50557 #Insecta\n    taxon:37797 #Conoidea\n  }\n  ?grouping up:scientificName ?groupingScientificName .\n  ?taxon rdfs:subClassOf ?grouping.\n  ?protein up:organism ?taxon .\n  {\n    ?protein up:annotation ?tsa .\n    ?tsa a up:Tissue_Specificity_Annotation ;\n           rdfs:comment ?tsac .\n     FILTER(REGEX(?tsac, 'venom', 'i'))\n  } UNION {\n   ?protein up:annotation ?scla .\n   # location:177 is nematocyst\n   ?scla a up:Subcellular_Location_Annotation ;\n          up:locatedIn/up:cellularComponent location:177 .\n  }\n}\nGROUP BY ?grouping ?groupingScientificName\nORDER BY ?proteins"
+  },
+  {
+   "id": "127_uniprot_human_reviewed_to_chebi",
+   "texts": {
+    "en": "UniProt entries use ChEBI in the following annotations: Ligands, Cofactors and Enzymatic Activity. This query shows how these can all be retrieved in one go, to make a UniProt to ChEBI mapping. The example query is made smaller by retrieving only human entries in Swiss-Prot."
+   },
+   "gold_sparql": "PREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT\n\t(SUBSTR(STR(?protein), STRLEN(STR(uniprotkb:))+1) AS ?proteinAc)\n\t(GROUP_CONCAT(DISTINCT ?chebiId; separator=',') AS ?chebis)\nWHERE {\n\t?protein up:reviewed true ;\n\tup:organism taxon:9606 .\n\t{\n\t\t?protein up:annotation ?ligandAnnotation .\n\t\t?ligandAnnotation up:ligand/rdfs:subClassOf ?chebi\n\t} UNION {\n\t\t?protein up:annotation ?cofactorAnnotation .\n\t\t?cofactorAnnotation up:cofactor ?chebi .\n\t} UNION {\n\t\t?protein up:annotation ?catalyticActivityAnnotation .\n\t\t?catalyticActivityAnnotation a up:Catalytic_Activity_Annotation ;\n\t\t\tup:catalyticActivity ?catalyticActivity .\n\t\t?catalyticActivity up:catalyzedReaction ?rhea .\n\t\t?rhea rh:side/rh:contains/rh:compound ?compound .\n\t\t?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n\t}\n\tGRAPH <http://sparql.uniprot.org/chebi> {\n\t\t?chebi a owl:Class .\n\t}\n\tBIND((CONCAT('chebi:',SUBSTR(STR(?chebi), STRLEN(STR(CHEBI:))+1))) AS ?chebiId)\n} GROUP BY ?protein"
+  },
+  {
+   "id": "128_distinct_rhea_in_different_taxons_grouped_by_eco",
+   "texts": {
+    "en": "Count of unique Rhea reactions/Evidence code pairs annotated in different taxa in Swiss-Prot"
+   },
+   "gold_sparql": "\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT\n  (COUNT(DISTINCT ?rhea) as ?uniqueRheaCount)\n  ?taxon\n  ?taxonName\n  ?eco\nWHERE\n{\n   #Select taxa\n   VALUES (?taxon)\n   {\n     (taxon:9606)  # Homo sapiens\n     (taxon:7742)  # Vertebrata\n     (taxon:33208) # Metazoa\n     (taxon:33090) # Viridiplantae\n     (taxon:4751)  # Fungi\n     (taxon:2)     # Bacteria\n     (taxon:2157)  # Archaea\n     (taxon:10239) # Viruses\n   }\n  ?taxon up:scientificName ?taxonName .\n  GRAPH <http://sparql.uniprot.org/taxonomy>{\n     ?subc rdfs:subClassOf ?taxon .\n   }\n  GRAPH <http://sparql.uniprot.org/uniprot>{\n    {\n      ?protein up:organism ?subc .\n    } UNION {\n      # Only useful in the Homo sapiens case\n      ?protein up:organism ?taxon .\n    }\n    ?protein up:reviewed true .\n    ?protein up:annotation ?annot .\n    ?annot up:catalyticActivity ?caa .\n    ?caa up:catalyzedReaction ?rhea .\n    [] rdf:subject ?annot ;\n       rdf:object ?caa ;\n       up:attribution/up:evidence ?eco\n  }\n}\nGROUP BY ?taxon ?taxonName ?eco\nORDER BY ?taxonName ?eco"
+  },
+  {
+   "id": "129_taxon_rhea_annotation_count",
+   "texts": {
+    "en": "List Taxa Identifiers and the number of annotated Rhea reactions in each that have experimental evidence."
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX ECO: <http://purl.obolibrary.org/obo/ECO_>\nPREFIX up: <http://purl.uniprot.org/core/>\nSELECT \n\t?taxon\n\t(COUNT(?rhea) AS ?experimentalRheaAnnotated)\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?protein up:organism ?taxon ;\n             up:annotation ?catalyticActivityAnnotation .\n\t?catalyticActivityAnnotation up:catalyticActivity ?catalyticActivity .\n    ?catalyticActivity up:catalyzedReaction ?rhea .\n    [] rdf:subject ?catalyticActivityAnnotation ; \n       rdf:object ?catalyticActivity ; \n       up:attribution ?attr .\n    ?attr up:evidence ECO:0000269 .\n  }\n} GROUP BY ?taxon"
+  },
+  {
+   "id": "12_entries_integrated_on_date",
+   "texts": {
+    "en": "Select all UniProtKB entries that were integrated on the 30th of November 2010"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?protein\nWHERE\n{\n\t?protein a up:Protein . \n\t?protein up:created '2010-11-30'^^xsd:date\n}"
+  },
+  {
+   "id": "130_taxon_any_rhea_annotation_count",
+   "texts": {
+    "en": "List Taxa Identifiers and the number of annotated Rhea reactions for each"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\nSELECT \n  ?taxon\n  (COUNT(?rhea) AS ?rheaAnnotated)\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?protein up:organism ?taxon ;\n             up:annotation ?catalyticActivityAnnotation .\n    ?catalyticActivityAnnotation up:catalyticActivity ?catalyticActivity .\n    ?catalyticActivity up:catalyzedReaction ?rhea .\n  }\n} GROUP BY ?taxon"
+  },
+  {
+   "id": "131_count_panther_experimental_rhea",
+   "texts": {
+    "en": "Count the number of PANTHER families that have an experimentally confirmed catalytic activity"
+   },
+   "gold_sparql": "PREFIX ECO: <http://purl.obolibrary.org/obo/ECO_>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up:  <http://purl.uniprot.org/core/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  (COUNT(DISTINCT ?pantherFamily) AS ?pantherFamiliesWithExperimentalCatalyticActivity)\nWHERE {\n  # Protein has a catalytic activity annotation with a Rhea reaction\n  ?protein up:annotation ?ann .\n  ?ann up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n\n  # The catalyticActivity statement has experimental evidence and a citation\n  ?reif rdf:subject   ?ann ;\n        rdf:predicate up:catalyticActivity ;\n        rdf:object    ?ca ;\n        up:attribution ?attr .\n  ?attr up:evidence ECO:0000269 .\n\n  # Protein is linked to a PANTHER family cross-reference\n  ?protein rdfs:seeAlso ?pantherFamily .\n  ?pantherFamily up:database <http://purl.uniprot.org/database/PANTHER> .\n}"
+  },
+  {
+   "id": "132_experimental_Rhea_per_PANTHER",
+   "texts": {
+    "en": "Count the number of times a Rhea reaction was experimentally annotated in a PANTHER family"
+   },
+   "gold_sparql": "PREFIX ECO: <http://purl.obolibrary.org/obo/ECO_>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up:  <http://purl.uniprot.org/core/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?pantherFamily\n  (COUNT(?rhea) AS ?experimentalRhea)\nWHERE {\n  # Protein has a catalytic activity annotation with a Rhea reaction\n  ?protein up:annotation ?ann .\n  ?ann up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n\n  # The catalyticActivity statement has experimental evidence and a citation\n  ?reif rdf:subject   ?ann ;\n        rdf:predicate up:catalyticActivity ;\n        rdf:object    ?ca ;\n        up:attribution ?attr .\n  ?attr up:evidence ECO:0000269 .\n\n  # Protein is linked to a PANTHER family cross-reference\n  ?protein rdfs:seeAlso ?pantherFamily .\n  ?pantherFamily up:database <http://purl.uniprot.org/database/PANTHER> .\n} GROUP BY ?pantherFamily ORDER BY DESC(?experimentalRhea)"
+  },
+  {
+   "id": "133_mapping_panther_rhea_uniprot_eco",
+   "texts": {
+    "en": "Generate a mapping table for PANTHER family - Rhea - UniProt Protein - ECO code"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up:  <http://purl.uniprot.org/core/>\nPREFIX rdfs:<http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?pantherFamily\n  ?rhea\n  ?protein\n  ?eco\nWHERE {\n  # Protein has a catalytic activity annotation with a Rhea reaction\n  ?protein up:annotation ?ann .\n  ?ann up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n\n  # The catalyticActivity statement has experimental evidence and a citation\n  ?reif rdf:subject   ?ann ;\n        rdf:predicate up:catalyticActivity ;\n        rdf:object    ?ca ;\n        up:attribution ?attr .\n  ?attr up:evidence ?eco .\n\n  # Protein is linked to a PANTHER family cross-reference\n  ?protein rdfs:seeAlso ?pantherFamily .\n  ?pantherFamily up:database <http://purl.uniprot.org/database/PANTHER> .\n}"
+  },
+  {
+   "id": "135_plazi_proteome",
+   "texts": {
+    "en": "Connect a taxonomic treatment collected by Plazi in their synospecies system. We connect by what is called the dwc:id-ENA property which is encoded as a xsd:string which is the naked identifier of an NCBI taxon concept. Which in UniProt is encoded as an IRI starting with `http://purl.uniprot.org/taxonomy/'. After converting the taxon identifier we can query for Proteomes in UniProt for that taxon."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX trt:   <http://plazi.org/vocab/treatment#>\nPREFIX dwc:   <http://rs.tdwg.org/dwc/terms/>\nPREFIX dwcFP: <http://filteredpush.org/ontologies/oa/dwcFP#>\nSELECT\n  ?proteome \n  ?ncbiTaxon \n  ?treatment\nWHERE \n{\n  {\n    SERVICE <https://lindas.admin.ch/query> {\n      ?tc a dwcFP:TaxonConcept ;\n          dwc:ID-ENA ?ena .\n      ?treatment trt:augmentsTaxonConcept|trt:definesTaxonConcept ?tc ;\n                 dwc:basisOfRecord ?mc .\n      ?mc trt:gbifOccurrenceId ?occ .\n    }\n  }\n  BIND(IRI(CONCAT('http://purl.uniprot.org/taxonomy/', ?ena)) AS ?ncbiTaxon)\n  ?proteome a up:Proteome ;\n            up:organism ?ncbiTaxon \n}"
+  },
+  {
+   "id": "136_self_interacting_reviewed_human_proteins",
+   "texts": {
+    "en": "Find reviewed human proteins that are annotated as self-interacting, i.e. known to form homodimers or homo-oligomers"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  DISTINCT\n    ?protein\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:interaction ?interaction .\n  ?interaction a up:Self_Interaction .\n}"
+  },
+  {
+   "id": "137_interaction_partners_and_evidence_count",
+   "texts": {
+    "en": "Find the interaction partners of human tumor suppressor TP53 (P04637) and the number of experiments supporting each interaction"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\n\nSELECT\n  DISTINCT\n    ?partnerProtein\n    ?experiments\nWHERE {\n  uniprotkb:P04637 up:interaction ?interaction .\n  ?interaction a up:Non_Self_Interaction ;\n    up:participant ?partner ;\n    up:experiments ?experiments .\n  # up:participant identifies the interacting molecule by its IntAct\n  # identifier; owl:sameAs links that identifier back to the UniProt\n  # protein it corresponds to.\n  ?partner owl:sameAs ?partnerProtein .\n  FILTER(?partnerProtein != uniprotkb:P04637)\n}\nORDER BY DESC(?experiments)"
+  },
+  {
+   "id": "138_unique_taxons_having_an_experimental_chebi",
+   "texts": {
+    "en": "Count distinct taxons linked to ChEBI in different ways via experimental annotations in UniProt"
+   },
+   "gold_sparql": "PREFIX ECO: <http://purl.obolibrary.org/obo/ECO_>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX up: <http://purl.uniprot.org/core/>\nSELECT \n  (COUNT(DISTINCT ?taxon) AS ?taxonsLinkedToChebi)\n  (COUNT(DISTINCT ?ligandTaxon) AS ?taxonsLinkedToChebiViaLigand)\n  (COUNT(DISTINCT ?cofactorTaxon) AS ?taxonsLinkedToChebiViaCofactor)\n  (COUNT(DISTINCT ?catalyticTaxon) AS ?taxonsLinkedToChebiViaCatalytic)\nWHERE {\n  {\n    GRAPH <http://sparql.uniprot.org/uniprot> {\n      ?protein up:annotation ?ligandAnnotation .\n      ?ligandAnnotation up:ligand/rdfs:subClassOf ?chebi .\n      ?reif rdf:subject ?protein ; \n            rdf:object ?ligandAnnotation .\n    }\n  } UNION {\n    GRAPH <http://sparql.uniprot.org/uniprot> {\n      ?protein up:annotation ?cofactorAnnotation .\n      ?cofactorAnnotation up:cofactor ?chebi .\n      ?reif rdf:subject ?cofactorAnnotation ; \n            rdf:object ?chebi .\n    }\n  } UNION {\n    GRAPH <http://sparql.uniprot.org/uniprot> {\n      ?protein up:annotation ?catalyticActivityAnnotation .\n      ?catalyticActivityAnnotation a up:Catalytic_Activity_Annotation ;\n                                   up:catalyticActivity ?catalyticActivity .\n      ?catalyticActivity up:catalyzedReaction ?rhea .\n      ?reif rdf:subject ?catalyticActivityAnnotation ; \n            rdf:object ?catalyticActivity .\n    }\n    GRAPH <https://sparql.rhea-db.org/rhea> {\n      ?rhea rh:side/rh:contains/rh:compound ?compound .\n      ?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n    }     \n  }\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?reif up:attribution ?attr .\n    ?attr up:evidence ECO:0000269 .\n    ?protein up:organism ?taxon .\n    BIND(IF(BOUND(?ligandAnnotation),?taxon, ?_) AS ?ligandTaxon)\n    BIND(IF(BOUND(?cofactorAnnotation),?taxon, ?_) AS ?cofactorTaxon)\n    BIND(IF(BOUND(?catalyticActivityAnnotation),?taxon, ?_) AS ?catalyticTaxon)\n  }\n  GRAPH <http://sparql.uniprot.org/chebi> {\n    ?chebi a owl:Class .\n  }\n}"
+  },
+  {
+   "id": "139_glycosylation_sites_on_human_proteins",
+   "texts": {
+    "en": "Find glycosylation sites on reviewed human proteins, together with the modified residue position and the kind of glycosylation (e.g. N-linked, O-linked, C-linked)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?position\n  ?glycosylationType\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Glycosylation_Annotation ;\n    rdfs:comment ?glycosylationType ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?position .\n}"
+  },
+  {
+   "id": "13_entries_added_on_date",
+   "texts": {
+    "en": "Was any UniProtKB entry integrated on the 9th of January 2013"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nASK\nWHERE\n{\n\t?protein a up:Protein .\n\t?protein up:created '2013-01-09'^^xsd:date\n}"
+  },
+  {
+   "id": "140_disulfide_bonds_and_interchain_links",
+   "texts": {
+    "en": "Find the disulfide bonds of human insulin (P01308), the pair of residue positions each one connects, and whether it links two different chains (e.g. the A and B chains of mature insulin) rather than two residues within the same chain"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?annotation\n  (GROUP_CONCAT(STR(?position); separator=\"-\") AS ?positions)\n  (SAMPLE(?rawComment) AS ?interchainNote)\nWHERE {\n  uniprotkb:P01308 up:annotation ?annotation .\n  ?annotation a up:Disulfide_Bond_Annotation ;\n    up:range ?range .\n  # Each disulfide bond annotation has one up:range per residue it\n  # connects; a plain xsd:int position must be coerced with STR() before\n  # GROUP_CONCAT can aggregate it.\n  ?range faldo:begin/faldo:position ?position .\n  # Absence of a comment means the bond is intra-chain; a comment\n  # mentioning \"Interchain\" means it links two separate chains.\n  OPTIONAL { ?annotation rdfs:comment ?rawComment }\n}\nGROUP BY ?annotation"
+  },
+  {
+   "id": "141_lipidation_sites_and_lipid_type",
+   "texts": {
+    "en": "Find reviewed human proteins with a covalently attached lipid (e.g. palmitoylation, farnesylation, GPI-anchor) and the residue position and kind of lipid attached"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?position\n  ?lipidationType\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Lipidation_Annotation ;\n    rdfs:comment ?lipidationType ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?position .\n}"
+  },
+  {
+   "id": "142_cross_linked_residues",
+   "texts": {
+    "en": "Find reviewed human proteins with a cross-linked residue (e.g. a glycyl lysine isopeptide bond formed by ubiquitin or SUMO conjugation) and the residue position and nature of the cross-link"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?position\n  ?crossLinkType\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Cross-link_Annotation ;\n    rdfs:comment ?crossLinkType ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?position .\n}"
+  },
+  {
+   "id": "143_protein_function_description",
+   "texts": {
+    "en": "Retrieve the free-text function description of human tumor suppressor TP53 (P04637), as distinct from its more specific catalytic-activity, disease, or subunit annotations"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?functionText\nWHERE {\n  uniprotkb:P04637 up:annotation ?annotation .\n  ?annotation a up:Function_Annotation ;\n    rdfs:comment ?functionText .\n}"
+  },
+  {
+   "id": "144_mature_chain_after_signal_peptide_cleavage",
+   "texts": {
+    "en": "Find reviewed human secreted proteins where the mature chain begins immediately after the signal peptide is cleaved off"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?signalPeptideEnd\n  ?chainName\n  ?chainBegin\n  ?chainEnd\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?signalPeptideAnnotation , ?chainAnnotation .\n  ?signalPeptideAnnotation a up:Signal_Peptide_Annotation ;\n    up:range ?signalPeptideRange .\n  ?signalPeptideRange faldo:end/faldo:position ?signalPeptideEnd .\n  ?chainAnnotation a up:Chain_Annotation ;\n    up:range ?chainRange .\n  OPTIONAL { ?chainAnnotation rdfs:comment ?chainName }\n  ?chainRange faldo:begin/faldo:position ?chainBegin ;\n    faldo:end/faldo:position ?chainEnd .\n  FILTER(?chainBegin = ?signalPeptideEnd + 1)\n}"
+  },
+  {
+   "id": "145_mitochondrial_transit_peptides",
+   "texts": {
+    "en": "Find reviewed human proteins with a transit peptide targeting them to the mitochondrion, and the extent of that transit peptide"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?destination\n  ?begin\n  ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Transit_Peptide_Annotation ;\n    rdfs:comment ?destination ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n  FILTER(CONTAINS(?destination, \"Mitochondrion\"))\n}"
+  },
+  {
+   "id": "146_propeptide_regions_removed_during_maturation",
+   "texts": {
+    "en": "Find propeptide regions of reviewed human proteins that are removed during protein maturation, with their extent"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?protein ?description ?begin ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Propeptide_Annotation ;\n    up:range ?range .\n  OPTIONAL { ?annotation rdfs:comment ?description }\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}"
+  },
+  {
+   "id": "147_enzymes_with_kinetic_parameters",
+   "texts": {
+    "en": "Find reviewed enzymes with reported kinetic parameters (Michaelis-Menten constant Km and/or maximal velocity Vmax) and their reported values"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?km ?vmax\nWHERE {\n  ?protein a up:Protein ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Kinetics_Annotation .\n  OPTIONAL { ?annotation up:measuredAffinity ?km }\n  OPTIONAL { ?annotation up:measuredActivity ?vmax }\n}"
+  },
+  {
+   "id": "148_optimum_ph_for_enzyme_activity",
+   "texts": {
+    "en": "Find the optimum pH reported for the activity of reviewed human enzymes"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?protein ?phDependence\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:PH_Dependence_Annotation ;\n    rdfs:comment ?phDependence .\n}"
+  },
+  {
+   "id": "149_optimum_temperature_for_enzyme_activity",
+   "texts": {
+    "en": "Find the optimum temperature or thermostability reported for the activity of reviewed human enzymes"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?temperatureDependence\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Temperature_Dependence_Annotation ;\n    rdfs:comment ?temperatureDependence .\n}"
+  },
+  {
+   "id": "14_make_your_own_triples",
+   "texts": {
+    "en": "Construct new triples of the type 'HumanProtein' from all human UniProtKB entries"
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nCONSTRUCT\n{\n\t?protein a up:HumanProtein .\n}\nWHERE\n{\n\t?protein a up:Protein .\n\t?protein up:organism taxon:9606\n}"
+  },
+  {
+   "id": "150_redox_potential_measurements",
+   "texts": {
+    "en": "Find redox potential (E0) measurements reported for reviewed electron-transport proteins"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?redoxPotential\nWHERE {\n  ?protein a up:Protein ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Redox_Potential_Annotation ;\n    rdfs:comment ?redoxPotential .\n}"
+  },
+  {
+   "id": "151_membrane_orientation_of_subcellular_location",
+   "texts": {
+    "en": "Find reviewed human proteins with a known membrane orientation (e.g. cytoplasmic side vs. lumenal side) for one of their subcellular locations"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?protein\n  ?subcellularLocation\n  ?orientation\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Subcellular_Location_Annotation ;\n    up:locatedIn ?location .\n  ?location up:cellularComponent ?component ;\n    up:orientation ?orientationResource .\n  ?component skos:prefLabel ?subcellularLocation .\n  ?orientationResource skos:prefLabel ?orientation .\n}"
+  },
+  {
+   "id": "152_topology_of_subcellular_location",
+   "texts": {
+    "en": "Find the membrane topology (e.g. peripheral membrane protein, lipid-anchor, multi-pass membrane protein) recorded for a subcellular location of reviewed human proteins"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?protein\n  ?subcellularLocation\n  ?topology\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Subcellular_Location_Annotation ;\n    up:locatedIn ?location .\n  ?location up:cellularComponent ?component ;\n    up:topology ?topologyResource .\n  ?component skos:prefLabel ?subcellularLocation .\n  ?topologyResource skos:prefLabel ?topology .\n}"
+  },
+  {
+   "id": "153_protein_domain_extents",
+   "texts": {
+    "en": "Find the extent (start and end position) of annotated protein domains on reviewed human proteins, using UniProt's own domain model rather than an InterPro/Pfam cross-reference"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?domainName\n  ?begin\n  ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Domain_Extent_Annotation ;\n    rdfs:comment ?domainName ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}"
+  },
+  {
+   "id": "154_zinc_finger_regions",
+   "texts": {
+    "en": "Find zinc finger regions in reviewed human DNA-binding proteins, with the zinc finger type and its extent"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?zincFingerType\n  ?begin\n  ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Zinc_Finger_Annotation ;\n    up:range ?range .\n  OPTIONAL { ?annotation rdfs:comment ?zincFingerType }\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}"
+  },
+  {
+   "id": "155_coiled_coil_regions",
+   "texts": {
+    "en": "Find coiled-coil regions annotated on reviewed human proteins and their extent"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT\n  ?protein\n  ?begin\n  ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Coiled_Coil_Annotation ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}"
+  },
+  {
+   "id": "156_compositionally_biased_regions",
+   "texts": {
+    "en": "Find compositionally-biased (low-complexity) regions annotated on reviewed human proteins, with the kind of bias and its extent"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?bias\n  ?begin\n  ?end\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a up:Compositional_Bias_Annotation ;\n    up:range ?range .\n  OPTIONAL { ?annotation rdfs:comment ?bias }\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}"
+  },
+  {
+   "id": "157_polymorphisms_reported_for_a_protein",
+   "texts": {
+    "en": "Find polymorphisms reported for proteins, i.e. population sequence variation described as such rather than as a disease-causing natural variant"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?polymorphism\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?annotation .\n  ?annotation a up:Polymorphism_Annotation ;\n    rdfs:comment ?polymorphism .\n}"
+  },
+  {
+   "id": "158_citation_scope_via_citation_statement",
+   "texts": {
+    "en": "Find the citations attached to human insulin (P01308) and, for each one, the scope of what it was cited for (e.g. which disease variant, which sequence region, or which experiment it documents). UniProt records the plain triple up:citation for direct traversal, and separately reifies that same triple as an up:Citation_Statement to attach the citation's scope to the specific citation relationship rather than to the citation itself, since one citation can support several different claims about the same protein"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT\n  DISTINCT\n    ?citation\n    ?scope\nWHERE {\n  ?statement a up:Citation_Statement ;\n    rdf:subject uniprotkb:P01308 ;\n    rdf:predicate up:citation ;\n    rdf:object ?citation ;\n    up:scope ?scope .\n}"
+  },
+  {
+   "id": "159_excluded_proteomes_and_reason",
+   "texts": {
+    "en": "Find proteomes that have been excluded from UniProtKB and the reason they were excluded (e.g. contaminated, derived from metagenome, unverified source organism)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?proteome\n  ?exclusionReason\nWHERE {\n  ?proteome a up:Excluded_Proteome ;\n    up:exclusionReason ?exclusionReason .\n}"
+  },
+  {
+   "id": "160_non_reference_proteomes_and_strain",
+   "texts": {
+    "en": "Find non-reference proteomes and the organism and strain they were sequenced from"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?proteome ?organism ?strain\nWHERE {\n  ?proteome a up:Non_Reference_Proteome ;\n    up:organism ?organism .\n  OPTIONAL { ?proteome up:strain ?strain }\n}"
+  },
+  {
+   "id": "161_taxa_sharing_a_rank",
+   "texts": {
+    "en": "List all taxa in UniProt's taxonomy that have the taxonomic rank \"genus\", using the up:Rank resource rather than matching on a rank name string"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?taxon ?scientificName\nWHERE {\n  ?taxon up:rank up:Taxonomic_Rank_Genus ;\n    up:scientificName ?scientificName .\n}"
+  },
+  {
+   "id": "162_common_taxon_of_a_uniref_cluster",
+   "texts": {
+    "en": "Find the common taxon (the lowest taxon shared by all members) of the UniRef100 cluster that human TP53 (P04637) belongs to, and how many sequences that cluster groups together. up:commonTaxon is precomputed per UniRef cluster from its actual members, not a general-purpose lowest-common-ancestor function over two arbitrary organisms"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniref: <http://purl.uniprot.org/uniref/>\n\nSELECT ?cluster (COUNT(?member) AS ?memberCount) (SAMPLE(?rawCommonTaxonName) AS ?commonTaxonName)\nWHERE {\n  BIND(uniref:UniRef100_P04637 AS ?cluster)\n  ?cluster up:member ?member ;\n    up:commonTaxon ?commonTaxon .\n  ?commonTaxon up:scientificName ?rawCommonTaxonName .\n}\nGROUP BY ?cluster"
+  },
+  {
+   "id": "163_canonical_isoform_does_not_need_to_be_dash_1",
+   "texts": {
+    "en": "Find reviewed proteins whose canonical isoform does not end in -1, ordered by the highest isoform number used as the canonical sequence. UniProt's up:sequence points to whichever isoform was chosen as canonical, which is not always isoform -1"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT\n  ?protein\n  (?sequence AS ?canonicalIsoform)\n  ?isoformCount\nWHERE\n{\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?protein up:reviewed true .\n    ?protein up:sequence ?sequence .\n    ?sequence a up:Simple_Sequence .\n    OPTIONAL {\n      ?sequence a up:External_Sequence .\n      BIND(true AS ?isExternalSequence)\n      BIND(SUBSTR(STR(?protein), STRLEN(STR(uniprotkb:))) AS ?proteinAc)\n      FILTER(CONTAINS(STR(?sequence), ?proteinAc))\n    }\n    FILTER(?isExternalSequence || !BOUND(?isExternalSequence))\n  }\n  BIND(xsd:int(STRAFTER(STR(?sequence), \"-\")) AS ?isoformCount)\n} ORDER BY DESC(?isoformCount)"
+  },
+  {
+   "id": "164_batch_go_annotations_from_mnemonics",
+   "texts": {
+    "en": "Given a batch of UniProt mnemonic identifiers (Entry Names, e.g. MTMR1_HUMAN) rather than accessions, resolve each to its protein and retrieve its GO annotations in one query. This is the classic biomaRt batch-lookup pattern where a SPARQL VALUES clause replaces getBM(), and unlike biomaRt it naturally returns one row per (protein, GO term) pair instead of dropping or truncating the one-to-many result"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX GO: <http://purl.obolibrary.org/obo/GO_>\n\nSELECT ?mnemonic ?protein ?goTerm ?goLabel\nWHERE {\n  VALUES ?mnemonic { \"MTMR1_HUMAN\" \"P53_HUMAN\" \"INS_HUMAN\" }\n  ?protein up:mnemonic ?mnemonic ;\n    up:classifiedWith ?goTerm .\n  ?goTerm rdfs:label ?goLabel .\n  FILTER(STRSTARTS(STR(?goTerm), STR(GO:)))\n}"
+  },
+  {
+   "id": "165_reviewed_proteins_for_a_go_term",
+   "texts": {
+    "en": "Given a GO term, find all reviewed human proteins annotated with it. This is the reverse direction of retrieving GO terms for a protein, matching the classic BioMart workflow of building an enrichment-analysis candidate or background gene set from a GO id filter"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX GO: <http://purl.obolibrary.org/obo/GO_>\n\nSELECT ?protein\nWHERE {\n  # GO:0006915 is \"apoptotic process\"\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:classifiedWith GO:0006915 .\n}"
+  },
+  {
+   "id": "166_batch_annotate_gene_list",
+   "texts": {
+    "en": "Given a batch list of UniProt accessions, retrieve one row per entry with its recommended protein name, function description, and reviewed status in a single query. This is the classic 'annotate my differential-expression gene list' BioMart workflow (attributes=c(\\\"name\\\",\\\"description\\\",\\\"reviewed\\\") in one getBM() call)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT\n  ?protein\n  ?recommendedName\n  (GROUP_CONCAT(?function; separator='\\n') AS ?functions) ?reviewed\nWHERE {\n  VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n  ?protein up:reviewed ?reviewed .\n  OPTIONAL {\n    ?protein up:recommendedName ?name .\n  }\n  OPTIONAL {\n    FILTER(!BOUND(?name))\n    ?protein up:submittedName ?name .\n  }\n  ?name up:fullName ?recommendedName .\n  OPTIONAL {\n    ?protein up:annotation ?functionAnnotation .\n    ?functionAnnotation a up:Function_Annotation ;\n      rdfs:comment ?function .\n  }\n} GROUP BY ?protein ?recommendedName ?reviewed"
+  },
+  {
+   "id": "167_batch_uniprot_entry_sequences_retrieval",
+   "texts": {
+    "en": "Given a batch list of UniProt accessions, retrieve the amino acid sequence for each in a single query, matching BioMart's classic bulk \"peptide\" attribute pull"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT\n  ?protein\n  ?sequence\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniparc> {\n    VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n    ?uniparc up:sequenceFor ?protein .\n    ?uniparc rdf:value ?sequence .\n  }\n}"
+  },
+  {
+   "id": "168_batch_ensembl_transcript_cross_references",
+   "texts": {
+    "en": "Given a batch of UniProt accessions, map each to its cross-referenced Ensembl transcript(s) in one query. This relationship is one-to-many (a protein can have several Ensembl transcripts), which is a recurring biomaRt pain point since getBM() is reported to drop or omit rows for it -- with SPARQL, a one-to-many mapping simply produces more result rows"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT ?protein ?ensemblTranscript\nWHERE {\n  VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n  ?protein rdfs:seeAlso ?ensemblTranscript .\n  ?ensemblTranscript up:database <http://purl.uniprot.org/database/Ensembl> .\n}"
+  },
+  {
+   "id": "169_batch_kegg_cross_references",
+   "texts": {
+    "en": "Given a batch of UniProt accessions, retrieve each one's KEGG gene cross-reference in a single query. Note: if building metabolic pathways we recommend looking at how Rhea is used in UniProt."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT\n  ?protein\n  ?keggGene\nWHERE {\n  VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n  ?protein rdfs:seeAlso ?keggGene .\n  ?keggGene up:database <http://purl.uniprot.org/database/KEGG> .\n}"
+  },
+  {
+   "id": "170_batch_ensembl_gene_and_protein_ids",
+   "texts": {
+    "en": "Given a batch of UniProt accessions, resolve each to its Ensembl gene ID and Ensembl protein ID in one query. UniProt's rdfs:seeAlso cross-reference to Ensembl only reaches the transcript level directly; the transcript resource itself links on to the gene it was transcribed from (up:transcribedFrom, an ENSG id) and the protein it was translated to (up:translatedTo, an ENSP id), so no federation with an external Ensembl endpoint is needed to reach gene-level identifiers. Similar pattern appears for the other Ensembl like databases such as EnsemblBacteria"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT\n  ?protein\n  ?ensemblTranscript\n  ?ensemblGene\n  ?ensemblProtein\nWHERE {\n  VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n  ?protein rdfs:seeAlso ?ensemblTranscript .\n  ?ensemblTranscript up:database <http://purl.uniprot.org/database/Ensembl> ;\n    up:transcribedFrom ?ensemblGene ;\n    up:translatedTo ?ensemblProtein .\n}"
+  },
+  {
+   "id": "171_batch_id_mapping_style_lookup",
+   "texts": {
+    "en": "Given a batch of UniProt accessions, resolve each to its mnemonic entry name, recommended protein name, and organism in one query -- the SPARQL equivalent of the columns (EntryName, ProteinName, Organism) UniProt's own web-based ID mapping/retrieve service returns"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\n\nSELECT\n  ?protein\n  ?mnemonic\n  ?recommendedName\n  ?organismName\nWHERE {\n  VALUES ?protein { uniprotkb:P04637 uniprotkb:P01308 uniprotkb:Q13613 }\n  ?protein up:mnemonic ?mnemonic ;\n    up:organism ?organism .\n   ?protein up:reviewed ?reviewed .\n  OPTIONAL {\n    ?protein up:recommendedName ?name .\n  }\n  OPTIONAL {\n    FILTER(!BOUND(?name))\n    ?protein up:submittedName ?name .\n  }\n  ?name up:fullName ?recommendedName .\n  ?organism up:scientificName ?organismName .\n}"
+  },
+  {
+   "id": "172_reviewed_members_of_a_reference_proteome",
+   "texts": {
+    "en": "For a given taxon (Escherichia coli K12), find its reference proteome and list the reviewed proteins that are members of it. This goes one step further than finding just the proteome resource: a protein's up:proteome value identifies a component (e.g. a chromosome) of a proteome, whose IRI is the proteome's own IRI with a '#' fragment appended. The relation between a component and a proteome is via skos:narrower"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?protein\nWHERE {\n  ?proteome a up:Reference_Proteome ;\n    up:organism taxon:83333 .\n  ?protein up:proteome ?component ;\n    up:reviewed true .\n  ?proteome skos:narrower ?component .\n}"
+  },
+  {
+   "id": "173_batch_ec_number_lookup",
+   "texts": {
+    "en": "Given a batch of Enzyme Commission (EC) numbers, list the reviewed UniProt entries classified with each one, in a single query. A protein can be linked to an EC number three different ways: directly (up:enzyme), through a catalytic activity annotation's Rhea-linked enzyme classification (up:catalyticActivity/up:enzymeClass), or as a plain string in a structured protein name (up:ecName) -- the ?mappedVia column states which"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX enzyme: <http://purl.uniprot.org/enzyme/>\n\nSELECT ?ec ?protein ?mappedVia\nWHERE {\n  VALUES ?ec { \"1.1.1.1\" \"3.5.1.5\" }\n  BIND(IRI(CONCAT(STR(enzyme:), ?ec)) AS ?ecIRI)\n  {\n    ?protein up:enzyme ?ecIRI .\n    BIND(\"direct enzyme classification (up:enzyme)\" AS ?mappedVia)\n  } UNION {\n    ?protein up:annotation/up:catalyticActivity/up:enzymeClass ?ecIRI .\n    BIND(\"catalytic activity annotation (up:catalyticActivity/up:enzymeClass)\" AS ?mappedVia)\n  } UNION {\n    ?protein up:recommendedName|up:alternativeName ?name .\n    ?name up:ecName ?ec .\n    BIND(\"structured name (up:ecName string)\" AS ?mappedVia)\n  }\n  ?protein up:reviewed true .\n}"
+  },
+  {
+   "id": "174_pdb_structures_via_pdbj_federation",
+   "texts": {
+    "en": "Starting from human tumor suppressor TP53 (P04637), federate live with PDBj/RDF Portal's wwPDB RDF to list the extended, versioned wwPDB identifier (e.g. pdb_00002bq0, not the legacy 4-character code) of every PDB entry that has been experimentally solved for it. This goes through PDBj's own pdbo:link_to_uniprot cross-reference rather than UniProt's local rdfs:seeAlso/database cross-reference, so it is a genuine two-endpoint federated query, not a locally-built PDB identifier"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX pdbo: <http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?extendedPdbId\n  #?pdb\nWHERE {\n  BIND(uniprotkb:P04637 AS ?protein)\n  # Compare with cross-reference stored in UniProtKB\n  #?protein rdfs:seeAlso ?pdb .\n  #?pdb up:database <http://purl.uniprot.org/database/wwPDB>\n  SERVICE <https://rdfportal.org/pdb/sparql> {\n    ?structRef pdbo:link_to_uniprot ?protein .\n    ?pdbEntry pdbo:has_struct_refCategory/pdbo:has_struct_ref ?structRef .\n    # Entries carry both their legacy 4-character code and the newer,\n    # extended/versioned wwPDB identifier as skos:altLabel; the extended\n    # one is the only one starting with \"pdb_\".\n    ?pdbEntry skos:altLabel ?extendedPdbId .\n    FILTER(STRSTARTS(?extendedPdbId, \"pdb_\"))\n  }\n}"
+  },
+  {
+   "id": "175_uniprot_identity_of_a_pdb_entry_via_pdbj",
+   "texts": {
+    "en": "Starting from PDB entry pdb_00002bq0 (the extended, versioned wwPDB identifier for legacy entry 2BQ0), federate live with PDBj/RDF Portal's wwPDB RDF to retrieve the recommended or submitted protein name and organism of the UniProt entity it was solved from -- the reverse direction of resolving a protein to its PDB structures"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX pdbo: <http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?protein\n  ?recommendedName\n  ?organismName\nWHERE {\n  SERVICE <https://rdfportal.org/pdb/sparql> {\n    # The extended, versioned wwPDB identifier is recorded as a\n    # skos:altLabel on the entry, alongside its legacy 4-character code.\n    ?pdbEntry skos:altLabel \"pdb_00002bq0\" .\n    ?pdbEntry pdbo:has_struct_refCategory/pdbo:has_struct_ref ?structRef .\n    ?structRef pdbo:link_to_uniprot ?protein .\n  }\n\n  ?protein up:organism ?organism .\n  ?organism up:scientificName ?organismName .\n  OPTIONAL {\n    ?protein up:recommendedName  ?name .\n  }\n  OPTIONAL {\n    FILTER(! BOUND(?name))\n    ?protein up:submittedName ?name .\n  }\n  ?name up:fullName ?recommendedName  ;\n}"
+  },
+  {
+   "id": "176_taxon_names_not_unique",
+   "texts": {
+    "en": "Find up:scientificName values that label more than one taxon. The same string can genuinely be reused for unrelated nodes in UniProt's taxonomy: a higher-rank name is sometimes also reused at genus rank (e.g. Acanthocephala, a phylum of thorny-headed worms, is also an insect genus elsewhere in the tree); \"environmental samples\" is a special case, a placeholder reused thousands of times under many different higher taxa for unclassified/metagenomic entries"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?scientificName\n  (COUNT(?taxon) AS ?taxonCount)\n  (GROUP_CONCAT(SUBSTR(STR(?taxon), 34); separator=\",\") AS ?taxonIds)\nWHERE {\n  ?taxon up:scientificName ?scientificName .\n}\nGROUP BY ?scientificName\nHAVING (COUNT(?taxon) > 1)\nORDER BY ?scientificName"
+  },
+  {
+   "id": "177_subcellular_location_go_direct_match",
+   "texts": {
+    "en": "Find UniProt's subcellular-location ontology terms (up:Cellular_Component, the http://purl.uniprot.org/locations/ terms behind section G's per-protein annotations) and the Gene Ontology cellular-component term each one exactly matches, via skos:exactMatch"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?location\n  ?locationName\n  ?go\nWHERE {\n  ?location a up:Cellular_Component ;\n    skos:prefLabel ?locationName ;\n    skos:exactMatch ?go .\n}"
+  },
+  {
+   "id": "178_subcellular_location_go_indirect_match",
+   "texts": {
+    "en": "Find Gene Ontology terms that are a looser match to a UniProt subcellular-location term than the direct skos:exactMatch: GO terms reached from the directly-matched term via rdfs:subClassOf+ (is-a), or via a BFO_0000050 (part_of) owl:Restriction on top of it. GO's own part_of axioms are loaded in the UniProt endpoint as an owl:Restriction blank node (a rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ; owl:someValuesFrom b ] means a is part_of b), so combining a property path with that restriction pattern is what it takes to follow \"is-a-or-part-of\" one more step"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT\n  ?location\n  ?locationName\n  ?directGo\n  ?relatedGo\nWHERE {\n  ?location a up:Cellular_Component ;\n    skos:prefLabel ?locationName ;\n    skos:exactMatch ?directGo .\n  {\n    ?relatedGo rdfs:subClassOf+ ?directGo .\n  } UNION {\n    ?relatedGo rdfs:subClassOf [ a owl:Restriction ;\n                                   owl:onProperty\n                                  obo:BFO_0000050 ;\n                                  owl:someValuesFrom ?directGo\n    ] .\n  }\n}"
+  },
+  {
+   "id": "179_subcellular_location_names",
+   "texts": {
+    "en": "List every term in UniProt's subcellular-location ontology (up:Cellular_Component) with its preferred name and description"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?location\n  ?locationName\n  ?description\nWHERE {\n  ?location a up:Cellular_Component ;\n    skos:prefLabel ?locationName ;\n    rdfs:comment ?description .\n}"
+  },
+  {
+   "id": "17_average_count_to_PDB",
+   "texts": {
+    "en": "Select the average number of cross-references to the PDB database of UniProtKB entries that have at least one cross-reference to the PDB database"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT (AVG(?linksToPdbPerEntry) AS ?avgLinksToPdbPerEntry)\nWHERE\n{\n\tSELECT ?protein (COUNT(DISTINCT ?db) AS ?linksToPdbPerEntry)\n\tWHERE\n\t{\n\t\t?protein a up:Protein .\n\t\t?protein rdfs:seeAlso ?db .\n\t\t?db up:database <http://purl.uniprot.org/database/PDB> .\n\t}\n\tGROUP BY ?protein ORDER BY DESC(?linksToPdbPerEntry)\n}"
+  },
+  {
+   "id": "180_subcellular_location_ancestors",
+   "texts": {
+    "en": "Find every broader subcellular location reachable from a given one (here, Endosome membrane, locations:100). The location hierarchy mixes rdfs:subClassOf (is-a) and up:partOf (part-of) edges, so both have to be chained together - rdfs:subClassOf*/up:partOf+/rdfs:subClassOf* - to reach the full set of ancestors; using only one of the two misses e.g. Endosome (is-a) or Membrane (part-of, then is-a)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  DISTINCT\n    ?ancestor\n    ?ancestorName\nWHERE {\n  GRAPH <http://sparql.uniprot.org/locations> {\n    <http://purl.uniprot.org/locations/100> rdfs:subClassOf*/up:partOf+/rdfs:subClassOf* ?ancestor .\n    ?ancestor skos:prefLabel ?ancestorName .\n  }\n}"
+  },
+  {
+   "id": "181_subcellular_locations_that_are_membranes",
+   "texts": {
+    "en": "Find every subcellular location that is itself a kind of membrane, by reasoning back to locations:162 (\"Membrane\") over the same mixed rdfs:subClassOf/up:partOf hierarchy as #180. Nothing states directly that e.g. Endosome membrane \"is a membrane\" - it has to be derived by following the location hierarchy up to the Membrane term"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT\n  ?location\n  ?locationName\nWHERE {\n  GRAPH <http://sparql.uniprot.org/locations> {\n    ?location rdfs:subClassOf*/up:partOf+/rdfs:subClassOf* <http://purl.uniprot.org/locations/162> ;\n      skos:prefLabel ?locationName .\n  }\n}"
+  },
+  {
+   "id": "182_reviewed_proteins_by_ec_class",
+   "texts": {
+    "en": "Count reviewed proteins classified anywhere under EC class 2.7 (transferases that transfer phosphorus-containing groups, e.g. kinases), matched either directly via up:enzyme or through a catalytic-activity annotation's Rhea-linked enzyme classification. EC subclasses are materialized in UniProt's data, so this is done with a plain rdfs:subClassOf join against the whole 2.7.-.- subtree rather than an rdfs:subClassOf+ transitive path or a STRSTARTS string-prefix filter on the EC IRI"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  (COUNT(DISTINCT ?protein) AS ?count)\nWHERE {\n  ?protein up:reviewed true ;\n    up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?ecNumber .\n  ?ecNumber rdfs:subClassOf <http://purl.uniprot.org/enzyme/2.7.-.->\n}"
+  },
+  {
+   "id": "183_protein_count_by_clade_single_hop",
+   "texts": {
+    "en": "Compare the number of reviewed proteins in two named taxonomic clades (Primates, Rodentia), using a single-hop ?organism rdfs:subClassOf ?clade rather than the transitive rdfs:subClassOf+ or rdfs:subClassOf* form. UniProt's taxonomy is pre-flattened: every taxon carries a direct rdfs:subClassOf edge to every one of its ancestors, not only its immediate parent (verified live: taxon 9606, Homo sapiens, has 30 direct rdfs:subClassOf triples, one per ancestor up to cellular organisms), so a single hop already reaches every member of a clade at any depth and is far cheaper than the transitive path"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?clade\n  ?cladeName\n  (COUNT(DISTINCT ?protein) AS ?proteinCount)\nWHERE {\n  VALUES ?clade { <http://purl.uniprot.org/taxonomy/9443> <http://purl.uniprot.org/taxonomy/9989> }\n  ?clade up:scientificName ?cladeName .\n  ?protein up:reviewed true ;\n    up:organism ?organism .\n  ?organism rdfs:subClassOf ?clade .\n}\nGROUP BY ?clade ?cladeName"
+  },
+  {
+   "id": "184_multiple_annotation_types_via_faldo",
+   "texts": {
+    "en": "Retrieve several different kinds of positional annotation (modified residues, domains, binding sites) together in one query, each one's sequence range resolved through FALDO in the same WHERE clause, instead of writing one query per annotation type. The candidate types are listed with VALUES rather than bound to a variable and checked with FILTER(?annotType IN (...)): live against sparql.uniprot.org, the FILTER(IN) form was slow and unstable (anywhere from 14s to over a minute, sometimes timing out outright), while VALUES consistently answered in a few seconds"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT\n  ?protein\n  ?annotType\n  ?begin\n  ?end\nWHERE {\n  VALUES ?annotType { up:Modified_Residue_Annotation up:Domain_Annotation up:Binding_Site_Annotation }\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:annotation ?annotation .\n  ?annotation a ?annotType ;\n    up:range ?range .\n  ?range faldo:begin/faldo:position ?begin ;\n    faldo:end/faldo:position ?end .\n}\nLIMIT 20"
+  },
+  {
+   "id": "185_proteins_by_keyword_complete_enumeration",
+   "texts": {
+    "en": "Count reviewed proteins classified with the controlled-vocabulary keyword Kinase (keywords:418) via up:classifiedWith. This is the complete route to \"every kinase\": a free-text search over protein names or comments for the word \"kinase\" would miss proteins named with the synonym \"Phosphotransferase\" (keywords:418's own skos:altLabel) instead, while curator-assigned keyword classification catches both consistently"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX keywords: <http://purl.uniprot.org/keywords/>\n\nSELECT\n  (COUNT(DISTINCT ?protein) AS ?count)\nWHERE {\n  ?protein up:reviewed true ;\n    up:classifiedWith keywords:418 .\n}"
+  },
+  {
+   "id": "186_ensembl_gene_biotype_and_location",
+   "texts": {
+    "en": "Given a UniProt protein (human TP53, P04637), federate out to Ensembl's own RDF at RDF Portal to retrieve its gene's biotype and genomic location (begin/end via FALDO). UniProt only holds the Ensembl gene identifier locally (up:transcribedFrom); the gene's own attributes - biotype, genomic coordinates - only exist in Ensembl's RDF, not UniProt's. Note: up:transcribedFrom's object is a *versioned* Ensembl gene IRI (e.g. .../ENSG00000141510.20), but RDF Portal's Ensembl graph identifies the gene by its *unversioned* IRI, so a direct IRI join between the two silently returns nothing; matching via rdfs:seeAlso from the protein (as done here), filtered to the ensembl:EnsemblGene type to exclude transcripts, avoids that mismatch"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX ensembl: <http://rdf.ebi.ac.uk/terms/ensembl/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT\n  ?gene\n  ?biotype\n  ?begin\n  ?end\nWHERE {\n  BIND(<http://purl.uniprot.org/uniprot/P04637> AS ?protein)\n  SERVICE <https://rdfportal.org/ebi/sparql> {\n    ?gene a ensembl:EnsemblGene ;\n      rdfs:seeAlso ?protein ;\n      ensembl:has_biotype ?biotype ;\n      faldo:location ?location .\n    ?location faldo:begin/faldo:position ?begin ;\n      faldo:end/faldo:position ?end .\n  }\n}"
+  },
+  {
+   "id": "187_reactome_pathways_via_ensembl_gene",
+   "texts": {
+    "en": "Given a UniProt protein (human TP53, P04637), list the Reactome pathways it participates in, reached via its Ensembl gene's own rdfs:seeAlso links at RDF Portal. This is a federated alternative to any pathway cross-references UniProt exposes directly: the Ensembl gene resource carries rdfs:seeAlso triples both back to the UniProt protein and out to each Reactome pathway identifier, so matching on the shared gene resource joins the two"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX ensembl: <http://rdf.ebi.ac.uk/terms/ensembl/>\n\nSELECT\n  ?gene\n  ?reactomePathway\nWHERE {\n  BIND(<http://purl.uniprot.org/uniprot/P04637> AS ?protein)\n  SERVICE <https://rdfportal.org/ebi/sparql> {\n    ?gene a ensembl:EnsemblGene ;\n      rdfs:seeAlso ?protein ;\n      rdfs:seeAlso ?reactomePathway .\n    FILTER(STRSTARTS(STR(?reactomePathway), \"http://identifiers.org/reactome/\"))\n  }\n}\nLIMIT 20"
+  },
+  {
+   "id": "188_batch_gene_symbol_to_uniprot_and_ensembl",
+   "texts": {
+    "en": "Given a batch of human gene symbols (TP53, BRCA1, EGFR), resolve each to its Ensembl gene ID and reviewed UniProt accession in one federated query - the closest direct analogue to biomaRt's getBM() across two live SPARQL endpoints instead of one local database. Gene symbols and the Ensembl gene resource itself only exist in Ensembl's own RDF, so the symbol-to-gene match happens inside the SERVICE clause; restricting to human (RO_0002162, in-taxon) avoids matching the same symbol used for orthologous genes in other species, and the up:reviewed true filter (evaluated locally, since ?protein is already bound to a UniProt IRI) keeps one canonical accession per gene rather than every isoform"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX ensembl: <http://rdf.ebi.ac.uk/terms/ensembl/>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\n\nSELECT DISTINCT\n  ?symbol\n  ?ensemblGeneId\n  ?protein\nWHERE {\n  SERVICE <https://rdfportal.org/ebi/sparql> {\n    VALUES ?symbol { \"TP53\" \"BRCA1\" \"EGFR\" }\n    ?gene a ensembl:EnsemblGene ;\n      rdfs:label ?symbol ;\n      dcterms:identifier ?ensemblGeneId ;\n      obo:RO_0002162 <http://identifiers.org/taxonomy/9606> ;\n      rdfs:seeAlso ?protein .\n    FILTER(STRSTARTS(STR(?protein), \"http://purl.uniprot.org/uniprot/\"))\n  }\n  ?protein up:reviewed true .\n}\nORDER BY ?symbol"
+  },
+  {
+   "id": "189_pseudokinases",
+   "texts": {
+    "en": "Find reviewed human pseudokinases: proteins with an annotated protein kinase domain but no annotated kinase (phosphotransferase) catalytic activity at all - a real, well-known biological category (catalytically-dead kinase domains repurposed for scaffolding/allosteric regulation, e.g. Tribbles homologs). The kinase domain itself is a up:Domain_Extent_Annotation whose rdfs:comment names it (\"Protein kinase\", sometimes qualified \"; inactive\" or \"; truncated\")"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?domainComment\nWHERE {\n  ?protein up:reviewed true ;\n    up:organism taxon:9606 ;\n    up:annotation ?domain .\n  ?domain a up:Domain_Extent_Annotation ;\n    rdfs:comment ?domainComment .\n  FILTER(CONTAINS(?domainComment, \"Protein kinase\"))\n  FILTER(NOT EXISTS { ?protein up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?ec .\n       ?ec rdfs:subClassOf <http://purl.uniprot.org/enzyme/2.7.-.->\n  })\n}"
+  },
+  {
+   "id": "18_top_level_ec_classification_group_by_count",
+   "texts": {
+    "en": "Select the number of UniProtKB entries for each of the EC (Enzyme Commission) top level categories"
+   },
+   "gold_sparql": "PREFIX ec: <http://purl.uniprot.org/enzyme/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?ecClass (COUNT(?protein) as ?size)\nWHERE\n{\n    VALUES (?ecClass) {(ec:1.-.-.-) (ec:2.-.-.-) (ec:3.-.-.-) (ec:4.-.-.-) (ec:5.-.-.-) (ec:6.-.-.-) (ec:7.-.-.-)} .\n    ?protein ( up:enzyme | up:domain/up:enzyme | up:component/up:enzyme ) ?enzyme .\n    # Enzyme subclasses are materialized, do not use rdfs:subClassOf+\n    ?enzyme rdfs:subClassOf ?ecClass .\n}\nGROUP BY ?ecClass ORDER BY ?ecClass"
+  },
+  {
+   "id": "190_ion_channels_associated_with_disease",
+   "texts": {
+    "en": "Find reviewed proteins classified with the Ion channel keyword that are also linked to a disease, and name the disease - combining a structural/functional classification with clinical relevance"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX keywords: <http://purl.uniprot.org/keywords/>\n\nSELECT\n  ?protein\n  ?diseaseName\nWHERE {\n  ?protein up:reviewed true ;\n    up:classifiedWith keywords:407 ;\n    up:annotation ?disease .\n  ?disease a up:Disease_Annotation ;\n    up:disease ?d .\n  ?d skos:prefLabel ?diseaseName .\n}"
+  },
+  {
+   "id": "191_calcium_dependent_enzymes_with_binding_site",
+   "texts": {
+    "en": "Find reviewed enzymes that both require Ca(2+) as a cofactor and have an annotated calcium-binding site - two distinct annotation types (a stated cofactor requirement vs. an explicit structural binding-site position) corroborating each other for the same ion. Both sides are matched by the actual ChEBI identity of calcium(2+) (CHEBI:29108), not by name text: up:cofactor points directly at the ChEBI IRI, while a binding site's up:ligand is an instance further typed via rdfs:subClassOf to the ChEBI class"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\n\nSELECT DISTINCT\n  ?protein\nWHERE {\n  BIND(CHEBI:29108 AS ?calcium)\n  ?protein up:reviewed true ;\n    up:enzyme ?ec ;\n    up:annotation ?cofactor ;\n    up:annotation ?binding .\n  ?cofactor a up:Cofactor_Annotation ;\n    up:cofactor ?calcium .\n  ?binding a up:Binding_Site_Annotation ;\n    up:ligand ?ligand .\n  ?ligand rdfs:subClassOf ?calcium .\n}"
+  },
+  {
+   "id": "192_multifunctional_enzymes",
+   "texts": {
+    "en": "Find reviewed multifunctional (multi-catalytic) enzymes: proteins annotated with more than one distinct EC number via up:enzyme or up:catalyticActivity - real biology (e.g. bifunctional enzymes in a biosynthetic pathway, or moonlighting enzymes), not just an EC-number-format curiosity."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  (COUNT(DISTINCT ?ec) AS ?ecCount)\nWHERE {\n  ?protein up:reviewed true ;\n    up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?ec .\n}\nGROUP BY ?protein\nHAVING (COUNT(DISTINCT ?ec) > 1)"
+  },
+  {
+   "id": "193_book_citation_bibliographic_record",
+   "texts": {
+    "en": "Find the full bibliographic record of a book chapter cited as evidence for a protein annotation: title, authors, editors, publisher, place and pages — distinct from the PubMed-ID-focused journal citation example (#19)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT\n  ?protein\n  ?citation\n  ?title\n  (GROUP_CONCAT(DISTINCT ?author; separator=\", \") AS ?authors)\n  (GROUP_CONCAT(DISTINCT ?editor; separator=\", \") AS ?editors)\n  (SAMPLE(?publisher) AS ?onePublisher)\n  (SAMPLE(?place) AS ?onePlace)\n  (SAMPLE(?pages) AS ?onePages)\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?annotation .\n  ?linkToEvidence rdf:object ?annotation ;\n    up:attribution ?attribution .\n  ?attribution up:source ?citation .\n  ?citation a up:Book_Citation ;\n    up:title ?title ;\n    up:author ?author ;\n    up:pages ?pages .\n  OPTIONAL { ?citation up:editor ?editor }\n  OPTIONAL { ?citation up:publisher ?publisher }\n  OPTIONAL { ?citation up:place ?place }\n}\nGROUP BY ?protein ?citation ?title"
+  },
+  {
+   "id": "194_citation_erratum_chain",
+   "texts": {
+    "en": "Find publications that have a published erratum/correction, linking the original citation to its corrigendum"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?citation\n  ?title\n  ?erratum\n  ?erratumTitle\nWHERE {\n  ?citation up:erratum ?erratum ;\n    up:title ?title .\n  ?erratum up:title ?erratumTitle .\n}"
+  },
+  {
+   "id": "195_submission_citation_database",
+   "texts": {
+    "en": "Find proteins backed by a direct-submission citation, and which database (e.g. EMBL/GenBank/DDBJ, PDB) that submission was made to"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT DISTINCT\n  ?protein\n  ?citation\n  ?title\n  ?database\n  ?date\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?annotation .\n  ?linkToEvidence rdf:object ?annotation ;\n    up:attribution ?attribution .\n  ?attribution up:source ?citation .\n  ?citation a up:Submission_Citation ;\n    up:title ?title ;\n    up:submittedTo ?database ;\n    up:date ?date .\n}"
+  },
+  {
+   "id": "196_proteome_related_by_similarity_score",
+   "texts": {
+    "en": "Find the most closely related proteomes and the similarity score behind that relation. The score is not attached directly to the up:relatedProteome triple but to its RDF reification (rdf:Statement with matching rdf:subject/rdf:predicate/rdf:object)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT\n  ?proteome\n  ?related\n  ?score\nWHERE {\n  ?proteome up:relatedProteome ?related .\n  ?statement a rdf:Statement ;\n    rdf:subject ?proteome ;\n    rdf:predicate up:relatedProteome ;\n    rdf:object ?related ;\n    up:relatedProteomeSimilarityScore ?score .\n}\nORDER BY DESC(?score)"
+  },
+  {
+   "id": "197_proteome_panproteome_taxon",
+   "texts": {
+    "en": "Given a strain-level proteome, find the taxon of the pan-proteome (species/strain group) it belongs to. up:panproteomeTaxon points directly at the Taxon"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?proteome\n  ?organismName\n  ?panproteomeTaxon\n  ?panproteomeTaxonName\nWHERE {\n  ?proteome up:organism ?organism ;\n    up:panproteomeTaxon ?panproteomeTaxon .\n  ?organism up:scientificName ?organismName .\n  ?panproteomeTaxon up:scientificName ?panproteomeTaxonName .\n}"
+  },
+  {
+   "id": "198_sequence_integrity_metadata",
+   "texts": {
+    "en": "For reviewed human proteins, get the mass and MD5 checksum recorded on the canonical sequence together with the sequence length recorded on the corresponding UniParc entry — the kind of 'does this sequence match what I have locally' check downstream tooling actually runs"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  ?protein\n  ?mass\n  ?md5Checksum\n  ?length\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:sequence ?sequence .\n  ?sequence up:mass ?mass ;\n    up:md5Checksum ?md5Checksum .\n  ?uniparc up:sequenceFor ?protein ;\n    up:length ?length .\n}"
+  },
+  {
+   "id": "199_cds_sequence_discrepancy_note",
+   "texts": {
+    "en": "Find a protein's cross-referenced CDS/nucleotide entry that disagrees with the reviewed Swiss-Prot sequence, together with the curator's note on why (e.g. different initiation, sequence problems, frameshift) — real curation-quality content, distinct from modeling detail"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?nucleotideEntry\n  ?note\nWHERE {\n  ?protein a up:Protein ;\n    up:reviewed true ;\n    rdfs:seeAlso ?nucleotideEntry .\n  ?nucleotideEntry a up:Nucleotide_Resource ;\n    up:sequenceDiscrepancy ?discrepancy .\n  ?discrepancy rdfs:comment ?note .\n}"
+  },
+  {
+   "id": "19_natural_variants_associated_with_pubmed_id",
+   "texts": {
+    "en": "Find all natural variant annotations if associated via an evidence tag to an article with a PubMed identifier"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?accession\n    ?annotation_acc \n    ?pubmed\nWHERE\n{\n        ?protein a up:Protein ;\n            up:annotation ?annotation .\n        ?annotation a up:Natural_Variant_Annotation .\n        ?linkToEvidence rdf:object ?annotation ;\n                        up:attribution ?attribution .\n        ?attribution up:source ?source .\n        ?source a up:Journal_Citation .\n  BIND(SUBSTR(STR(?protein),33) AS ?accession)\n  BIND(IF(CONTAINS(STR(?annotation), \"#SIP\"), SUBSTR(STR(?annotation),33), SUBSTR(STR(?annotation),36))AS?annotation_acc)\n  BIND(SUBSTR(STR(?source),35) AS ?pubmed)\n}"
+  },
+  {
+   "id": "1_select_all_taxa_used_in_uniprot",
+   "texts": {
+    "en": "Select all taxa from the UniProt taxonomy"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?taxon\nFROM <http://sparql.uniprot.org/taxonomy>\nWHERE\n{\n    ?taxon a up:Taxon .\n}"
+  },
+  {
+   "id": "200_protein_conflicting_external_sequence",
+   "texts": {
+    "en": "Find a protein's conflicting sequence: an alternative translation from a nucleotide entry that another group submitted, which disagrees with UniProt's own reviewed sequence for the same protein"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?externalSequence\n  ?translatedFrom\nWHERE {\n  ?protein a up:Protein ;\n    up:conflictingSequence ?externalSequence .\n  ?externalSequence a up:External_Sequence ;\n    up:translatedFrom ?translatedFrom .\n}"
+  },
+  {
+   "id": "201_isoform_modified_sequence_basis",
+   "texts": {
+    "en": "Find a protein's modified (spliced) isoform sequence, the canonical sequence it is based on, and the alternative-splicing event annotation describing the difference between them"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT\n  ?protein\n  ?modifiedSequence\n  ?canonicalSequence\n  ?modification\n  ?description\nWHERE {\n  ?protein a up:Protein ;\n    up:sequence ?modifiedSequence .\n  ?modifiedSequence a up:Modified_Sequence ;\n    up:basedOn ?canonicalSequence ;\n    up:modification ?modification .\n  ?modification rdfs:comment ?description .\n}"
+  },
+  {
+   "id": "202_uniparc_sequence_cluster_membership",
+   "texts": {
+    "en": "Find which UniRef clusters a specific sequence (identified by its UniParc entry) is a member of, using up:memberOf on the sequence itself. Distinct from the existing UniRef common-taxon example (#162), which starts from the cluster and asks for its up:member sequences — this starts from the sequence and asks which clusters it belongs to"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?uniparc\n  ?cluster\nWHERE {\n  ?uniparc up:sequenceFor <http://purl.uniprot.org/uniprot/P04637> ;\n    up:memberOf ?cluster .\n}"
+  },
+  {
+   "id": "203_cross_reference_url_reconstruction",
+   "texts": {
+    "en": "For proteins cross-referenced to the AbasyAtlas database, reconstruct a working link to the external record by substituting the cross-reference's own identifier into that database's up:urlTemplate — exactly the kind of thing external tooling needs and currently has to hardcode per-database"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?xref\n  ?identifier\n  ?urlTemplate\n  ?constructedUrl\nWHERE {\n  BIND(<http://purl.uniprot.org/database/AbasyAtlas> AS ?database)\n  ?database up:linkIsExplicit true ;\n    up:urlTemplate ?urlTemplate .\n  ?protein a up:Protein ;\n    rdfs:seeAlso ?xref .\n  ?xref up:database ?database .\n  BIND(REPLACE(STR(?xref), \"^.*/\", \"\") AS ?identifier)\n  BIND(IRI(REPLACE(?urlTemplate, \"%u\", ?identifier)) AS ?constructedUrl)\n}"
+  },
+  {
+   "id": "204_taxon_name_variants",
+   "texts": {
+    "en": "Find taxa with recorded name variants beyond their primary scientific name: a taxonomic synonym (an earlier or alternative Latin name for the same taxon) and other recorded name forms such as author citations or authority strings"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?taxon\n  ?name\n  (GROUP_CONCAT(DISTINCT ?syn; separator=\"; \") AS ?synonyms)\n  (GROUP_CONCAT(DISTINCT ?other; separator=\"; \") AS ?otherNames)\nWHERE {\n  ?taxon up:scientificName ?name .\n  OPTIONAL { ?taxon up:synonym ?syn }\n  OPTIONAL { ?taxon up:otherName ?other }\n  FILTER(BOUND(?syn) || BOUND(?other))\n}\nGROUP BY ?taxon ?name"
+  },
+  {
+   "id": "205_taxon_abbreviated_lineage_flag",
+   "texts": {
+    "en": "For human (taxon 9606), list every ancestor taxon in its lineage and whether that taxon is shown in UniProt's abbreviated lineage view (up:partOfLineage), as opposed to the full, non-abbreviated set of ancestors. Pairs with #183: since UniProt's taxonomy is pre-flattened, a single-hop rdfs:subClassOf already reaches every ancestor at any depth"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  ?ancestor\n  ?ancestorName\n  ?partOfLineage\nWHERE {\n  taxon:9606 rdfs:subClassOf ?ancestor .\n  ?ancestor up:scientificName ?ancestorName .\n  OPTIONAL { ?ancestor up:partOfLineage ?partOfLineage }\n}\nORDER BY DESC(?partOfLineage)"
+  },
+  {
+   "id": "206_alternative_name_kinds",
+   "texts": {
+    "en": "Find proteins with a name of a specific, distinct naming convention beyond the ordinary recommended/alternative name pair: an allergen name (with the allergen nomenclature this comes from), a CD antigen name (HCDM nomenclature, e.g. for cell-surface markers), or an INN (international nonproprietary name, the standard name for a pharmaceutical substance such as a therapeutic antibody)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?kind\n  ?name\nWHERE {\n  ?protein up:alternativeName ?altName .\n  {\n    ?altName up:allergenName ?name .\n    BIND(\"allergen\" AS ?kind)\n  } UNION {\n    ?altName up:cdAntigenName ?name .\n    BIND(\"CD antigen\" AS ?kind)\n  } UNION {\n    ?altName up:internationalNonproprietaryName ?name .\n    BIND(\"INN\" AS ?kind)\n  }\n}"
+  },
+  {
+   "id": "207_catalytic_activity_physiological_reaction",
+   "texts": {
+    "en": "Find the physiological reaction (the direction/reaction an enzyme actually performs in vivo) associated with a catalytic activity annotation, using up:catalyzedPhysiologicalReaction, distinct from the general reaction the enzyme is capable of catalyzing (up:catalyzedReaction)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?activity\n  ?physReaction\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?activity .\n  ?activity a up:Catalytic_Activity_Annotation ;\n    up:catalyzedPhysiologicalReaction ?physReaction .\n}"
+  },
+  {
+   "id": "208_absorption_maximum_and_certainty",
+   "texts": {
+    "en": "Find a protein's reported absorption maximum wavelength (up:maximum, in nm) together with up:certain, a qualifier flagging whether that reported value is certain or approximate"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?maxWavelength\n  ?certain\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?annotation .\n  ?annotation a up:Absorption_Annotation ;\n    up:maximum ?maxWavelength .\n  OPTIONAL { ?annotation up:certain ?certain }\n}"
+  },
+  {
+   "id": "209_xenologous_interaction",
+   "texts": {
+    "en": "Find protein-protein interactions flagged as xenologous (up:xeno), i.e. between molecules from different species, such as a host protein interacting with a pathogen protein — as opposed to an interaction between proteins of the same organism"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?interaction\n  ?xeno\nWHERE {\n  ?protein a up:Protein ;\n    up:interaction ?interaction .\n  ?interaction a up:Non_Self_Interaction ;\n    up:xeno ?xeno .\n}"
+  },
+  {
+   "id": "20_how_often_citation_used_in_evidence_tag",
+   "texts": {
+    "en": "Find how often an article in PubMed was used in an evidence tag in a human protein (ordered by most used to least)"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?source \n    (COUNT(?attribution) AS ?attribitions)\nWHERE\n{\n        ?protein a up:Protein ;\n            up:organism taxon:9606 ;\n            up:annotation ?annotation .\n        ?linkToEvidence rdf:object ?annotation ;\n                        up:attribution ?attribution .\n        ?attribution up:source ?source .\n        ?source a up:Journal_Citation .\n} GROUP BY ?source ORDER BY DESC(COUNT(?attribution))"
+  },
+  {
+   "id": "210_mass_spectrometry_measured_value",
+   "texts": {
+    "en": "Find a protein's mass spectrometry annotation with its measured mass (up:measuredValue) and, where recorded, the measurement's error margin (up:measuredError)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?annotation\n  ?measuredValue\n  ?measuredError\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?annotation .\n  ?annotation a up:Mass_Spectrometry_Annotation ;\n    up:measuredValue ?measuredValue .\n  OPTIONAL { ?annotation up:measuredError ?measuredError }\n}"
+  },
+  {
+   "id": "211_structure_resolution",
+   "texts": {
+    "en": "Find the highest-resolution (lowest Angstrom value) experimentally determined structures cross-referenced from reviewed proteins, using up:resolution recorded on the PDB structure resource"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?structure\n  ?resolution\nWHERE {\n  ?protein a up:Protein ;\n    up:reviewed true ;\n    rdfs:seeAlso ?structure .\n  ?structure a up:Structure_Resource ;\n    up:resolution ?resolution .\n}\nORDER BY ?resolution"
+  },
+  {
+   "id": "212_enzyme_classification_replaced",
+   "texts": {
+    "en": "Find EC (enzyme classification) numbers that have been replaced by a new EC number following reclassification, together with the new number's name. The old number itself no longer carries a name once replaced"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?oldEc\n  ?newEc\n  ?newName\nWHERE {\n  ?oldEc up:replacedBy ?newEc .\n  ?newEc skos:prefLabel ?newName .\n}"
+  },
+  {
+   "id": "213_protein_isolated_from_tissue",
+   "texts": {
+    "en": "Find the tissue a protein was originally found to be expressed in from (up:isolatedFrom), distinct from its usual organism/subcellular-location annotations — the object is either a shared Tissue resource or a locally-defined (entry specific) tissue label"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT\n  ?protein\n  ?tissue\n  ?tissueLabel\nWHERE {\n  ?protein a up:Protein ;\n    up:isolatedFrom ?tissue .\n  ?tissue a up:Tissue .\n  # A shared tissue resource carries a skos:prefLabel; a protein-local\n  # tissue fragment (minted when no shared resource exists) carries an\n  # rdfs:label instead.\n  OPTIONAL { ?tissue skos:prefLabel ?tissueLabel }\n  OPTIONAL { ?tissue rdfs:label ?tissueLabel }\n}"
+  },
+  {
+   "id": "214_proteins_starting_with_methionine",
+   "texts": {
+    "en": "Of reviewed human proteins, how many have a stored sequence starting with methionine (the universal translation start codon), and of those, how many have that initiator methionine later cleaved off post-translationally (up:Initiator_Methionine_Annotation with comment 'Removed') rather than retained in the mature protein"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  (COUNT(DISTINCT ?protein) AS ?totalReviewedHumanProteins)\n  (SUM(IF(?startsWithMet, 1, 0)) AS ?startWithMethionine)\n  (SUM(IF(BOUND(?initiatorMetRemoved), 1, 0)) AS ?initiatorMethionineLaterRemoved)\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:sequence ?sequence .\n  ?sequence rdf:value ?seqValue .\n  BIND(STRSTARTS(?seqValue, \"M\") AS ?startsWithMet)\n  OPTIONAL {\n    ?protein up:annotation ?initiatorMet .\n    ?initiatorMet a up:Initiator_Methionine_Annotation ;\n      rdfs:comment \"Removed\" .\n    BIND(true AS ?initiatorMetRemoved)\n  }\n}"
+  },
+  {
+   "id": "215_human_proteins_with_solved_structure",
+   "texts": {
+    "en": "Count how many reviewed human proteins have at least one experimentally determined 3D structure cross-referenced from a PDB entry"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  (COUNT(DISTINCT ?protein) AS ?proteinsWithStructure)\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    rdfs:seeAlso ?structure .\n  ?structure a up:Structure_Resource ;\n    up:database <http://purl.uniprot.org/database/PDB> .\n}"
+  },
+  {
+   "id": "216_human_proteins_by_existence_evidence",
+   "texts": {
+    "en": "Break down reviewed human proteins by their protein-existence evidence level (up:existence): how many are 'very well characterized' with direct evidence at the protein level, as opposed to only evidence at the transcript level, inferred from homology, predicted, or uncertain"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  ?existence\n  (COUNT(*) AS ?proteinCount)\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:existence ?existence .\n}\nGROUP BY ?existence\nORDER BY DESC(?proteinCount)"
+  },
+  {
+   "id": "217_proteins_in_a_cancer_pathway",
+   "texts": {
+    "en": "Find reviewed human proteins that are part of a cancer-related Reactome pathway (matched by the pathway's own name), using the pathway cross-reference's rdfs:comment as the pathway's human-readable name"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT\n  ?protein\n  ?pathway\n  ?pathwayName\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    rdfs:seeAlso ?pathway .\n  ?pathway up:database <http://purl.uniprot.org/database/Reactome> ;\n    rdfs:comment ?pathwayName .\n  FILTER(CONTAINS(?pathwayName, \"Cancer\"))\n}"
+  },
+  {
+   "id": "218_protein_amino_acid_composition",
+   "texts": {
+    "en": "Count how many times each of the 20 standard amino acids occurs in human TP53's (P04637) canonical sequence, using STRLEN(sequence) minus STRLEN(sequence with that residue letter removed) as an amino-acid-counting trick rather than a per-position scan. Note: for performance over a larger set rewrite this as a huge union."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT\n  ?residue\n  ?count\nWHERE {\n  <http://purl.uniprot.org/uniprot/P04637> up:sequence ?sequence .\n  ?sequence a up:Simple_Sequence ;\n    rdf:value ?seq .\n  VALUES ?residue { \"A\" \"R\" \"N\" \"D\" \"C\" \"Q\" \"E\" \"G\" \"H\" \"I\" \"L\" \"K\" \"M\" \"F\" \"P\" \"S\" \"T\" \"W\" \"Y\" \"V\" }\n  BIND(STRLEN(?seq) - STRLEN(REPLACE(?seq, ?residue, \"\")) AS ?count)\n}\nORDER BY DESC(?count)"
+  },
+  {
+   "id": "219_human_gene_count_vs_isoform_count",
+   "texts": {
+    "en": "Compare the number of reviewed human UniProtKB entries (one canonical accession per gene) to the number of distinct sequence resources those entries carry (the canonical sequence plus every annotated splice isoform), showing directly why searching human in UniProt returns far more sequences than there are protein-coding genes — the full picture also includes unreviewed (TrEMBL) entries on top of this. This is also due to there being more than one 'genome' source (proteome)."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\n\nSELECT\n  (COUNT(DISTINCT ?gene) AS ?reviewedGenes)\n  (COUNT(DISTINCT ?isoformSequence) AS ?distinctSequences)\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:reviewed true ;\n    up:sequence ?isoformSequence .\n  OPTIONAL { ?protein up:encodedBy ?gene }\n}"
+  },
+  {
+   "id": "21_where_are_genetic_disease_related_proteins_in_a_cell",
+   "texts": {
+    "en": "Find where disease related proteins are known to be located in the cell"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\n\nSELECT \n    ?protein \n    ?disease \n    ?location_inside_cell \n    ?cellcmpt\nWHERE\n{\n    ?protein up:annotation ?diseaseAnnotation , ?subcellAnnotation .\n    ?diseaseAnnotation up:disease/skos:prefLabel ?disease .\n    ?subcellAnnotation up:locatedIn/up:cellularComponent ?cellcmpt .\n    ?cellcmpt skos:prefLabel ?location_inside_cell .\n}"
+  },
+  {
+   "id": "221_ddbj_to_uniparc",
+   "texts": {
+    "en": "Using a \"genome\" identifier in INSDC use the DDBJ sparql endpoint to find the CDS identifiers and link these to UniParc records"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX insdc: <http://ddbj.nig.ac.jp/ontologies/nucleotide/>\nPREFIX faldo: <http://biohackathon.org/resource/faldo#>\n\nSELECT\n ?ddbj\n ?emblCds\n ?uniparc\nWHERE {\n  SERVICE <https://rdfportal.org/ddbj/sparql> {\n    VALUES ?ddbj { <http://identifiers.org/insdc/OQ416313.1> }\n    GRAPH <http://rdfportal.org/dataset/ddbj>{\n      ?ddbj rdf:type insdc:Entry.\n      ?ddbj insdc:sequence ?sequence .\n      ?position faldo:reference ?sequence .\n      ?region faldo:begin ?position .\n      ?cds faldo:location ?region ;\n        a insdc:Coding_Sequence ;\n        rdfs:seeAlso ?potentialProtein .\n      BIND(STR(?potentialProtein) AS ?potentialProteinStr)\n      FILTER(STRSTARTS(?potentialProteinStr, 'http://identifiers.org/ncbiprotein/'))\n      BIND(IRI(CONCAT('http://purl.uniprot.org/embl-cds/', SUBSTR(?potentialProteinStr, 36))) AS ?emblCds)\n    }\n  }\n  ?uniparc up:sequenceFor ?emblCds .\n}"
+  },
+  {
+   "id": "22_go_term_labels_per_go_category_for_multiple_proteins",
+   "texts": {
+    "en": "For two accession numbers (ACs) find the GO term labels and group them into GO process,function and component"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX GO:<http://purl.obolibrary.org/obo/GO_>\n\nSELECT \n    (CONCAT(SUBSTR(STR(?protein), 33)) AS ?uniprot)\n    (GROUP_CONCAT(?celtype; separator=\";\") AS ?celtypes)\n    (GROUP_CONCAT(?biotype; separator=\";\") AS ?biotypes)\n    (GROUP_CONCAT(?moltype; separator=\";\") AS ?moltypes)\nWHERE\n{\n    VALUES (?ac) {(\"Q6GZX4\") (\"Q96375\")}\n    BIND (IRI(CONCAT(\"http://purl.uniprot.org/uniprot/\",?ac)) AS ?protein)\n    ?protein a up:Protein .\n    ?protein up:classifiedWith ?goTerm .\n    #Determine if the type is biological_process\n    OPTIONAL {\n        ?goTerm rdfs:subClassOf GO:0008150 .\n        ?goTerm rdfs:label ?biotype .\n    }\n    #Determine if the type is cellular_component\n    OPTIONAL {\n        ?goTerm rdfs:subClassOf GO:0005575 .\n        ?goTerm rdfs:label ?celtype .\n    }\n    #Determine if the type is molecular_function\n    OPTIONAL {\n        ?goTerm rdfs:subClassOf GO:0003674 .\n        ?goTerm rdfs:label ?moltype .\n    }\n    #Filter out the uniprot keywords\n    FILTER(bound(?biotype) || bound(?celtype) || bound(?moltype))\n} GROUP BY ?protein"
+  },
+  {
+   "id": "23_human_proteins_related_to_kinase_activity",
+   "texts": {
+    "en": "Number of reviewed entries (UniProtKB/Swiss-Prot) that are related to kinase activity"
+   },
+   "gold_sparql": "PREFIX GO: <http://purl.obolibrary.org/obo/GO_>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n    (COUNT(DISTINCT(?protein)) AS ?pc)\nWHERE\n{   \n    ?protein rdf:type up:Protein ;\n        up:reviewed true  ;\n        up:organism taxon:9606 ;\n        up:classifiedWith|(up:classifiedWith/rdfs:subClassOf) GO:0016301 .\n}"
+  },
+  {
+   "id": "24_uniprot_release_in_endpoint",
+   "texts": {
+    "en": "Find the release number of the UniProt data that is currently being queried"
+   },
+   "gold_sparql": "SELECT ?version\nFROM <https://sparql.uniprot.org/.well-known/void>\nWHERE\n{\n    [] <http://purl.org/pav/version> ?version\n}"
+  },
+  {
+   "id": "25_protein_name_of_any_kind_with_value",
+   "texts": {
+    "en": "Find UniProtKB entry which has a protein name 'HLA class I histocompatibility antigen, B-73 alpha chain'"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?anyKindOfName\nWHERE\n{\n\t\t?protein a up:Protein .\n\t\t?protein (up:recommendedName|up:alternativeName) ?structuredName .\n\t\t?structuredName ?anyKindOfName  \"HLA class I histocompatibility antigen, B alpha chain\" .\n\t\t?anyKindOfName rdfs:subPropertyOf up:structuredNameType .\n}"
+  },
+  {
+   "id": "26_component_HLA_class_I_histocompatibility_domain",
+   "texts": {
+    "en": "Find UniProtKB entry, or an UniProtKB entries domain or component which has a name 'HLA class I histocompatibility antigen, B-73 alpha chain'"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?anyKindOfName\nWHERE\n{\n\t\t?protein a up:Protein .\n\t\t?protein (up:recommendedName|up:alternativeName)|((up:domain|up:component)/(up:recommendedName|up:alternativeName)) ?structuredName .\n\t\t?structuredName ?anyKindOfName  \"HLA class I histocompatibility antigen, B-73 alpha chain\" .\n\t\t?anyKindOfName rdfs:subPropertyOf up:structuredNameType .\n}"
+  },
+  {
+   "id": "27_all_names_of_protein",
+   "texts": {
+    "en": "Find all names associated with UniProtKB entry P05067, and if the name is associated with the entry it's domains or its components"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?anyKindOfName \n  ?names \n  ?partType\nWHERE\n{\n  BIND(<http://purl.uniprot.org/uniprot/P05067> AS ?protein)\n  ?protein a up:Protein .\n  {\n    ?protein (up:recommendedName|up:alternativeName) ?structuredName .\n  }\n    UNION\n  {\n    VALUES(?partType){(up:domain) (up:component)}\n    ?protein ?partType ?part .\n    ?part (up:recommendedName|up:alternativeName) ?structuredName .\n  }\n  ?structuredName ?anyKindOfName  ?names .\n  ?anyKindOfName rdfs:subPropertyOf up:structuredNameType .\n}"
+  },
+  {
+   "id": "28_all_entries_encoded_on_chromosome_of_proteome",
+   "texts": {
+    "en": "Get the list of UniProtKB entries for the chromosome of proteome UP000000625"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?protein\n  ?proteome \nWHERE\n{\n  ?protein a up:Protein ;\n           up:reviewed true ;\n           up:proteome ?proteome .\n  VALUES (?proteome) {(<http://purl.uniprot.org/proteomes/UP000000625#Chromosome>)}\n}"
+  },
+  {
+   "id": "29_search_uniprot_in_japanese_with_allie",
+   "texts": {
+    "en": "Use ALLIE a service for Abbreviation / Long Form in Japanese and English to search in UniProt using Japanese."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?englishLabelStr\nWHERE {\n    SERVICE <https://data.allie.dbcls.jp/sparql>{\n        ?x rdfs:label \"アミロイド前駆体タンパク質\"@ja ;\n            rdfs:label ?englishLabel .\n        FILTER(lang(?englishLabel) = \"en\")\n    }\n    BIND (STR(?englishLabel) AS ?englishLabelStr)\n    ?protein a up:Protein .\n    {\n        ?protein (up:recommendedName|up:alternativeName) ?structuredName .\n    }\n    UNION\n    {\n        VALUES(?partType){(up:domain) (up:component)}\n            ?protein ?partType ?part .\n        ?part (up:recommendedName|up:alternativeName) ?structuredName .\n    }\n    ?structuredName ?anyKindOfName  ?englishLabelStr .\n    ?anyKindOfName rdfs:subPropertyOf up:structuredNameType .\n}"
+  },
+  {
+   "id": "2_bacteria_taxa_and_their_scientific_name",
+   "texts": {
+    "en": "Select all bacterial taxa and their scientific name from the UniProt taxonomy"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?taxon ?name\nWHERE\n{\n    ?taxon a up:Taxon .\n    ?taxon up:scientificName ?name .\n    # Taxon subclasses are materialized, do not use rdfs:subClassOf+\n    ?taxon rdfs:subClassOf taxon:2 .\n}"
+  },
+  {
+   "id": "30_merged_loci",
+   "texts": {
+    "en": "Find UniProtKB entries with merged loci in Bordetella avium"
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein \n  (GROUP_CONCAT(?locusName; separator=',') AS ?locusNames)\nWHERE \n{ \n  ?protein a up:Protein ;\n    up:organism taxon:360910 ;\n    up:encodedBy ?gene .\n  ?gene up:locusName ?locusName .\n} \nGROUP BY ?protein \nHAVING (COUNT(?locusName) > 1)"
+  },
+  {
+   "id": "31_uniparc_record_with_most_subentries",
+   "texts": {
+    "en": "Find UniParc records whose sequence point to the most database entries"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?sequence ?entries\nWHERE\n{\n    SELECT \n        ?sequence \n        (COUNT(?entry) AS ?entries)\n    WHERE\n    {\n        GRAPH <http://sparql.uniprot.org/uniparc> {\n            ?sequence up:sequenceFor ?entry .\n        }\n    } GROUP BY ?sequence\n} ORDER BY DESC(?entries)"
+  },
+  {
+   "id": "32_uniprot_with_more_than_x_topodom",
+   "texts": {
+    "en": "Find UniProtKB entries with more than 1 Topological domain annotation"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?protein \n    (GROUP_CONCAT(?comment; separator=\", \") AS ?comments)\nWHERE\n{\n    ?protein a up:Protein ;\n            up:annotation ?annotation . \n    ?annotation rdf:type up:Topological_Domain_Annotation ;\n            rdfs:comment ?comment .\n} \nGROUP BY ?protein \nHAVING (COUNT(?annotation) > 1)"
+  },
+  {
+   "id": "33_longest_variant_comment",
+   "texts": {
+    "en": "Find longest comment text associated with a UniProtKB natural variant annotation"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?annotation ?comment\nWHERE {\n    ?annotation a up:Natural_Variant_Annotation ;\n        rdfs:comment ?comment . \n} \nORDER BY DESC(STRLEN(?comment))"
+  },
+  {
+   "id": "34_cooccurence_count_of_topodom",
+   "texts": {
+    "en": "Find the co-occurence count of topological domain comment text in UniProtKB entries"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?comment1 \n    ?comment2 \n    (COUNT(?comment1) AS ?count1)\nWHERE\n{\n    ?protein a up:Protein ;\n               up:annotation ?annotation1 , \n                             ?annotation2 . \n    ?annotation1 rdf:type up:Topological_Domain_Annotation ;\n        rdfs:comment ?rawComment1 .\n    ?annotation2 rdf:type up:Topological_Domain_Annotation ;\n        rdfs:comment ?rawComment2 . \n    BIND(IF(contains(?rawComment1, ';'), \n            STRBEFORE(?rawComment1,';'), \n            ?rawComment1) AS ?comment1)\n    BIND(IF(contains(?rawComment2, ';'), \n            STRBEFORE(?rawComment2,';'), \n            ?rawComment2) AS ?comment2)\n    FILTER(?annotation1 != ?annotation2)\n} \nGROUP BY ?comment1 ?comment2 \nORDER BY DESC(COUNT(?comment1))"
+  },
+  {
+   "id": "35_similar_proteins_via_uniref_clusters",
+   "texts": {
+    "en": "Find the similar proteins for UniProtKB entry P05067 sorted by UniRef cluster identity"
+   },
+   "gold_sparql": "PREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?similar ?identity\nFROM <http://sparql.uniprot.org/uniref>\nFROM <http://sparql.uniprot.org/uniprot>\nWHERE\n{\n    BIND (uniprotkb:P05607 AS ?protein)\n    ?cluster up:member ?member ;\n             up:member/up:sequenceFor ?protein;\n             up:identity ?identity .\n    ?member up:sequenceFor ?similar .\n    FILTER(!sameTerm(?similar, ?protein))\n} \nORDER BY DESC(?identity)"
+  },
+  {
+   "id": "36_orthologous_proteins_via_orthodb",
+   "texts": {
+    "en": "Find the orthologous proteins for UniProtKB entry P05067 using the OrthoDB database"
+   },
+   "gold_sparql": "PREFIX orthodb: <http://purl.orthodb.org/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?orthoGroup\n  ?scientificName\n  ?functionComment\n  ?prefferedGeneName\n  ((STRLEN(?value) - ?medianLength) as ?deviationFromMedianLength)\nWHERE\n{\n  BIND(uniprotkb:P05067 AS ?protein)\n  ?protein a up:Protein ;\n    up:organism/up:scientificName ?scientificName ;\n    up:encodedBy/skos:prefLabel ?prefferedGeneName ;\n    up:sequence/rdf:value ?value .\n  # We do not ask the UniProt endpoint for the ?orthoGroup from the\n  # cross-reference as these can be out of date. We trust the content\n  # of the orthodb endpoint\n  OPTIONAL {\n    ?protein up:annotation ?functionAnnotation .\n    ?functionAnnotation a up:Function_Annotation ;\n      rdfs:comment ?functionComment .\n  }\n  SERVICE <https://sparql.orthodb.org/sparql/>{\n    ?orthoGroup orthodb:ogMedianProteinLength ?medianLength .\n    ?orthoGroup orthodb:hasMember ?xref .\n    ?xref orthodb:xref/orthodb:xrefResource ?protein .\n  }\n}"
+  },
+  {
+   "id": "37_Epitope_VSTQ_where_T_is_a_phosporylated_threonine",
+   "texts": {
+    "en": "Find the human protein which contains an epitope VSTQ, where T is a phosphorylated threonine"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?protein \n  ?comment\n  ?begin\n  ?end \nWHERE\n{\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ; \n    up:sequence ?sequence ;\n    up:annotation ?annotation .\n  ?annotation a up:Modified_Residue_Annotation ;\n    rdfs:comment ?comment ;\n    up:range ?range .\n  ?range \n    faldo:begin [ faldo:position ?begin ; faldo:reference ?sequence ] ;\n    faldo:end [ faldo:position ?end ; faldo:reference ?sequence ] .\n  ?sequence rdf:value ?aaSequence .\n  FILTER (SUBSTR(?aaSequence, ?begin -2 , 4) = \"VSTQ\")     \n  FILTER (CONTAINS(?comment, \"Phosphothreonine\"))\n}"
+  },
+  {
+   "id": "38_find_gene_region_in_wikidata_for_known_entry",
+   "texts": {
+    "en": "For the human entry P05067 (Amyloid-beta precursor protein) find the gene start ends in WikiData"
+   },
+   "gold_sparql": "PREFIX p: <http://www.wikidata.org/prop/>\nPREFIX pq: <http://www.wikidata.org/prop/qualifier/>\nPREFIX ps: <http://www.wikidata.org/prop/statement/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n\nSELECT\n    ?protein\n    ?begin\n    ?end\n    ?chromosome\n    ?assembly\nWHERE {\n    {\n        BIND(uniprotkb:P05067 AS ?protein)\n    }\n    SERVICE <https://query.wikidata.org/sparql> {\n        ?wp wdt:P2888 ?protein ;\n            wdt:P702 ?wg .\n        ?wg p:P644   ?wgss .\n        ?wgss ps:P644        ?begin ;\n          pq:P1057/wdt:P1813 ?chromosome ;\n          pq:P659/rdfs:label ?assembly .\n        ?wg p:P645 ?wgse .\n        ?wgse ps:P645        ?end ;\n          pq:P1057/wdt:P1813 ?chromosome ;\n          pq:P659/rdfs:label ?assembly .\n        FILTER(lang(?assembly) = \"en\")\n  }\n}"
+  },
+  {
+   "id": "39_experimental_catalytic_activities_in_swissprot",
+   "texts": {
+    "en": "Retrieve entries and catalytic activities in the reviewed (UniProtKB/Swiss-Prot) section that have experimental evidences,"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT  \n  ?protein\n  ?rhea \nWHERE {\n  # ECO 269 is experimental evidence\n  BIND (<http://purl.obolibrary.org/obo/ECO_0000269> as ?evidence)\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?protein up:reviewed true ;\n      up:annotation ?a ;\n      up:attribution ?attribution  .\n\n    ?a a up:Catalytic_Activity_Annotation ;\n      up:catalyticActivity ?ca .\n    ?ca up:catalyzedReaction ?rhea .\n  \n    [] rdf:subject ?a ;\n      rdf:predicate up:catalyticActivity ;\n      rdf:object ?ca ;\n      up:attribution ?attribution .\n\n    ?attribution up:evidence ?evidence .\n  }\n}"
+  },
+  {
+   "id": "3_entry_sequences_organism",
+   "texts": {
+    "en": "Select all UniProtKB entries, and their organism and amino acid sequences (including isoforms), for E. coli K12 and all its strains"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?organism ?isoform ?sequence\nWHERE\n{\n    ?protein a up:Protein .\n    ?protein up:organism ?organism .\n    # Taxon subclasses are materialized, do not use rdfs:subClassOf+\n    ?organism rdfs:subClassOf taxon:83333 .\n    ?protein up:sequence ?isoform .\n    ?isoform rdf:value ?sequence .\n}"
+  },
+  {
+   "id": "40_human_enzymes_that_metabolize_sphingolipids",
+   "texts": {
+    "en": "Retrieve human enzymes that metabolize sphingolipids and are annotated in ChEMBL"
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT DISTINCT ?protein ?chemblEntry\nWHERE {\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n    ?rhea rdfs:subClassOf rh:Reaction ;\n      rh:side/rh:contains/rh:compound/rh:chebi/rdfs:subClassOf+ CHEBI:26739 .\n  }\n  ?ca up:catalyzedReaction ?rhea .\n  ?protein up:annotation/up:catalyticActivity ?ca ;\n    up:organism taxon:9606 ;\n    rdfs:seeAlso ?chemblEntry .\n  ?chemblEntry up:database <http://purl.uniprot.org/database/ChEMBL> .\n}"
+  },
+  {
+   "id": "41_fragmented_sequences",
+   "texts": {
+    "en": "Retrieve UniProtKB entries with sequences that are composed of fragments"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\n\nSELECT DISTINCT \n  ?protein\nWHERE {\n  ?protein a up:Protein ;\n    up:sequence ?sequence .\n  ?sequence up:fragment [] .\n}"
+  },
+  {
+   "id": "42_connect_patents_to_epo",
+   "texts": {
+    "en": "Connect patents cited in UniProtKB with those in the patent database at EPO via publication number."
+   },
+   "gold_sparql": "PREFIX patent: <http://data.epo.org/linked-data/def/patent/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?citation ?patent ?application ?applicationNo\nWHERE\n{\n  ?citation a up:Patent_Citation ;\n    skos:exactMatch ?patent .\n  FILTER(CONTAINS(STR(?patent), 'EP'))\n  BIND(SUBSTR(STR(?patent), 35) AS ?applicationNo)\n  SERVICE <https://data.epo.org/linked-data/query>{\n    ?application patent:publicationNumber ?applicationNo\n  }\n}"
+  },
+  {
+   "id": "43_patents_used_in_uniprot_granted_twenty_years_in_the_past",
+   "texts": {
+    "en": "Connect patents cited in UniProtKB with those in the patent database at EPO via publication number, whose grant date is more than twenty years in the past."
+   },
+   "gold_sparql": "PREFIX patent: <http://data.epo.org/linked-data/def/patent/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?grantDate ?patent ?application ?applicationNo\nWHERE\n{\n    ?citation a up:Patent_Citation ;\n  skos:exactMatch ?patent .\n  BIND(SUBSTR(STR(?patent), 35) AS ?applicationNo)\n  BIND(SUBSTR(STR(?patent), 33, 2) AS ?countryCode)\n  SERVICE <https://data.epo.org/linked-data/query>{\n    ?publication patent:publicationNumber ?applicationNo ;\n      patent:application ?application .\n    ?application patent:grantDate ?grantDate .\n  }\n  BIND((year(now()) - 20) AS ?thisYearMinusTwenty)\n  BIND(year(?grantDate) AS ?grantYear)\n  FILTER(?grantYear < ?thisYearMinusTwenty)\n} ORDER BY ?grantYear"
+  },
+  {
+   "id": "44_rhea_interpro_union_in_uniprot",
+   "texts": {
+    "en": "Find the Rhea and InterPro combinations in UniProtKB entries."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?interpro\n\t?rhea\nFROM <http://sparql.uniprot.org/uniprot>\nWHERE \n{\n  ?protein up:reviewed true .\n  ?protein up:annotation ?annotation .\n  ?annotation up:catalyticActivity ?rhea .\n  ?protein rdfs:seeAlso ?interpro .\n  ?interpro up:database <http://purl.uniprot.org/database/InterPro> .\n} ORDER BY ?rhea"
+  },
+  {
+   "id": "45_drugs_targeting_human_sterol_metabolism_enzymes",
+   "texts": {
+    "en": "Retrieve drugs that target human enzymes involved in sterol metabolism (federated query with WikiData and Rhea)."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX chemrof: <https://w3id.org/chemrof/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n\nSELECT DISTINCT ?protein ?proteinFullName ?wikiChemical ?wikiChemicalLabel ?medicalConditionTreatedLabel\nWHERE {\n  # ChEBI: retrieve members of the ChEBI class ChEBI:15889 (sterol)\n  # Rhea: retrieve the reactions involving these ChEBI as participants\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n    ?reaction rdfs:subClassOf rh:Reaction ;\n      rh:status rh:Approved ;\n      rh:side ?reactionSide .\n    ?reactionSide\n      rh:contains ?participant .\n    ?participant rh:compound ?compound\n    {\n      ?compound rh:chebi ?chebi .\n      ?chebi (rdfs:subClassOf)+ CHEBI:15889\n    } UNION {\n      ?compound rh:chebi ?chebi .\n      ?chebi2 rdfs:subClassOf ?chebiRestriction .\n      ?chebiRestriction\n        a owl:Restriction ;\n        owl:onProperty chemrof:has_major_microspecies_at_pH7_3 ;\n        owl:someValuesFrom ?chebi .\n      ?chebi2 (rdfs:subClassOf)+ CHEBI:15889\n    }\n  }\n  # UniProt: retrieve the human (taxid:9606) enzymes catalyzing these Rhea reactions\n  ?ca up:catalyzedReaction  ?reaction .\n  ?a up:catalyticActivity  ?ca .\n  ?proteinIRI  up:annotation ?a ;\n    up:organism taxon:9606 ;\n    up:recommendedName ?proteinRecName .\n  ?proteinRecName up:fullName ?proteinFullName .\n  # Find drugs in wikidata that interact with the UniProt Proteins\n  BIND (SUBSTR(STR(?proteinIRI), STRLEN(STR(uniprotkb:))+1) AS ?protein)\n  SERVICE <https://query.wikidata.org/sparql> {\n    ?wp wdt:P352  ?protein .\n    ?wikiChemical wdt:P129 ?wp . # Physically interacts with\n    ?wikiChemical rdfs:label ?wikiChemicalLabel .\n    ?wikiChemical wdt:P2175 ?wmc . # Medical conndition treated\n    ?wmc rdfs:label ?medicalConditionTreatedLabel .\n    FILTER(lang(?medicalConditionTreatedLabel) = 'en')\n    FILTER(lang(?wikiChemicalLabel) = 'en')\n  }\n}"
+  },
+  {
+   "id": "47_protein_with_transmembrane_region_with_close_by_alanine",
+   "texts": {
+    "en": "Find UniProtKB entries with a transmembrane region, with an alanine in the 15 amino acid region preceding the transmembrane"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\n\nSELECT ?protein ?from ?interestingRegion\nWHERE\n{\n  ?protein up:annotation ?annotation .\n  ?annotation a up:Transmembrane_Annotation .\n  # Get the coordinates of the Transmembrane\n  ?annotation up:range ?range .\n  ?range faldo:begin ?beginI .\n  ?beginI faldo:position ?begin .\n  ?beginI faldo:reference ?sequence .\n  # The aas will have the specific IUPAC aminoacids\n  ?sequence rdf:value ?aas .\n  # We calculate the start by substracting 10\n  BIND(?begin - 10 AS ?tenBeforeBegin)\n  # Can't start before the sequence starts or we might miss some results\n  BIND(IF(?tenBeforeBegin < 1, 0, ?tenBeforeBegin) AS ?from)\n  # Substring the IUPAC aminoacids\n  BIND(SUBSTR(?aas, ?from, 15) AS ?interestingRegion)\n  # The interestingRegion needds to contain an Alanine\n  FILTER(CONTAINS(?interestingRegion, 'A'))\n}"
+  },
+  {
+   "id": "48_glycosylation_sites_and_glycans",
+   "texts": {
+    "en": "Retrieve glycosylation sites and glycans on human enzymes (federated with Glyconnect)"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX glycan: <http://purl.jp/bio/12/glyco/glycan#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n        DISTINCT\n            ?protein ?glycosite ?glycostructure ?glycoimage\nWHERE{\n  ?protein up:annotation ?annotation .\n  ?protein up:organism taxon:9606 .\n  ?annotation a up:Catalytic_Activity_Annotation .\n  ?protein up:sequence ?isoform .\n   \n  SERVICE <https://glyconnect.expasy.org/sparql> {\n    ?glycosite faldo:reference ?isoform .\n    ?glycosite faldo:position ?position .\n    ?specificglycosite faldo:location ?glycosite .\n    ?glycoprotein glycan:glycosylated_at ?specificglycosite .\n    ?glycostructure glycan:glycosylates_at ?specificglycosite .\n    ?glycostructure foaf:depiction ?glycoimage .\n  }\n}"
+  },
+  {
+   "id": "49_tissues_where_genes_metabolizing_cholestrol_are_expressed",
+   "texts": {
+    "en": "Retrieve the UniProtKB proteins, their catalyzed Rhea reactions, their encoding genes (Ensembl) and the anatomic entities where the genes are expressed (UBERON anatomic entites from Bgee expression data resource)."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX genex: <http://purl.org/genex#>\nPREFIX lscr: <http://purl.org/lscr#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT DISTINCT ?protein ?ensemblGene ?reaction ?anatomicEntityLabel ?anatomicEntity\nWHERE {\n  # federated query to Rhea enadpoint\n  {\n    SELECT DISTINCT ?reaction WHERE {\n      SERVICE <https://sparql.rhea-db.org/sparql> {\n        ?reaction rdfs:subClassOf rh:Reaction ;\n          rh:equation ?reactionEquation ;\n          rh:side ?reactionSide .\n        ?reactionSide rh:contains ?participant .\n        ?participant rh:compound ?compound .\n        # compound constraint (CHEBI:16113 == cholesterol)\n        ?compound rh:chebi CHEBI:16113 .\n      }\n    }\n  }\n  # taxonomy constraint (taxon:9606 == Homo sapiens)\n  ?protein up:organism taxon:9606 ;\n    up:annotation ?a ;\n    rdfs:seeAlso / up:transcribedFrom ?ensemblGene .\n  ?a a up:Catalytic_Activity_Annotation ;\n    up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?reaction .\n  # federated query to Bgee (expression data)\n  BIND(IRI(REPLACE(STR(?ensemblGene), \"\\\\.[0-9]+$\", \"\")) AS ?ensemblGeneNoVersion)\n  SERVICE <https://www.bgee.org/sparql/> {\n    ?gene lscr:xrefEnsemblGene ?ensemblGeneNoVersion ;\n      genex:isExpressedIn ?anatomicEntity .\n    ?anatomicEntity rdfs:label ?anatomicEntityLabel .\n  }\n}"
+  },
+  {
+   "id": "4_uniprot_mnemonic_id",
+   "texts": {
+    "en": "Select the UniProtKB entry with the mnemonic 'A4_HUMAN'"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein\nWHERE\n{\n    ?protein a up:Protein .\n    ?protein up:mnemonic 'A4_HUMAN'\n}"
+  },
+  {
+   "id": "50_tissues_where_genes_sphingosines_are_expressed",
+   "texts": {
+    "en": "Where are the human genes encoding enzymes metabolizing N-acyl sphingosines expressed in the human body (federated query, with Rhea and Bgee)"
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX genex: <http://purl.org/genex#>\nPREFIX lscr: <http://purl.org/lscr#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n    ?chebi\n    ?reaction\n    ?protein ?ensemblGene\n    ?anatomicEntityLabel\n    ?anatomicEntity\nWHERE {\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n    ?reaction rdfs:subClassOf rh:Reaction .\n    ?reaction rh:equation ?reactionEquation .\n    ?reaction rh:side ?reactionSide .\n    ?reactionSide rh:contains ?participant .\n    ?participant rh:compound ?compound .\n    ?compound rh:chebi ?chebi .\n    ?chebi rdfs:subClassOf* CHEBI:52639\n}\n  ?protein up:organism taxon:9606 .\n  ?protein up:annotation ?a .\n  ?a a up:Catalytic_Activity_Annotation .\n  ?a up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?reaction .\n  ?protein rdfs:seeAlso / up:transcribedFrom ?ensemblGene .\n\n  SERVICE  <https://www.bgee.org/sparql/> {\n    ?gene genex:isExpressedIn ?anatomicEntity .\n    ?gene lscr:xrefEnsemblGene ?ensemblGene .\n    ?anatomicEntity rdfs:label ?anatomicEntityLabel .\n  }\n}"
+  },
+  {
+   "id": "51_all_proteins_linked_to_arachidonate",
+   "texts": {
+    "en": "Find all proteins linked to arachidonate (CHEBI:32395)"
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\n\nSELECT \n    DISTINCT\n        ?uniprot\n        ?uniprotID\n        ?recname\n        ?gene\n        ?chebi\n        ?uniprotName\nWHERE {\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n     VALUES (?chebi) { (CHEBI:32395) }\n     ?rhea rh:side/rh:contains/rh:compound ?compound .\n     ?compound rh:chebi ?chebi .\n     ?chebi up:name ?uniprotName .\n  }\n  ?uniprot up:annotation/up:catalyticActivity/up:catalyzedReaction ?rhea .\n  ?uniprot up:mnemonic ?uniprotID .\n  ?uniprot up:recommendedName/up:fullName ?recname .\n  OPTIONAL {?uniprot up:encodedBy/skos:prefLabel ?gene .}\n}"
+  },
+  {
+   "id": "52_drugs_targeting_sterol_metabolism",
+   "texts": {
+    "en": "Retrieve drugs that target human enzymes involved in sterol metabolism (federated query with Rhea and ChEMBL via IDSM/Elixir czech republic)."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX cco: <http://rdf.ebi.ac.uk/terms/chembl#>\nPREFIX chemrof: <https://w3id.org/chemrof/>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n        DISTINCT\n            ?protein\n            ?proteinFullName\n            ?activityType\n            ?standardActivityValue\n            ?standardActivityUnit\n            ?chemblMolecule\n            ?chemlbMoleculePrefLabel\nWHERE\n  {\n  # ChEBI: retrieve members of the ChEBI class ChEBI:15889 (sterol)\n  # Rhea: retrieve the reactions involving these ChEBI as participants\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n    ?reaction rdfs:subClassOf  rh:Reaction ;\n\t      rh:status        rh:Approved ;\n\t      rh:side          ?reactionSide .\n    ?reactionSide\n\t      rh:contains      ?participant .\n    ?participant rh:compound  ?compound\n    {\n      ?compound  rh:chebi  ?chebi .\n      ?chebi (rdfs:subClassOf)+ CHEBI:15889\n    } UNION {\n      ?compound  rh:chebi           ?chebi .\n      ?chebi2   rdfs:subClassOf     ?chebiRestriction .\n      ?chebiRestriction\n        a           owl:Restriction ;\n        owl:onProperty      chemrof:has_major_microspecies_at_pH7_3 ;\n        owl:someValuesFrom  ?chebi .\n      ?chebi2 (rdfs:subClassOf)+ CHEBI:15889\n    }\n  }\n  # UniProt: retrieve the human (taxid:9606) enzymes catalyzing these Rhea reactions\n  ?ca       up:catalyzedReaction  ?reaction .\n  ?a        up:catalyticActivity  ?ca .\n  ?protein  up:annotation         ?a ;\n\t    up:organism           taxon:9606 ;\n\t    up:recommendedName    ?proteinRecName .\n  ?proteinRecName\n\t    up:fullName           ?proteinFullName .\n  # Find drugs in wikidata that interact with the UniProt Proteins\n  # ChEMBL: retrieve the corresponding targets and with drugs in clinical phase 4\n  # Via https://idsm.elixir-czech.cz/sparql/\n  SERVICE <https://idsm.elixir-czech.cz/sparql/endpoint/idsm> {\n    ?activity a cco:Activity ;\n      cco:hasMolecule ?chemblMolecule ;\n      cco:hasAssay ?assay ;\n      cco:standardType ?activityType ;\n      cco:standardValue ?standardActivityValue ;\n      cco:standardUnits ?standardActivityUnit .\n    ?chemblMolecule cco:highestDevelopmentPhase ?highestDevelopmentPhase ;\n      rdfs:label ?chemblMoleculeLabel ;\n      skos:prefLabel ?chemlbMoleculePrefLabel .\n    FILTER (?highestDevelopmentPhase > 3)\n    ?assay cco:hasTarget ?target .\n    ?target cco:hasTargetComponent/cco:targetCmptXref ?protein .\n    ?protein a cco:UniprotRef .\n  }\n}"
+  },
+  {
+   "id": "53_mouse_homologs_of_sterol_enzymes_via_omabrowser",
+   "texts": {
+    "en": "Find mouse homologs in OMABrowser of human enzymes that catalyze reactions involving sterols (CHEBI:15889). Federating with Rhea and OMABrowser."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX lscr: <http://purl.org/lscr#>\nPREFIX orth: <http://purl.org/net/orth#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n    ?chebi\n    ?reaction\n    ?humanProtein\n    ?mouseProtein\n    ?cluster \nWHERE {\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n    ?reaction rdfs:subClassOf rh:Reaction .\n    ?reaction rh:side/rh:contains/rh:compound ?compound .\n    ?compound rh:chebi ?chebi .\n    ?chebi rdfs:subClassOf* CHEBI:15889\n  }\n\n  ?humanProtein up:organism taxon:9606 .\n  ?humanProtein up:annotation ?a .\n  ?a a up:Catalytic_Activity_Annotation .\n  ?a up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?reaction .\n\n  SERVICE  <https://sparql.omabrowser.org/sparql/> {\n    ?cluster a orth:ParalogsCluster .\n    ?cluster orth:hasHomologousMember ?node1 , ?node2 .\n    ?node1 orth:hasHomologousMember* ?orthoProtein1 .\n    ?node2 orth:hasHomologousMember* ?orthoProtein2 .\n    ?orthoProtein1 lscr:xrefUniprot ?mouseProtein .\n    ?orthoProtein2 lscr:xrefUniprot ?humanProtein .\n    # inTaxon mouse\n    ?orthoProtein1 orth:organism/<http://purl.obolibrary.org/obo/RO_0002162> taxon:10090 . \n  }\n}"
+  },
+  {
+   "id": "54_binding_sites_for_ligands_similar_to_heme_sachem",
+   "texts": {
+    "en": "Proteins with binding sites for ligands similar to heme"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT \n  ?protein\n  ?mnemonic\n  ?proteinName\n  ?ligandSimilarityScore\n  ?ligand\nWHERE {\n  SERVICE <https://idsm.elixir-czech.cz/sparql/endpoint/chebi> {\n    ?ssc sachem:compound ?ligand; \n      sachem:score ?ligandSimilarityScore ;\n      sachem:similaritySearch ?sss .\n        # Smiles of Heme\n    ?sss    sachem:query \"CC1=C(CCC([O-])=O)C2=[N+]3C1=Cc1c(C)c(C=C)c4C=C5C(C)=C(C=C)C6=[N+]5[Fe-]3(n14)n1c(=C6)c(C)c(CCC([O-])=O)c1=C2\";\n      sachem:cutoff \"8e-1\"^^xsd:double ;\n      sachem:aromaticityMode sachem:aromaticityDetect ;\n      sachem:similarityRadius 1 ;\n      sachem:tautomerMode sachem:ignoreTautomers .\n  }\n  ?protein up:mnemonic ?mnemonic ;\n    up:recommendedName/up:fullName ?proteinName ;\n    up:annotation ?annotation .\n  ?annotation a up:Binding_Site_Annotation ;\n      up:ligand/rdfs:subClassOf ?ligand .\n}\nORDER BY DESC(?ligandSimilarityScore)"
+  },
+  {
+   "id": "55_metal_or_sulphur_cluster_binding_sites_experimental",
+   "texts": {
+    "en": "Number of proteins with binding sites for metals or metal sulfur clusters (and experimental evidence for the binding)"
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX obo: <http://purl.obolibrary.org/obo/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?ligand\n  ?ligandName \n  (COUNT(DISTINCT ?protein) as ?entries)\nWHERE {\n   ?protein up:annotation ?annotation .\n   \n   VALUES ?evs { obo:ECO_0000269 obo:ECO_0007744 } .\n   VALUES ?chebids { CHEBI:25213 CHEBI:25214 } .\n   ?st rdf:subject ?protein ; \n       rdf:predicate up:annotation ; \n       rdf:object ?annotation ;\n       up:attribution/up:evidence ?evs .\n\n   ?annotation up:ligand/rdfs:subClassOf ?ligand .\n   ?ligand rdfs:subClassOf+ ?chebids ;\n     rdfs:label ?ligandName .\n}\nGROUP BY ?ligand ?ligandName\nORDER BY DESC(?entries)"
+  },
+  {
+   "id": "56_enzymes_that_have_a_known_allosteric_effect",
+   "texts": {
+    "en": "Select enzymes that have ligands known to have an allosteric effect"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?ligandName \n  ?ligandNote\n  ?chebi\nWHERE {\n   ?protein up:annotation ?annotation .\n   ?annotation a up:Binding_Site_Annotation . \n   ?annotation up:ligand ?ligand .\n   ?ligand rdfs:comment ?ligandNote ;\n     rdfs:subClassOf ?chebi ;\n     rdfs:label ?ligandName .\n   FILTER(REGEX(?ligandNote, \"allosteric\", \"i\"))\n}"
+  },
+  {
+   "id": "57_map_pdb_identifiers_plus_chains_to_uniprot",
+   "texts": {
+    "en": "Map a selection of PDB identifiers plus chains to UniProtKB"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?pdbId ?chain ?pdbChain ?uniprot\nWHERE\n{\n  # A space separated list of pairs of PDB identifiers and the chain code.\n  VALUES(?pdbId ?pdbChain) { ('6VXC' 'A') ('1BG3' 'B') }\n\n  # Make an IRI out of the pdbId\n  BIND(iri(concat('http://rdf.wwpdb.org/pdb/', ?pdbId)) AS ?pdb)\n\n  # Map to UniProt entries\n  ?uniprot rdfs:seeAlso ?pdb .\n  ?pdb up:database <http://purl.uniprot.org/database/PDB> ;\n       up:chainSequenceMapping ?chainSm .\n  ?chainSm up:chain ?chainsPlusRange .\n\n  # Extract the list of chains from the text representation.\n  BIND(STRBEFORE(?chainsPlusRange, '=') AS ?chain)\n\n  # Filter those that match.\n  FILTER(CONTAINS(?chain, ?pdbChain))\n}"
+  },
+  {
+   "id": "58_uniprot_to_HGNC_and_symbols",
+   "texts": {
+    "en": "Map a selection of UniProtKB accession numbers (ACs) to HGNC identifiers and symbols"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?uniprot\n  ?hgnc\n  ?hgncSymbol\nWHERE\n{\n  # A space separated list of UniProt primary accessions.\n  VALUES (?acc) {('P05067') ('P00750')}\n  BIND(iri(concat(str(uniprotkb:), ?acc)) AS ?uniprot)\n  ?uniprot rdfs:seeAlso ?hgnc .\n  ?hgnc up:database <http://purl.uniprot.org/database/HGNC> ;\n       rdfs:comment ?hgncSymbol .\n}"
+  },
+  {
+   "id": "59_all_isoforms_for_a_given_proteome",
+   "texts": {
+    "en": "Count all isoforms for a given proteome"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nPREFIX proteome:<http://purl.uniprot.org/proteomes/>\nSELECT\n  (COUNT(DISTINCT ?sequence) AS ?allIsoforms)\nWHERE\n{\n  ?protein up:reviewed true .\n  ?protein up:organism taxon:9606 .\n  ?protein up:sequence ?sequence .\n  ?protein up:proteome/^skos:narrower proteome:UP000005640 .\n}"
+  },
+  {
+   "id": "5_mapping_to_PDB",
+   "texts": {
+    "en": "Select a mapping of UniProtKB to PDB entries using the UniProtKB cross-references to the PDB database"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?db\nWHERE\n{\n    ?protein a up:Protein .\n    ?protein rdfs:seeAlso ?db .\n    ?db up:database <http://purl.uniprot.org/database/PDB>\n}"
+  },
+  {
+   "id": "60_enzymes_working_on_substrate_with_Cholestene_backbone",
+   "texts": {
+    "en": "Find human proteins that catalyze reactions where substrates or product have a Cholestane skeleton"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n    ?protein\n    ?disease\n    ?rhea\n    ?chebi\n    ?omim\nWHERE {\n    # Find complete ChEBIs with a Cholestane skeleton, via the Czech Elixir node IDSM Sachem chemical substructure search.\n    SERVICE <https://idsm.elixir-czech.cz/sparql/endpoint/chebi> {\n      ?chebi sachem:substructureSearch [\n        sachem:query\n\"[C@]12(CCC3CCCC[C@]3(C)[C@@]1([H])CC[C@]1(C)[C@@]([H])([C@@](C)([H])CCCC(C)C)CC[C@@]21[H])[H]\"\n].\n   }\n   # Use the fact that UniProt catalytic activities are annotated using Rhea \n   # Mapping the found ChEBIs to Rhea reactions\n   SERVICE <https://sparql.rhea-db.org/sparql>{\n     ?rhea rh:side/rh:contains/rh:compound/rdfs:subClassOf ?chebi .\n   }\n   # Match the found Rhea reactions with human UniProtKB proteins\n   ?protein up:annotation/up:catalyticActivity/up:catalyzedReaction ?rhea .\n   ?protein up:organism taxon:9606 .\n   # Find only those human entries that have an annotated related disease, and optionaly map these to OMIM\n   ?protein up:annotation/up:disease ?disease .\n   OPTIONAL {\n     ?disease rdfs:seeAlso ?omim .\n     ?omim up:database <http://purl.uniprot.org/database/MIM>\n   }\n}"
+  },
+  {
+   "id": "61_Gene_Protein_Reaction_sets",
+   "texts": {
+    "en": "Select the Gene Protein Reaction sets for Human (Ensembl Gene, Human UniProtKB, Catalyzed Rhea reactions)"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT # Disinct because there might be more than one transcript for a gene leading to duplicates\n    ?ensemblGene\n    ?protein \n    ?rhea\nWHERE {\n  ?protein up:reviewed true ;\n           up:organism taxon:9606 .\n  ?protein up:annotation ?caa ;\n           rdfs:seeAlso ?ensemblTranscript .\n  ?ensemblTranscript up:database <http://purl.uniprot.org/database/Ensembl> .\n\t?caa up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n  ?ensemblTranscript up:transcribedFrom ?ensemblGene \n}"
+  },
+  {
+   "id": "62_diseases_involving_enzymes",
+   "texts": {
+    "en": "Find diseases that are thought to be related to enzymes"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n?disease ?diseaseLabel\nWHERE {\n ?protein up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?enzyme ;\n                   up:annotation ?diseaseAnnotation .\n ?diseaseAnnotation a up:Disease_Annotation ;\n                    up:disease ?disease .\n ?disease skos:prefLabel ?diseaseLabel .\n}"
+  },
+  {
+   "id": "63_diseases_involving_enzymes_located_in_mitochondrion",
+   "texts": {
+    "en": "Find (Human genetic) diseases that are thought to be related to Enzymes, known to be located in the Mitochondrion"
+   },
+   "gold_sparql": "PREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n    ?disease\nWHERE {\n  ?protein a up:Protein ;\n  up:organism taxon:9606 ;\n  up:annotation ?disease_annotation ,\n                ?subcellularLocation .\n  {\n    ?protein up:enzyme [] .\n  } UNION {\n    ?protein up:annotation/a up:Catalytic_Activity_Annotation .\n  }\n  ?disease_annotation a up:Disease_Annotation ;\n    up:disease ?disease .\n  ?subcellularLocation a up:Subcellular_Location_Annotation ;\n    up:locatedIn ?location .\n  ?location up:cellularComponent ?component .\n  ?component up:partOf* <http://purl.uniprot.org/locations/173> .\n}"
+  },
+  {
+   "id": "64_diseases_related_to_mutation_in_active_site",
+   "texts": {
+    "en": "Find (Human Genetic) diseases, that are related to a natural variant on the active site of an enzyme."
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  DISTINCT\n   ?disease\nWHERE {\n  ?protein a up:Protein ;\n    up:organism taxon:9606 ;\n    up:annotation ?disease_annotation, ?active_site_annotation, ?natural_variant_annotation .\n  {\n    ?protein up:enzyme [] .\n  } UNION {\n  ?protein up:annotation/a up:Catalytic_Activity_Annotation .\n  }\n  ?disease_annotation a up:Disease_Annotation ;\n  up:disease ?disease .\n  ?active_site_annotation a up:Active_Site_Annotation ;\n  up:range ?active_site_range .\n  ?active_site_range faldo:begin ?active_site_begin .\n  ?active_site_begin faldo:position ?active_site_position ;\n                     faldo:reference ?sequence .\n  ?natural_variant_annotation a up:Natural_Variant_Annotation ;\n  up:range ?natural_variant_range ;\n  skos:related ?disease .\n  ?natural_variant_range faldo:begin ?natural_variant_begin ;\n                         faldo:end ?natural_variant_end .\n  ?natural_variant_begin faldo:position ?natural_variant_begin_position .\n  ?natural_variant_end faldo:position ?natural_variant_end_position ;\n                       faldo:reference ?sequence .\n\n  FILTER(?natural_variant_begin_position >= ?active_site_position && ?active_site_position <= ?natural_variant_end_position)\n}"
+  },
+  {
+   "id": "65_distinct_extinct_organisms_in_uniprotkb",
+   "texts": {
+    "en": "How many distinct extinct organisms are represented in UniProtKB"
+   },
+   "gold_sparql": "PREFIX keywords: <http://purl.uniprot.org/keywords/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?taxon\n  (SAMPLE(?name) AS ?anName)\n  (COUNT(DISTINCT ?protein) AS ?entriesPerExtinctTaxon)\nWHERE\n{\n  GRAPH<http://sparql.uniprot.org/taxonomy>{\n    ?taxon a up:Taxon ;\n           up:scientificName ?name .\n  }\n  ?protein up:organism ?taxon ;\n           up:classifiedWith keywords:952 .\n} GROUP BY ?taxon ORDER BY ?taxon"
+  },
+  {
+   "id": "66_distinct_rhea_transport_in_reviewed_uniprot",
+   "texts": {
+    "en": "Count number of unique Rhea transport reactions annotated in reviewed UniProtKB entries."
+   },
+   "gold_sparql": "PREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n(COUNT(DISTINCT ?rhea) AS ?distinctRheaTransportInUniProt)\nWHERE\n{\n  GRAPH <https://sparql.rhea-db.org/rhea> {\n    ?rhea rh:isTransport true .\n  }\n  ?protein up:annotation ?ann .\n  ?ann up:catalyticActivity ?ca .\n  ?ca up:catalyzedReaction ?rhea .\n}"
+  },
+  {
+   "id": "67_draft_human_metabolome",
+   "texts": {
+    "en": "Generate a draft human metabolome"
+   },
+   "gold_sparql": "PREFIX chemrof: <https://w3id.org/chemrof/>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n?uniprot ?mnemonic ?rhea ?chebi ?smiles ?inchiKey\nWHERE\n{\n  ?uniprot up:annotation/up:catalyticActivity/up:catalyzedReaction ?rhea ;\n        up:organism taxon:9606 ;\n        up:mnemonic ?mnemonic .\n  SERVICE <https://sparql.rhea-db.org/sparql> {\n\t?rhea rh:side/rh:contains/rh:compound ?compound .\n    ?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n   }\n   ?chebi chemrof:smiles_string ?smiles ;\n          chemrof:inchi_key_string ?inchiKey .\n}"
+  },
+  {
+   "id": "68_drosophila_enzymes_derived_from_at_least_two_mRNAs",
+   "texts": {
+    "en": "Find Drosophila enzymes, that depend on more than one transcript (requires cross-references to Ensembl family of resources)."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\nWHERE {\n  ?protein up:organism taxon:7227 ;\n    a up:Protein ;\n    up:reviewed true ;\n    rdfs:seeAlso ?transcript .\n  {\n    ?protein up:annotation/a up:Catalytic_Activity_Annotation ;\n  } UNION {\n    ?protein up:enzyme ?enzyme .\n  }\n  ?transcript  a up:Transcript_Resource .\n} GROUP BY ?protein HAVING(COUNT(?transcript) >= 2)"
+  },
+  {
+   "id": "69_drosophila_proteins_derived_from_at_least_two_mRNAs",
+   "texts": {
+    "en": "Find Drosophila proteins, that depend on more than one transcript (requires cross-references to Ensembl family of resources)."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\nWHERE {\n  ?protein up:organism taxon:7227 ;\n    a up:Protein ;\n    up:reviewed true ;\n    rdfs:seeAlso ?transcript .\n  ?transcript  a up:Transcript_Resource .\n} GROUP BY ?protein HAVING(COUNT(?transcript) >= 2)"
+  },
+  {
+   "id": "6_cross_ref_in_category_3D",
+   "texts": {
+    "en": "Select all cross-references to external databases of the category '3D structure databases' of UniProtKB entries that are classified with the keyword 'Acetoin biosynthesis (KW-0005)'"
+   },
+   "gold_sparql": "PREFIX keywords: <http://purl.uniprot.org/keywords/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT DISTINCT ?link\nWHERE\n{\n    ?protein a up:Protein .\n    ?protein up:classifiedWith keywords:5 .\n    ?protein rdfs:seeAlso ?link .\n    ?link up:database ?db .\n    ?db up:category '3D structure databases'\n}"
+  },
+  {
+   "id": "70_enzymes_interacting_with_molecules_similar_to_dopamine",
+   "texts": {
+    "en": "Look for enzymes catalyzing reactions with molecules similar to dopamine."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?rhea\n  ?chebi\nWHERE {\n  # Use the smiles of dopamine CHEBI:18243\n  SERVICE <https://idsm.elixir-czech.cz/sparql/endpoint/chebi>{\n    ?chebi sachem:similarCompoundSearch [\n      sachem:query \"NCCc1ccc(O)c(O)c1\" ] .\n  }\n  GRAPH<https://sparql.rhea-db.org/rhea>{\n    ?rhea rh:side/rh:contains/rh:compound ?compound .\n    ?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n  }\n  ?protein up:reviewed true ;\n    up:annotation ?caa .\n  ?caa up:catalyticActivity/up:catalyzedReaction ?rhea .\n}"
+  },
+  {
+   "id": "71_enzymes_interacting_with_molecules_similar_to_dopamine_with_variants_related_to_disease",
+   "texts": {
+    "en": "Look for enzymes catalyzing reactions with molecules similar to dopamine, with natural variants related to a disease."
+   },
+   "gold_sparql": "PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?rhea\n  ?chebi\n  ?disease\nWHERE {\n  # Use the smiles of dopamine CHEBI:18243\n  SERVICE <https://idsm.elixir-czech.cz/sparql/endpoint/chebi>{\n    ?chebi sachem:similarCompoundSearch [\n      sachem:query \"NCCc1ccc(O)c(O)c1\" ] .\n  }\n  GRAPH<https://sparql.rhea-db.org/rhea>{\n    ?rhea rh:side/rh:contains/rh:compound ?compound .\n    ?compound (rh:chebi|(rh:reactivePart/rh:chebi)|rh:underlyingChebi) ?chebi .\n  }\n  ?protein up:reviewed true ;\n    up:annotation ?caa, ?natural_variant_annotation, ?disease_annotation .\n  ?caa up:catalyticActivity/up:catalyzedReaction ?rhea .\n  ?natural_variant_annotation a up:Natural_Variant_Annotation ;\n    skos:related ?disease .\n  ?disease_annotation a up:Disease_Annotation ;\n     up:disease ?disease .\n}"
+  },
+  {
+   "id": "72_enzymes_mapping_to_PDB",
+   "texts": {
+    "en": "Select a mapping of UniProtKB enzymes to PDB entries using the UniProtKB cross-references to the PDB database."
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\n  ?db\nWHERE\n{\n  ?protein a up:Protein .\n  ?protein rdfs:seeAlso ?db .\n  ?db up:database <http://purl.uniprot.org/database/PDB> .\n  {\n    ?protein up:enzyme ?enzyme .\n  } UNION {\n    ?protein up:annotation/rdf:type up:Catalytic_Activity_Annotation .\n  }\n}"
+  },
+  {
+   "id": "73_enzymes_related_to_protein",
+   "texts": {
+    "en": "Select Enzyme Classification (EC) classes that have a protein associated to them"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\nSELECT\n  DISTINCT ?enzyme\nWHERE {\n  ?protein a up:Protein .\n  {\n    ?protein up:enzyme ?enzyme .\n  } UNION {\n    ?protein up:annotation ?caa .\n    ?caa a up:Catalytic_Activity_Annotation .\n    ?caa up:catalyticActivity ?ca .\n    ?ca up:enzymeClass ?enzyme\n  } UNION {\n    ?protein up:component/up:enzyme ?enzyme .\n  } UNION {\n    ?protein up:domain/up:enzyme ?enzyme .\n  }\n}"
+  },
+  {
+   "id": "74_enzymes_with_at_least_two_transmembrane_domains",
+   "texts": {
+    "en": "Find Hydrolases (enzymes that catalyse the hydrolysis of various bonds) that have at least two transmembrane domains"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\nWHERE {\n ?protein up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?enzymeClass ;\n                   up:annotation ?transMembraneAnnotation .\n ?enzymeClass rdfs:subClassOf <http://purl.uniprot.org/enzyme/3.-.-.-> .\n ?transMembraneAnnotation a up:Transmembrane_Annotation .\n} GROUP BY ?protein HAVING (COUNT(DISTINCT ?transMembraneAnnotation) >= 2)"
+  },
+  {
+   "id": "75_enzymes_with_at_least_two_transmembrane_domains_PDB_xray",
+   "texts": {
+    "en": "Find enzymes that have at least two transmembrane domains, whose 3D structure is elucidated through X-Ray analysis"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\nWHERE {\n  ?protein a up:Protein ;\n    up:annotation ?transmembrane_annotation ;\n    rdfs:seeAlso ?wwPDB .\n  {\n    ?protein up:enzyme ?enzyme .\n  } UNION {\n    ?protein up:annotation/a up:Catalytic_Activity_Annotation .\n  }\n  ?wwPDB up:database <http://purl.uniprot.org/database/PDB> ;\n    up:method up:X-Ray_Crystallography .\n  ?transmembrane_annotation a up:Transmembrane_Annotation .\n} GROUP BY ?protein HAVING(COUNT(DISTINCT ?transmembrane_annotation ) >= 2)"
+  },
+  {
+   "id": "76_enzymes_with_mutagenesis_affecting_active_site",
+   "texts": {
+    "en": "Find enzymes, where the active site is a region affected by mutagenesis and show the comment regarding mutagenesis effect."
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein ?mutagenesisBeginPosition ?activeSiteBeginPosition ?mutagenesisRangeEndPosition ?mutagenesisComment\nWHERE {\n  ?protein up:annotation ?activeSiteAnnotation ,\n      ?mutagenesisAnnotation .\n  ?mutagenesisAnnotation a up:Mutagenesis_Annotation ;\n     up:range ?mutagenesisRange ;\n\t rdfs:comment ?mutagenesisComment .\n  ?activeSiteAnnotation a up:Active_Site_Annotation ;\n    up:range ?activeSiteRange .\n  ?activeSiteRange faldo:begin ?activeSiteBegin .\n  ?activeSiteBegin faldo:position ?activeSiteBeginPosition ;\n    faldo:reference ?sequence .\n  ?mutagenesisRange faldo:begin ?mutagenesisRangeBegin ;\n    faldo:end ?mutagenesisRangeEnd .\n  ?mutagenesisRangeBegin faldo:position ?mutagenesisBeginPosition ;\n    faldo:reference ?sequence .\n  ?mutagenesisRangeEnd faldo:position ?mutagenesisRangeEndPosition .\n  FILTER(?mutagenesisBeginPosition <= ?activeSiteBeginPosition && ?activeSiteBeginPosition <= ?mutagenesisRangeEndPosition)\n}"
+  },
+  {
+   "id": "77_enzymes_with_tyrosine_as_active_site",
+   "texts": {
+    "en": "Find enzymes with a Tyrosine (Y) as an active site"
+   },
+   "gold_sparql": "PREFIX faldo: <http://biohackathon.org/resource/faldo#>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein\nWHERE {\n  ?protein up:annotation ?activeSiteAnnotation .\n  ?activeSiteAnnotation a up:Active_Site_Annotation ;\n    up:range ?range .\n  ?range faldo:begin ?begin .\n  ?begin faldo:position ?beginPosition ;\n    faldo:reference ?sequence .\n  ?sequence rdf:value ?sequenceVal .\n  FILTER(SUBSTR(?sequenceVal, ?beginPosition, 1) = 'Y')\n}"
+  },
+  {
+   "id": "78_genetic_disease_related_proteins",
+   "texts": {
+    "en": "List all UniProtKB proteins annotated to be related to a genetic disease."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?uniprot ?disease ?diseaseComment ?mim\nWHERE\n{\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?uniprot a up:Protein ;\n       up:annotation ?diseaseAnnotation .\n    ?diseaseAnnotation up:disease ?disease .\n  }\n  GRAPH <http://sparql.uniprot.org/diseases> {\n    ?disease a up:Disease ;\n             rdfs:comment ?diseaseComment .\n    OPTIONAL {\n      ?disease rdfs:seeAlso ?mim .\n       ?mim up:database <http://purl.uniprot.org/database/MIM> .\n    }\n  }\n}"
+  },
+  {
+   "id": "79_mnemonic_also_known_as_id",
+   "texts": {
+    "en": "List all UniProtKB protein ID (mnemonic) for current UniProtKB entries."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?uniprot ?mnemonic \nWHERE\n{\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n        ?uniprot a up:Protein ;\n            up:mnemonic ?mnemonic .\n    }\n}"
+  },
+  {
+   "id": "7_swissprot_with_rec_protein_name_if_pref_gene_name_contains_word_DNA",
+   "texts": {
+    "en": "Select reviewed UniProtKB entries (Swiss-Prot), and their recommended protein name, that have a preferred gene name that contains the text 'DNA'"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?name\nWHERE\n{\n        ?protein a up:Protein .\n        ?protein up:reviewed true .\n        ?protein up:recommendedName ?recommended .\n        ?recommended up:fullName ?name .\n        ?protein up:encodedBy ?gene .\n        ?gene skos:prefLabel ?text .\n        FILTER CONTAINS(?text, 'DNA')\n}"
+  },
+  {
+   "id": "80_obsolete_mnemonic_also_known_as_id",
+   "texts": {
+    "en": "List all UniProtKB protein ID (mnemonic) that where used in the past for current UniProtKB entries."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?uniprot ?obsoleteMnemonic \nWHERE\n{\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n        ?uniprot a up:Protein ;\n            up:oldMnemonic ?obsoleteMnemonic .\n    }\n}"
+  },
+  {
+   "id": "81_rhea_reactions_annotated_as_experimental_and_only_small_molecules",
+   "texts": {
+    "en": "Find all Rhea (only small molecule) that are used in UniProtKB where the annotation has a paper and is tagged having experimental evidence."
+   },
+   "gold_sparql": "PREFIX ECO: <http://purl.obolibrary.org/obo/ECO_>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX rh: <http://rdf.rhea-db.org/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?rhea \n  ?catalyzedReaction \n  ?source\nWHERE {\n  {  \n    SELECT \n      DISTINCT \n        ?rhea\n      WHERE {\n        GRAPh<https://sparql.rhea-db.org/rhea> {\n          ?rhea rdfs:subClassOf rh:Reaction .\n          ?rhea rh:side/rh:contains/rh:compound ?compound2 . \n          ?uc rdfs:subClassOf rh:Compound .\n        }\n        ?compound2 rdfs:subClassOf ?uc . \n    \tBIND(IF(?uc = rh:SmallMolecule, 0, 1) AS ?c)  \n     } GROUP BY ?rhea  HAVING (SUM(?c) = 0)\n  }\n  ?catalyzedReaction up:catalyzedReaction ?rhea .\n  ?reif rdf:object ?catalyzedReaction ;\n        up:attribution ?attr .\n  ?attr up:evidence ECO:0000269 ;\n        up:source ?source .\n  ?source a up:Citation .\n}"
+  },
+  {
+   "id": "82_rhea_reactions_associated_with_ec_in_uniprotkb",
+   "texts": {
+    "en": "List Rhea reactions associated with an EC (enzyme classification)."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?rhea \n  ?EC \nWHERE {\n  ?CatalyticActivity  up:catalyzedReaction   ?rhea ;\n    up:enzymeClass         ?EC .\n}"
+  },
+  {
+   "id": "83_rhea_reactions_not_associated_with_ec_in_uniprotkb",
+   "texts": {
+    "en": "List Rhea reactions that are not associated with an EC (enzyme classification)."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?rhea \n  ?EC \nWHERE {\n  ?CatalyticActivity up:catalyzedReaction ?rhea .\n  MINUS {\n    ?CatalyticActivity up:enzymeClass ?EC .\n  }\n}"
+  },
+  {
+   "id": "84_taxonomy_hierarchy",
+   "texts": {
+    "en": "Find all taxonomic records that describe species of the genus Homo."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?species \n  ?genus \nWHERE {\n  BIND(taxon:9605 AS ?genus)\n  ?species a up:Taxon ;\n           up:rank up:Species ;\n           rdfs:subClassOf ?genus .\n  ?genus a up:Taxon ;\n         up:rank up:Genus .\n}"
+  },
+  {
+   "id": "85_taxonomy_host",
+   "texts": {
+    "en": "Find taxon records that are known to have part of their life cycle in other organisms (e.g. parasite, symbiont, infection)"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?virus \n  ?host \nWHERE {\n    ?virus up:host ?host .\n}"
+  },
+  {
+   "id": "86_taxonomy_rank_and_scientific_name",
+   "texts": {
+    "en": "Retrieve the rank and the scientific name of an taxonomic record. Not all taxonomic records have a rank associated with them."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?taxon \n  ?scientificName\n  ?rank\nWHERE {\n  ?taxon a up:Taxon ;\n         up:scientificName ?scientificName .\n  OPTIONAL {\n    ?taxon up:rank ?rank\n  }\n}"
+  },
+  {
+   "id": "87_taxonomy_with_at_least_one_swissprot",
+   "texts": {
+    "en": "Find taxon records for which one reviewed UniProtKB/Swiss-Prot entry exists. We might expect species, strains, subspecies and isolates in the taxon list."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\n\nSELECT\n    DISTINCT\n         ?taxid\n         ?scientificName\n         ?domain\n         ?domainName\nWHERE {\n  ?uniprot a up:Protein .\n  # reviewed entries\n  ?uniprot up:reviewed true .\n  ?uniprot up:organism ?taxid . \n  ?taxid up:scientificName ?scientificName .\n    \n  VALUES ?domain { taxon:2 # bacteria\n                   taxon:2157 # archaea\n                   taxon:2759 # eukaryota\n                   taxon:10239 #viruses\n                 } .\n  ?taxid rdfs:subClassOf ?domain .\n}"
+  },
+  {
+   "id": "88_uniparc_linked_to_active_uniprot",
+   "texts": {
+    "en": "Show for a given UniParc accessions which active UniProtKB entries have the same amino acid sequence"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?uniparc\n  ?uniprot\nWHERE {\n  GRAPH <http://sparql.uniprot.org/uniparc>{\n    BIND(<http://purl.uniprot.org/uniparc/UPI000002DB1C> AS ?uniparc) \n    ?uniparc up:sequenceFor ?uniprot .\n  }\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n    ?uniprot a up:Protein .\n  }\n}"
+  },
+  {
+   "id": "89_uniparc_triples_directly_associated",
+   "texts": {
+    "en": "Predicates and objects, for a given UniParc accession as a subject"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n  ?predicate \n  ?object \nWHERE { \n  <http://purl.uniprot.org/uniparc/UPI000012A0AD> ?predicate ?object\n}"
+  },
+  {
+   "id": "8_prefered_gene_name_of_human_disease_related_proteins",
+   "texts": {
+    "en": "Select the preferred gene name and disease annotation of all human UniProtKB entries that are known to be involved in a disease"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?name ?text\nWHERE\n{\n        ?protein a up:Protein . \n        ?protein up:organism taxon:9606 .\n        ?protein up:encodedBy ?gene . \n        ?gene skos:prefLabel ?name .\n        ?protein up:annotation ?annotation .\n        ?annotation a up:Disease_Annotation .\n        ?annotation rdfs:comment ?text\n}"
+  },
+  {
+   "id": "90_uniprot_affected_by_metabolic_diseases_using_MeSH",
+   "texts": {
+    "en": "Find UniProtKB proteins involved in metabolic diseases using the MeSH concept for 'Metabolic Diseases'."
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n ?disease ?protein\nWHERE {\n  SERVICE<https://id.nlm.nih.gov/mesh/sparql> {\n    GRAPH <http://id.nlm.nih.gov/mesh> {\n      # Mesh M0013493 represents the concept 'Metabolic Diseases'\n\t  ?mesh <http://id.nlm.nih.gov/mesh/vocab#broaderDescriptor>* ?broader .\n      ?broader <http://id.nlm.nih.gov/mesh/vocab#preferredConcept> <http://id.nlm.nih.gov/mesh/M0013493> .\n    }\n  }\n  GRAPH <http://sparql.uniprot.org/diseases>{\n    ?disease a up:Disease ;\n    \trdfs:seeAlso ?mesh .\n    ?mesh up:database <http://purl.uniprot.org/database/MeSH> .\n  }\n  GRAPH <http://sparql.uniprot.org/uniprot> {\n     ?protein up:annotation/up:disease ?disease . \n  }\n}"
+  },
+  {
+   "id": "91_uniprot_alternative_protein_full_name",
+   "texts": {
+    "en": "Alternative protein full names for UniProtKB entries"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein \n  ?fullName\nWHERE {\n  ?protein a up:Protein ;\n           up:alternativeName ?recommendedName .\n  ?recommendedName up:fullName ?fullName .\n}"
+  },
+  {
+   "id": "92_uniprot_bioregistry_iri_translation",
+   "texts": {
+    "en": "Translate the global unique identifier for a UniProtKB record into other options using the bioregistry translating endpoint."
+   },
+   "gold_sparql": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?protein \n    ?otherIdentifier\nWHERE {\n    BIND(uniprotkb:P00750 AS ?protein)\n    ?protein a up:Protein .\n    SERVICE <https://bioregistry.io/sparql> {\n        ?protein owl:sameAs ?otherIdentifier .\n    }\n}"
+  },
+  {
+   "id": "93_uniprot_created_modified_updated",
+   "texts": {
+    "en": "List the created, last modified, and last sequence update dates for UniProtKB proteins."
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?protein \n  ?created\n  ?modified\n  ?version\nWHERE {\n  ?protein a up:Protein ;\n           up:created ?created ;\n           up:modified ?modified ;\n           up:version ?version .\n}"
+  },
+  {
+   "id": "94_uniprot_encoding_gene",
+   "texts": {
+    "en": "List UniProtKB proteins with their associated named gene"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein\n  ?gene \nWHERE {\n  ?protein a up:Protein ;\n           up:encodedBy ?gene .\n}"
+  },
+  {
+   "id": "95_uniprot_encoding_gene_alternative_names",
+   "texts": {
+    "en": "List UniProtKB proteins with their associated gene and the gene's names that are used in the field, but not recommended for use by UniProtKB"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein\n  ?gene ?altGeneName\nWHERE {\n  ?protein a up:Protein ;\n           up:encodedBy ?gene .\n  ?gene skos:altLabel ?altGeneName .\n}"
+  },
+  {
+   "id": "96_uniprot_encoding_gene_name",
+   "texts": {
+    "en": "List UniProtKB proteins with their associated gene and the gene's preffered name"
+   },
+   "gold_sparql": "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein\n  ?gene \nWHERE {\n  ?protein a up:Protein ;\n           up:encodedBy ?gene .\n  ?gene skos:prefLabel ?recommendedGeneName .\n}"
+  },
+  {
+   "id": "97_uniprot_encoding_gene_org_name",
+   "texts": {
+    "en": "List UniProtKB proteins with their associated gene and the gene's ORF label"
+   },
+   "gold_sparql": "PREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT\n  ?gene \n  ?orfName\nWHERE {\n  ?protein a up:Protein ;\n           up:encodedBy ?gene .\n  ?gene up:orfName ?orfName .\n}"
+  },
+  {
+   "id": "98_uniprot_entries_with_more_than_two_geneid_crossrefences",
+   "texts": {
+    "en": "Find GeneID's crosslinked to more than one human or mouse UniProtKB entry"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX up: <http://purl.uniprot.org/core/>\nPREFIX taxon:<http://purl.uniprot.org/taxon/>\nSELECT \n  ?geneid \n  ?organism \n  (GROUP_CONCAT(?protein; separator=', ') AS ?entries)\nWHERE\n{\n  VALUES ?organism {taxon:9606 taxon:10090}\n  ?geneid up:database <http://purl.uniprot.org/database/GeneID> .\n  ?protein rdfs:seeAlso ?geneid ; \n           up:organism ?organism\n} GROUP BY ?geneid ?organism HAVING (COUNT(?protein) > 1) ORDER BY ?organism ?geneid\n"
+  },
+  {
+   "id": "99_uniprot_identifiers_org_translation",
+   "texts": {
+    "en": "Translate a selection of UniProtKB accession numbers into other options using the identifiers.org translating endpoint."
+   },
+   "gold_sparql": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX uniprotkb: <http://purl.uniprot.org/uniprot/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT \n    ?protein \n    ?otherIdentifier\nWHERE {\n    VALUES (?protein) {(uniprotkb:P00750) (uniprotkb:P05067)}\n    ?protein a up:Protein .\n    SERVICE <https://sparql.api.identifiers.org/sparql> {\n        ?protein owl:sameAs ?otherIdentifier .\n    }\n}"
+  },
+  {
+   "id": "9_human_variant_loss_of_function",
+   "texts": {
+    "en": "Select all human UniProtKB entries with a sequence variant that leads to a 'loss of function'"
+   },
+   "gold_sparql": "PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX taxon: <http://purl.uniprot.org/taxonomy/>\nPREFIX up: <http://purl.uniprot.org/core/>\n\nSELECT ?protein ?text\nWHERE\n{ \n        ?protein a up:Protein .\n        ?protein up:organism taxon:9606 . \n        ?protein up:annotation ?annotation .\n        ?annotation a up:Natural_Variant_Annotation . \n        ?annotation rdfs:comment ?text .\n        FILTER (CONTAINS(?text, 'loss of function'))\n}"
+  }
+ ]
+}

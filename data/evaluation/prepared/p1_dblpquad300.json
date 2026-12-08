@@ -1,0 +1,2110 @@
+{
+ "name": "p1_dblpquad300",
+ "dataset_id": "urn:kgqa:dblp",
+ "endpoint": "http://fim-zu229-05l.htwk-leipzig.de:7019/",
+ "agent": null,
+ "sample_seed": 2027,
+ "sample_note": "stratified sample: 30 per query type, 10 types, of the 2,000 DBLP-QuAD test questions",
+ "questions": [
+  {
+   "id": "Q0005",
+   "texts": {
+    "en": "Which papers did the author Kawasaki, H. write?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/08/4968> }"
+  },
+  {
+   "id": "Q0010",
+   "texts": {
+    "en": "Which papers did the author José Joaquín Bernal write?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/12/3559> }"
+  },
+  {
+   "id": "Q0020",
+   "texts": {
+    "en": "What is the ORCID of the person P. J. Bentley?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/pid/35/6713> <https://dblp.org/rdf/schema#orcid> ?answer }"
+  },
+  {
+   "id": "Q0033",
+   "texts": {
+    "en": "Which publications did Matsuura, Hiroshi write?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/58/2802> }"
+  },
+  {
+   "id": "Q0039",
+   "texts": {
+    "en": "Which publications did Gerhard S. author?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/86/716> }"
+  },
+  {
+   "id": "Q0051",
+   "texts": {
+    "en": "What are the publications written by the author Felix Martinez-Rios?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/46/6830> }"
+  },
+  {
+   "id": "Q0059",
+   "texts": {
+    "en": "What are the papers written by Lih-Wee Chew?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/39/6118> }"
+  },
+  {
+   "id": "Q0062",
+   "texts": {
+    "en": "What are the publications written by the author D. Hünerbein?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/83/10> }"
+  },
+  {
+   "id": "Q0070",
+   "texts": {
+    "en": "What are the publications written by the author Pedro R.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/252/1438> }"
+  },
+  {
+   "id": "Q0073",
+   "texts": {
+    "en": "Which publications did Peter K. write?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/77/115> }"
+  },
+  {
+   "id": "Q0074",
+   "texts": {
+    "en": "What are the papers written by Yoon, S.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/40/2705> }"
+  },
+  {
+   "id": "Q0082",
+   "texts": {
+    "en": "What are the papers written by the person Ravi Netravali?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/123/3350-1> }"
+  },
+  {
+   "id": "Q0084",
+   "texts": {
+    "en": "Which publications did Tamás Linder author?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/56/2539> }"
+  },
+  {
+   "id": "Q0085",
+   "texts": {
+    "en": "Zukerman, I. is primarily affiliated to which institution?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/pid/z/IngridZukerman> <https://dblp.org/rdf/schema#primaryAffiliation> ?answer }"
+  },
+  {
+   "id": "Q0094",
+   "texts": {
+    "en": "Mention the webpage of the researcher Rolf Findeisen."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/pid/39/7855> <https://dblp.org/rdf/schema#webpage> ?answer }"
+  },
+  {
+   "id": "Q0096",
+   "texts": {
+    "en": "What are the papers written by the person Huth, M.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/h/MichaelHuth> }"
+  },
+  {
+   "id": "Q0105",
+   "texts": {
+    "en": "Which venues has Amit P. published in?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/230/9003> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0108",
+   "texts": {
+    "en": "In AGIT Journal, which papers did the author Ralf Bill publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/99/3431> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'AGIT Journal' }"
+  },
+  {
+   "id": "Q0111",
+   "texts": {
+    "en": "Which paper written by Gorjan Alagic with Alexander Russell was published in Bull. EATCS?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/14/1123> . ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/r/AlexanderRussell> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Bull. EATCS' }"
+  },
+  {
+   "id": "Q0141",
+   "texts": {
+    "en": "List the papers published by Mohsen Vatani in the last three years."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/158/4992> . ?answer <https://dblp.org/rdf/schema#yearOfPublication> ?y FILTER(?y > YEAR(NOW())-3) }"
+  },
+  {
+   "id": "Q0142",
+   "texts": {
+    "en": "Which papers did the author Yang, Meng publish in the last four years?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/44/2761-13> . ?answer <https://dblp.org/rdf/schema#yearOfPublication> ?y FILTER(?y > YEAR(NOW())-4) }"
+  },
+  {
+   "id": "Q0150",
+   "texts": {
+    "en": "Who are the co-authors of Thomas A. Henzinger?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/h/ThomasAHenzinger> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/h/ThomasAHenzinger>) }"
+  },
+  {
+   "id": "Q0155",
+   "texts": {
+    "en": "Which papers did the author Richard E. Stearns publish in the last 3 years?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/s/RichardEdwinStearns> . ?answer <https://dblp.org/rdf/schema#yearOfPublication> ?y FILTER(?y > YEAR(NOW())-3) }"
+  },
+  {
+   "id": "Q0162",
+   "texts": {
+    "en": "Mention the co-authors of Chang Yun Park."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/08/3987> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/08/3987>) }"
+  },
+  {
+   "id": "Q0181",
+   "texts": {
+    "en": "In the last two years, which papers did Atsushi Shibai publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/244/4340> . ?answer <https://dblp.org/rdf/schema#yearOfPublication> ?y FILTER(?y > YEAR(NOW())-2) }"
+  },
+  {
+   "id": "Q0186",
+   "texts": {
+    "en": "What are the publications written by the authors Amr Tolba and Abdulaziz Alarifi in collaboration?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/167/0653> . ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/165/5231> }"
+  },
+  {
+   "id": "Q0197",
+   "texts": {
+    "en": "Which papers did the author M. Martín publish in the last 3 years?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/77/8802> . ?answer <https://dblp.org/rdf/schema#yearOfPublication> ?y FILTER(?y > YEAR(NOW())-3) }"
+  },
+  {
+   "id": "Q0199",
+   "texts": {
+    "en": "What publications did Sakauchi, Hideki publish in J. Netw. Syst. Manag.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/29/9425> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Netw. Syst. Manag.' }"
+  },
+  {
+   "id": "Q0201",
+   "texts": {
+    "en": "What are the titles of the papers that Eick, Angela A. published in the last 7 years and in which venues?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/155/2756> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-7) . ?x <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . ?x <https://dblp.org/rdf/schema#title> ?secondanswer }"
+  },
+  {
+   "id": "Q0206",
+   "texts": {
+    "en": "List the papers published by Mengjie Zhang and in which year."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?firstanswer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/z/MengjieZhang> . ?firstanswer <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q0212",
+   "texts": {
+    "en": "What are the papers published by Jiménez, Marta and in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?firstanswer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/29/5669> . ?firstanswer <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q0224",
+   "texts": {
+    "en": "Which publications did Tianzhun W. author and in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?firstanswer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/164/9374> . ?firstanswer <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q0226",
+   "texts": {
+    "en": "Which publications did Abdelaziz H. author and in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?firstanswer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/71/5058> . ?firstanswer <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q0231",
+   "texts": {
+    "en": "Name the co-authors of Sussman, A. and where are they affiliated?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/s/AlanSussman> . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER(?firstanswer != <https://dblp.org/pid/s/AlanSussman>) . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q0234",
+   "texts": {
+    "en": "With which other authors has D. Sangiorgi co-authored papers in the last 4 years and where are they affiliated?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/s/DavideSangiorgi> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-4) . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER(?firstanswer != <https://dblp.org/pid/s/DavideSangiorgi>) . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q0235",
+   "texts": {
+    "en": "What are the titles of the papers that Hohenberger, Susan published in the last 7 years and in which venues?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/81/1241> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-7) . ?x <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . ?x <https://dblp.org/rdf/schema#title> ?secondanswer }"
+  },
+  {
+   "id": "Q0236",
+   "texts": {
+    "en": "With which other authors has Johan Nilsson co-authored papers in the last 8 years and where are they affiliated?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/70/1586> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-8) . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER(?firstanswer != <https://dblp.org/pid/70/1586>) . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q0246",
+   "texts": {
+    "en": "What are the titles of the papers that the author Loïc Pottier published and in which venues?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/27/6364> . ?x <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . ?x <https://dblp.org/rdf/schema#title> ?secondanswer }"
+  },
+  {
+   "id": "Q0263",
+   "texts": {
+    "en": "In which venues did M. Goljan publish papers in the last four years and what are the titles of these papers?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/77/4882> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-4) . ?x <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . ?x <https://dblp.org/rdf/schema#title> ?secondanswer }"
+  },
+  {
+   "id": "Q0266",
+   "texts": {
+    "en": "Which publications did François Major author and in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?firstanswer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/03/1153> . ?firstanswer <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q0291",
+   "texts": {
+    "en": "Name the co-authors of Molinos, E. J. and where are they affiliated?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/64/10830> . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER(?firstanswer != <https://dblp.org/pid/64/10830>) . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q0295",
+   "texts": {
+    "en": "Mention the other authors with whom Ralyté, J. has co-authored papers in the last 9 years and where are they affiliated."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/79/3065> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-9) . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER(?firstanswer != <https://dblp.org/pid/79/3065>) . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q0305",
+   "texts": {
+    "en": "Does C. M. H. de Figueiredo have an ORCID?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/pid/09/5415> <https://dblp.org/rdf/schema#orcid> ?x }"
+  },
+  {
+   "id": "Q0310",
+   "texts": {
+    "en": "Did the author Luo, Zhaoyi publish the paper 'BSML-mbeddr: integrating semantically configurable state-machine models in a C programming environment' in International Conference on Software Language Engineering?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/sle/LuoA16> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/133/3656> . <https://dblp.org/rec/conf/sle/LuoA16> <https://dblp.org/rdf/schema#publishedIn> 'SLE' }"
+  },
+  {
+   "id": "Q0315",
+   "texts": {
+    "en": "Was the paper 'Evaluation of multiresolution image fusion algorithms' co-authored by V. J. D. Tsai and Frederic T.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/igarss/Tsai04> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/50/809> . <https://dblp.org/rec/conf/igarss/Tsai04> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/30/4974> }"
+  },
+  {
+   "id": "Q0325",
+   "texts": {
+    "en": "Did the authors Rüdiger S. and Werner R. co-author the paper 'Unit commitment in power generation - a basic model and some extensions'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/anor/GollmerNRS00> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/86/4769> . <https://dblp.org/rec/journals/anor/GollmerNRS00> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/r/WernerRomisch> }"
+  },
+  {
+   "id": "Q0340",
+   "texts": {
+    "en": "Did Robert A. Hagens publish the paper 'Operational Requirements for X400 Management Domains in the GO-MHS Community' in the last 8 years?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/rfc/rfc1649> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/85/6439> . <https://dblp.org/rec/journals/rfc/rfc1649> <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-8) }"
+  },
+  {
+   "id": "Q0344",
+   "texts": {
+    "en": "Does the author Friedrich Pillichshammer have an ORCID?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/pid/p/FriedrichPillichshammer> <https://dblp.org/rdf/schema#orcid> ?x }"
+  },
+  {
+   "id": "Q0347",
+   "texts": {
+    "en": "Have Nan L. and Yong Hu co-authored the paper 'The Deep Convolutional Neural Network for NOx Emission Prediction of a Coal-Fired Boiler'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/access/LiH20b> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/84/3795> . <https://dblp.org/rec/journals/access/LiH20b> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/49/2905> }"
+  },
+  {
+   "id": "Q0352",
+   "texts": {
+    "en": "Does X. Wu have an ORCID?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/pid/w/XiaolinWu> <https://dblp.org/rdf/schema#orcid> ?x }"
+  },
+  {
+   "id": "Q0365",
+   "texts": {
+    "en": "Has Eun Jung Yoon published the paper 'Mining Implicit Social Network with Context-Aware Technologies' in WEB?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/web/YoonZ11> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/53/10351> . <https://dblp.org/rec/conf/web/YoonZ11> <https://dblp.org/rdf/schema#publishedIn> 'WEB' }"
+  },
+  {
+   "id": "Q0377",
+   "texts": {
+    "en": "Has Haseeb Bokhari published in DAC in the last six years?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/139/5964> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-6) . ?x <https://dblp.org/rdf/schema#publishedIn> 'DAC' }"
+  },
+  {
+   "id": "Q0383",
+   "texts": {
+    "en": "Was the paper 'Pointwise Paraphrase Appraisal is Potentially Problematic' published by Hannah Chen in Association of Computational Linguistics?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/acl/ChenJE20> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/170/4543> . <https://dblp.org/rec/conf/acl/ChenJE20> <https://dblp.org/rdf/schema#publishedIn> 'ACL (student)' }"
+  },
+  {
+   "id": "Q0394",
+   "texts": {
+    "en": "Did Alexandre J. T. Santos publish the paper 'Intelligent Hierarchical Intrusion Detection System for VANETs' in the last seven years?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icumt/GoncalvesMS21> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/169/1590> . <https://dblp.org/rec/conf/icumt/GoncalvesMS21> <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-7) }"
+  },
+  {
+   "id": "Q0395",
+   "texts": {
+    "en": "Did A. El-Saddik publish the paper 'Devising Digital Twins DNA Paradigm for Modeling ISO-Based City Services' in the last 2 years?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/sensors/BadawiLE21> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/06/1887> . <https://dblp.org/rec/journals/sensors/BadawiLE21> <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-2) }"
+  },
+  {
+   "id": "Q0402",
+   "texts": {
+    "en": "Was the paper 'Fast Convergence in the Double Oral Auction' not co-authored by the authors Li, Y. and Sepehr Assadi?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/teco/AssadiKLV17> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/37/4190-25> . <https://dblp.org/rec/journals/teco/AssadiKLV17> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/125/2903> FILTER NOT EXISTS { <https://dblp.org/rec/journals/teco/AssadiKLV17> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/37/4190-25> . <https://dblp.org/rec/journals/teco/AssadiKLV17> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/125/2903> } }"
+  },
+  {
+   "id": "Q0404",
+   "texts": {
+    "en": "Did Volker Graefe not publish in Mach. Vis. Appl.?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/94/5597> . ?x <https://dblp.org/rdf/schema#publishedIn> 'Mach. Vis. Appl.' FILTER NOT EXISTS { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/94/5597> . ?x <https://dblp.org/rdf/schema#publishedIn> 'Mach. Vis. Appl.' } }"
+  },
+  {
+   "id": "Q0408",
+   "texts": {
+    "en": "Have Namprempre, Chanathip and Michel Abdalla not co-authored the paper 'On the (Im)possibility of Blind Message Authentication Codes'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/ctrsa/AbdallaNN06> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/77/4059> . <https://dblp.org/rec/conf/ctrsa/AbdallaNN06> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/67/2285> FILTER NOT EXISTS { <https://dblp.org/rec/conf/ctrsa/AbdallaNN06> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/77/4059> . <https://dblp.org/rec/conf/ctrsa/AbdallaNN06> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/67/2285> } }"
+  },
+  {
+   "id": "Q0414",
+   "texts": {
+    "en": "Have Luca De Cicco and Mascolo, S. not co-authored the paper 'Experimental investigation of the google congestion control for real-time flows'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/sigcomm/CiccoCM13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/89/4748> . <https://dblp.org/rec/conf/sigcomm/CiccoCM13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/68/4757> FILTER NOT EXISTS { <https://dblp.org/rec/conf/sigcomm/CiccoCM13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/89/4748> . <https://dblp.org/rec/conf/sigcomm/CiccoCM13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/68/4757> } }"
+  },
+  {
+   "id": "Q0420",
+   "texts": {
+    "en": "Did the author Madalina Croitoru not publish the paper 'Dialectical Characterization of Consistent Query Explanation with Existential Rules'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/flairs/AriouaC16> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/31/4430> FILTER NOT EXISTS { <https://dblp.org/rec/conf/flairs/AriouaC16> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/31/4430> } }"
+  },
+  {
+   "id": "Q0427",
+   "texts": {
+    "en": "Wasn't the paper 'Faithful Implementations of Distributed Algorithms and Control Laws' not published by the author Takashi Tanaka?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/TanakaFL13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/97/6811> FILTER NOT EXISTS { <https://dblp.org/rec/journals/corr/TanakaFL13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/97/6811> } }"
+  },
+  {
+   "id": "Q0428",
+   "texts": {
+    "en": "Was the paper 'An Operating System Infrastructure for Remote Code Update in Deeply Embedded Systems' not co-authored by the authors Giovani G. and Antônio Augusto Fröhlich?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/hotswup/GracioliF08> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/40/3248> . <https://dblp.org/rec/conf/hotswup/GracioliF08> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/43/6521> FILTER NOT EXISTS { <https://dblp.org/rec/conf/hotswup/GracioliF08> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/40/3248> . <https://dblp.org/rec/conf/hotswup/GracioliF08> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/43/6521> } }"
+  },
+  {
+   "id": "Q0451",
+   "texts": {
+    "en": "Didn't Yu-Yung Li publish the paper 'Extracting relevant features for diagnosing machine tool faults in cloud architecture' in CASE?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/case/LiYTC15> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/169/2532> . <https://dblp.org/rec/conf/case/LiYTC15> <https://dblp.org/rdf/schema#publishedIn> 'CASE' FILTER NOT EXISTS { <https://dblp.org/rec/conf/case/LiYTC15> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/169/2532> . <https://dblp.org/rec/conf/case/LiYTC15> <https://dblp.org/rdf/schema#publishedIn> 'CASE' } }"
+  },
+  {
+   "id": "Q0474",
+   "texts": {
+    "en": "Has the paper 'Interactive Hierarchical Object Proposals' not been published by Zhang, J. in IEEE Trans. Circuits Syst. Video Technol.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/tcsv/ChenZHYLY19> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/10/239-2> . <https://dblp.org/rec/journals/tcsv/ChenZHYLY19> <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Circuits Syst. Video Technol.' FILTER NOT EXISTS { <https://dblp.org/rec/journals/tcsv/ChenZHYLY19> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/10/239-2> . <https://dblp.org/rec/journals/tcsv/ChenZHYLY19> <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Circuits Syst. Video Technol.' } }"
+  },
+  {
+   "id": "Q0499",
+   "texts": {
+    "en": "Wasn't the paper 'Closed-Loop Proportion-Derivative Control of Suppressing Seizures in a Neural Mass Model' published by the author A. Jackson in ISCAS?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/iscas/XiaSZJTD19> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/27/3387-1> . <https://dblp.org/rec/conf/iscas/XiaSZJTD19> <https://dblp.org/rdf/schema#publishedIn> 'ISCAS' FILTER NOT EXISTS { <https://dblp.org/rec/conf/iscas/XiaSZJTD19> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/27/3387-1> . <https://dblp.org/rec/conf/iscas/XiaSZJTD19> <https://dblp.org/rdf/schema#publishedIn> 'ISCAS' } }"
+  },
+  {
+   "id": "Q0502",
+   "texts": {
+    "en": "Was a paper not not co-authored by Syring, Alexander and Saidi, Selma?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/233/0575> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/95/10843> }"
+  },
+  {
+   "id": "Q0507",
+   "texts": {
+    "en": "Didn't Mircea V. and Prodan, Lucian not co-author a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/91/1833> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/43/3976> }"
+  },
+  {
+   "id": "Q0526",
+   "texts": {
+    "en": "Was a paper not not co-authored by João P. Papa and Clayton Reginaldo Pereira?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/96/3441> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/208/7460> }"
+  },
+  {
+   "id": "Q0529",
+   "texts": {
+    "en": "Has the author Denice C. Adkins not not published in 2016?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/175/2753> . ?x <https://dblp.org/rdf/schema#yearOfPublication> '2016' }"
+  },
+  {
+   "id": "Q0533",
+   "texts": {
+    "en": "Did the authors Peter Nordquist and Mark Grossman not not co-author a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/97/583> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/00/3442> }"
+  },
+  {
+   "id": "Q0543",
+   "texts": {
+    "en": "Was a paper not not co-authored by Sunita V. and Yunus Khan?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/173/3740> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/303/5678> }"
+  },
+  {
+   "id": "Q0545",
+   "texts": {
+    "en": "Have Shuyuan Yang and Q. Li not not co-authored a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/81/2383> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/181/2689> }"
+  },
+  {
+   "id": "Q0551",
+   "texts": {
+    "en": "Did the author S. X.-D. Tan not not publish in 2018?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/t/SXDTan> . ?x <https://dblp.org/rdf/schema#yearOfPublication> '2018' }"
+  },
+  {
+   "id": "Q0589",
+   "texts": {
+    "en": "Did the authors William M. McEneaney and Julian B. not not co-author a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/10/3006> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/126/0590> }"
+  },
+  {
+   "id": "Q0594",
+   "texts": {
+    "en": "Was the paper 'An adaptive change detection scheme for a nonlinear beam model' not not published by the person Ben G. Fitzpatrick?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/kybernetika/DemetriouF97> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/34/9133> }"
+  },
+  {
+   "id": "Q0598",
+   "texts": {
+    "en": "Did the authors Ümit V. Çatalyürek and Cevdet A. not not co-author a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/c/UmitVCatalyurek> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/81/4774> }"
+  },
+  {
+   "id": "Q0609",
+   "texts": {
+    "en": "In International Joint Conference on Artificial Intelligence and J. Am. Soc. Inf. Sci., what papers did Antoine Amarilli publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/56/9687> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'IJCAI' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Am. Soc. Inf. Sci.' } }"
+  },
+  {
+   "id": "Q0612",
+   "texts": {
+    "en": "What papers did Silva, João Pedro Carlos Gomes da publish in Int. J. Artif. Intell. Tools and CoRR?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/181/1840> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Artif. Intell. Tools' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'CoRR' } }"
+  },
+  {
+   "id": "Q0615",
+   "texts": {
+    "en": "What publications did the author Peter A. Flach publish in CoRR and SICE?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/f/PeterAFlach> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'CoRR' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'SICE' } }"
+  },
+  {
+   "id": "Q0620",
+   "texts": {
+    "en": "Antonella Molinaro and Raschellà, A. published which papers?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/11/4677> } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/27/7304> } }"
+  },
+  {
+   "id": "Q0626",
+   "texts": {
+    "en": "List all the papers that Catherine Dehollain and Gürkan Y. published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/54/7007> } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/30/11256> } }"
+  },
+  {
+   "id": "Q0631",
+   "texts": {
+    "en": "Lukasz Golab and L. Chen published which papers?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/42/3296> } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/176/0843> } }"
+  },
+  {
+   "id": "Q0636",
+   "texts": {
+    "en": "Kunwadee Sripanidkulchai and M. Y. Hajjat published which papers in ACM International Conference on Emerging Networking Experiments and Technologies?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/52/709> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'CoNEXT' } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/62/7061> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'CoNEXT' } }"
+  },
+  {
+   "id": "Q0637",
+   "texts": {
+    "en": "List all the papers that Rob Koper published in J. Educ. Technol. Soc. and ECAI."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/52/2962> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Educ. Technol. Soc.' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'ECAI' } }"
+  },
+  {
+   "id": "Q0653",
+   "texts": {
+    "en": "Fox, David and X. Zhen published which papers?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/53/1420> } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/76/5980> } }"
+  },
+  {
+   "id": "Q0659",
+   "texts": {
+    "en": "What are the primary affiliations of Joaquim P. and David M.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/pid/12/9209> <https://dblp.org/rdf/schema#primaryAffiliation> ?answer } UNION { <https://dblp.org/pid/135/6246> <https://dblp.org/rdf/schema#primaryAffiliation> ?answer } }"
+  },
+  {
+   "id": "Q0663",
+   "texts": {
+    "en": "What are the papers that Pablo P. and Altieri, A. published in ISIT?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/44/1416> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ISIT' } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/44/9368> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ISIT' } }"
+  },
+  {
+   "id": "Q0678",
+   "texts": {
+    "en": "What publications did the author Xiu-Yun Wu publish in J. Intell. Fuzzy Syst. and FRUCT?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/50/5353> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Intell. Fuzzy Syst.' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'FRUCT' } }"
+  },
+  {
+   "id": "Q0679",
+   "texts": {
+    "en": "What are all the papers that Susanne S. and Diane E. Strode published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/00/3631> } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/12/5119> } }"
+  },
+  {
+   "id": "Q0683",
+   "texts": {
+    "en": "Samir D. and Estublier, Jacky published which papers in EWSPT?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/57/4409> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'EWSPT' } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/80/4499> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'EWSPT' } }"
+  },
+  {
+   "id": "Q0693",
+   "texts": {
+    "en": "List all the papers that Klaus Röbenack and Klemens Fritzsche published in Int. J. Appl. Math. Comput. Sci.."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/09/6414> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Appl. Math. Comput. Sci.' } UNION { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/190/6473> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Appl. Math. Comput. Sci.' } }"
+  },
+  {
+   "id": "Q0696",
+   "texts": {
+    "en": "In ICADL and iStar, what papers did Mohamed Othman publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/06/635> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'ICADL' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'iStar' } }"
+  },
+  {
+   "id": "Q0703",
+   "texts": {
+    "en": "Which author published the paper on Transportation performance and has the name Apichit?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/access/ManeengamU22> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q0718",
+   "texts": {
+    "en": "Hui published the publication on Protocol format in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/mass/XuYZ18> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/23/2274> . <https://dblp.org/rec/conf/mass/XuYZ18> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0720",
+   "texts": {
+    "en": "Which research paper on Number euler equations was published by Yelash in J. Comput. Phys.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/145/0284> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Comput. Phys.' }"
+  },
+  {
+   "id": "Q0722",
+   "texts": {
+    "en": "Name the venue in which Yaroslav published the paper about Pose prediction."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/jcamd/IgnatovLASPKKGK19> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/176/8472> . <https://dblp.org/rec/journals/jcamd/IgnatovLASPKKGK19> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0732",
+   "texts": {
+    "en": "Dominique published the publication on Time machines in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/siggraph/Nahas05> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/171/4147> . <https://dblp.org/rec/conf/siggraph/Nahas05> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0748",
+   "texts": {
+    "en": "Which author with the name Jean published the paper about Area computing?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/iopads/BesterFKTT99> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q0752",
+   "texts": {
+    "en": "Find the paper on Sharing mechanism that was published by Dabbous in ICNP."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/66/5037> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ICNP' }"
+  },
+  {
+   "id": "Q0770",
+   "texts": {
+    "en": "Which author published the paper on Service differentiation and has the name Chen?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/iam/ChenCGXT14> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q0778",
+   "texts": {
+    "en": "Mention the publication on Behavior heterogeneity that was published by Zhu in Int. J. Model. Simul. Sci. Comput.."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/268/8902> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Model. Simul. Sci. Comput.' }"
+  },
+  {
+   "id": "Q0779",
+   "texts": {
+    "en": "Nakamura published the publication on Congestion control in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/iscit/OgawaKNNS12> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/180/7652> . <https://dblp.org/rec/conf/iscit/OgawaKNNS12> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0780",
+   "texts": {
+    "en": "Name the author who published the paper on Stroke correspondence and has the name Jungpil."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/informaticaSI/Shin04> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q0789",
+   "texts": {
+    "en": "Bruce published the publication on Computing systems in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/micro/CaillouetS74> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/30/1206> . <https://dblp.org/rec/conf/micro/CaillouetS74> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0794",
+   "texts": {
+    "en": "Which research paper on Management techniques was published by Gabriel in ICTON?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/05/3903> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ICTON' }"
+  },
+  {
+   "id": "Q0798",
+   "texts": {
+    "en": "In which venue did Letizia publish the paper about Shot receiver?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/icl-gnss/HuangP13> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/01/3646> . <https://dblp.org/rec/conf/icl-gnss/HuangP13> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0809",
+   "texts": {
+    "en": "How many co-authors does Yi W. have?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/04/470> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/04/470>) }"
+  },
+  {
+   "id": "Q0810",
+   "texts": {
+    "en": "Count the number of papers that Georgi V. has published in Asymptot. Anal.."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/131/2065> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Asymptot. Anal.' }"
+  },
+  {
+   "id": "Q0818",
+   "texts": {
+    "en": "What is the average number of research papers published by the author Jan Sliwka per year?"
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/97/10511> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0822",
+   "texts": {
+    "en": "Count the number of co-authors that Matt Jacobs has."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/198/6693> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/198/6693>) }"
+  },
+  {
+   "id": "Q0823",
+   "texts": {
+    "en": "Count the number of papers that S. D. Gamini Jayasinghe and Milad A. wrote together."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/127/0984> . ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/300/7626> }"
+  },
+  {
+   "id": "Q0831",
+   "texts": {
+    "en": "Report the average number of co-authors for publications published by Heinz Hofbauer."
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/03/2985> . ?x <https://dblp.org/rdf/schema#numberOfCreators> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0843",
+   "texts": {
+    "en": "How many papers did Penney, G. P. and M. Figl write together?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/49/2675> . ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/57/3898> }"
+  },
+  {
+   "id": "Q0853",
+   "texts": {
+    "en": "What is the average number of publications published by Yamazaki, Akira per year?"
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/73/233> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0866",
+   "texts": {
+    "en": "Count the number of papers that Jake Grozdanovski has published in International Conference on Software and Data Technologies."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/297/9368> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ICSOFT' }"
+  },
+  {
+   "id": "Q0871",
+   "texts": {
+    "en": "How many papers has Direk S. published in GCCE?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/11/11481> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'GCCE' }"
+  },
+  {
+   "id": "Q0886",
+   "texts": {
+    "en": "Count the number of papers that Tomohiro Nakatani has published."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/38/5179> }"
+  },
+  {
+   "id": "Q0887",
+   "texts": {
+    "en": "How many publications has the author Yuan Wang published?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/41/3241> }"
+  },
+  {
+   "id": "Q0889",
+   "texts": {
+    "en": "In ACM Trans. Embed. Comput. Syst., how many publications has Lazarescu, M. T. published?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/36/5841> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'ACM Trans. Embed. Comput. Syst.' }"
+  },
+  {
+   "id": "Q0891",
+   "texts": {
+    "en": "Calculate the average number of papers published by T. Luczak per year."
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/35/5622> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0893",
+   "texts": {
+    "en": "What is the average number of papers published by Richard Deane Terrell per year?"
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/45/1135> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0901",
+   "texts": {
+    "en": "When was the first publication by Tyler Marghetis published?"
+   },
+   "gold_sparql": "SELECT DISTINCT MIN(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/175/9810> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q0905",
+   "texts": {
+    "en": "When was the last publication by Alberto C. Pérez published?"
+   },
+   "gold_sparql": "SELECT DISTINCT MAX(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/128/5240p> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q0935",
+   "texts": {
+    "en": "With which author does Lin Zhang has the most papers and how many?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/37/1629-21> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/37/1629-21>)} GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0936",
+   "texts": {
+    "en": "In which venue did Wenshan Song publish the most publications and how many?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/146/5966> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0941",
+   "texts": {
+    "en": "In which venue did Xiao, Lin publish the most papers and how many?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/98/4025> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0945",
+   "texts": {
+    "en": "Who is the most common co-author of Lohoff, Laura and how many papers do they have together?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/294/7303> . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer FILTER(?answer != <https://dblp.org/pid/294/7303>)} GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0946",
+   "texts": {
+    "en": "In which venue did Kim, S. publish the most publications and how many?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/34/2805> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0963",
+   "texts": {
+    "en": "Report the venue in which Anyanwu, J. Ada published the most papers."
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/62/6794> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0973",
+   "texts": {
+    "en": "Report the venue in which J. Gant published the most papers."
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/87/9169> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0974",
+   "texts": {
+    "en": "In which year did L. Zhao publish their first paper?"
+   },
+   "gold_sparql": "SELECT DISTINCT MIN(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/63/5422-1> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q0978",
+   "texts": {
+    "en": "In which year did David P. Chassin publish their last paper?"
+   },
+   "gold_sparql": "SELECT DISTINCT MAX(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/21/151> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q0987",
+   "texts": {
+    "en": "When was the last publication by Xiaowu Dai published?"
+   },
+   "gold_sparql": "SELECT DISTINCT MAX(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/232/3931> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q0990",
+   "texts": {
+    "en": "Jamelot, Erell published the most publications in which venue?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/131/7641> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q0998",
+   "texts": {
+    "en": "In which venue did Youngeun Kim publish the most publications and how many?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/58/2943> . ?x <https://dblp.org/rdf/schema#publishedIn> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q1001",
+   "texts": {
+    "en": "'Recognition of the Electrophilic and Nucleophilic Centers in Molecules Via the Radical Charge Transfer Fukui Function' was published in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/candc/Korchowiec00> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1004",
+   "texts": {
+    "en": "Mention the number of authors of the paper 'Model Driven Engineering in Operative Industrial Process Control Environments - - Overview -'."
+   },
+   "gold_sparql": "SELECT ?answer WHERE { <https://dblp.org/rec/conf/birthday/Epple10> <https://dblp.org/rdf/schema#numberOfCreators> ?answer }"
+  },
+  {
+   "id": "Q1009",
+   "texts": {
+    "en": "How many authors does the publication 'The analysis of surface electromyographic signal characteristics of human arm muscle function state based on the theory of Chinese medicine' have?"
+   },
+   "gold_sparql": "SELECT ?answer WHERE { <https://dblp.org/rec/conf/bibm/FanXFLLH12> <https://dblp.org/rdf/schema#numberOfCreators> ?answer }"
+  },
+  {
+   "id": "Q1010",
+   "texts": {
+    "en": "Who wrote the paper 'Constraint-based document layout for the Web'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/mms/BorningLM00> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q1016",
+   "texts": {
+    "en": "Mention the bibtex type of the paper 'Effort Estimation in Agile Software Development: An Updated Review'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/ijseke/FilhoPDSAP18> <https://dblp.org/rdf/schema#bibtexType> ?answer }"
+  },
+  {
+   "id": "Q1031",
+   "texts": {
+    "en": "Name the authors of the paper 'The impacts of media type, placement and exposure type on attitudes towards advertisements on mobile devices'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/ijmc/ParkO14> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q1033",
+   "texts": {
+    "en": "The paper 'Semantic Representations of Terms in Traditional Chinese Medicine' was published in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/clsw/HuZYLYTYG19> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1044",
+   "texts": {
+    "en": "In what year was 'Relative Entropy in Determining Degressive Proportional Allocations' published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/entropy/CegielkaDLMS21> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1053",
+   "texts": {
+    "en": "Mention the year in which 'Dynamic Pricing Approach for Spectrum Allocation in Wireless Networks with Selfish Users' was published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/globecom/JiL06> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1062",
+   "texts": {
+    "en": "When was 'Spatial Cognition: Agents between Sensation and Reality' published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/wetice/Freksa08> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1083",
+   "texts": {
+    "en": "Name the authors of the paper 'Combining search-based and constraint-based testing'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/kbse/MalburgF11> <https://dblp.org/rdf/schema#authoredBy> ?answer }"
+  },
+  {
+   "id": "Q1087",
+   "texts": {
+    "en": "How many authors wrote the paper 'Added Values of Linked Data in Education: A Survey and Roadmap'?"
+   },
+   "gold_sparql": "SELECT ?answer WHERE { <https://dblp.org/rec/journals/computers/NahhasBKB18> <https://dblp.org/rdf/schema#numberOfCreators> ?answer }"
+  },
+  {
+   "id": "Q1095",
+   "texts": {
+    "en": "How many authors does 'A Novel Interleaved Transformerless Ultra-High Step-Up DC/DC Converter' have?"
+   },
+   "gold_sparql": "SELECT ?answer WHERE { <https://dblp.org/rec/conf/isie/YangCHL21> <https://dblp.org/rdf/schema#numberOfCreators> ?answer }"
+  },
+  {
+   "id": "Q1097",
+   "texts": {
+    "en": "How many authors does the publication 'High level segmentation of instructional videos based on content density' have?"
+   },
+   "gold_sparql": "SELECT ?answer WHERE { <https://dblp.org/rec/conf/mm/PhungVD02> <https://dblp.org/rdf/schema#numberOfCreators> ?answer }"
+  },
+  {
+   "id": "Q1101",
+   "texts": {
+    "en": "The paper 'Component-integrated sensors and communication for gentelligent devices' authored by Wurz, Marc Christopher was published in which venue?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/ieem/OvermeyerRWDFGB11> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/92/11128> . <https://dblp.org/rec/conf/ieem/OvermeyerRWDFGB11> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1103",
+   "texts": {
+    "en": "List the webpages of authors of 'An Eigentrust dynamic evolutionary model in P2P file-sharing systems'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/ppna/LuWL16> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#webpage> ?answer }"
+  },
+  {
+   "id": "Q1104",
+   "texts": {
+    "en": "The authors of 'Enhanced Detection of Crisis-Related Microblogs by Spatiotemporal Feedback Loops' have which webpages?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/compsac/MeurischHBM19> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#webpage> ?answer }"
+  },
+  {
+   "id": "Q1118",
+   "texts": {
+    "en": "In which venue was the paper 'Modeling and Estimating the Credit Cycle by a Probit-AR(1)-Process' authored by Steffi Höse published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/gfkl/HoseV05> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/03/7310> . <https://dblp.org/rec/conf/gfkl/HoseV05> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1119",
+   "texts": {
+    "en": "Find the venue of the paper 'Adapting Random Forests to Cope with Heavily Censored Datasets in Survival Analysis' authored by T. Pomsuwan."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/esann/PomsuwanF20> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/211/3998> . <https://dblp.org/rec/conf/esann/PomsuwanF20> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1128",
+   "texts": {
+    "en": "Name the other publications published by the authors of 'Linguistic processes in translation: Eye-tracking reveals differential effects of phrase order and lexical choice'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/cogsci/HuangDL17> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?answer != <https://dblp.org/rec/conf/cogsci/HuangDL17>) }"
+  },
+  {
+   "id": "Q1133",
+   "texts": {
+    "en": "What ORCIDs do the authors of the paper 'Analysis in a Formal Predicative Set Theory' have?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/wollic/LeviA21> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#orcid> ?answer }"
+  },
+  {
+   "id": "Q1135",
+   "texts": {
+    "en": "Find the ORCIDs of the authors of 'Revisiting Sparse Channel Estimation in Massive MIMO-OFDM Systems'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/spawc/ShakeriTAGB19> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#orcid> ?answer }"
+  },
+  {
+   "id": "Q1141",
+   "texts": {
+    "en": "List the years in which the authors of 'Exploring Predicate-Argument Relations for Named Entity Recognition in the Molecular Biology Domain' published other papers."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/dis/WattarujeekritC05> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/dis/WattarujeekritC05> <https://dblp.org/rdf/schema#yearOfPublication> ?y . ?z <https://dblp.org/rdf/schema#authoredBy> ?x . ?z <https://dblp.org/rdf/schema#yearOfPublication> ?answer FILTER (?answer != ?y) }"
+  },
+  {
+   "id": "Q1147",
+   "texts": {
+    "en": "The authors of 'Nonlinear gliding stability and control for vehicles with hydrodynamic forcing' published research papers in which other years?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/automatica/BhattaL08> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/automatica/BhattaL08> <https://dblp.org/rdf/schema#yearOfPublication> ?y . ?z <https://dblp.org/rdf/schema#authoredBy> ?x . ?z <https://dblp.org/rdf/schema#yearOfPublication> ?answer FILTER (?answer != ?y) }"
+  },
+  {
+   "id": "Q1163",
+   "texts": {
+    "en": "What are the venues of the other papers published by the authors of 'It takes two to tango: Suppression of task-irrelevant features requires (spatial) competition'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/neuroimage/MullerGFB18> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#publishedIn> ?answer FILTER (?y != <https://dblp.org/rec/journals/neuroimage/MullerGFB18>) }"
+  },
+  {
+   "id": "Q1169",
+   "texts": {
+    "en": "What are the venues of the other papers published by the authors of the publication 'Ensemble ordonné universel recouvert par deux chaines'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/jct/Pouzet78> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#publishedIn> ?answer FILTER (?y != <https://dblp.org/rec/journals/jct/Pouzet78>) }"
+  },
+  {
+   "id": "Q1170",
+   "texts": {
+    "en": "In which venue was the paper 'The Alternating Fixpoint of Logic Programs with Negation' authored by Allen V. Gelder published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/pods/Gelder89> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/g/AllenVanGelder> . <https://dblp.org/rec/conf/pods/Gelder89> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1176",
+   "texts": {
+    "en": "In which venues were the other publications published by the authors of 'The Development of a Realistic Simulation Framework with OMNeT++'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/fgcn/ChenZXSS08> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#publishedIn> ?answer FILTER (?y != <https://dblp.org/rec/conf/fgcn/ChenZXSS08>) }"
+  },
+  {
+   "id": "Q1184",
+   "texts": {
+    "en": "List the other publications published by the authors of 'An Extended Buffered Memory Model With Full Reorderings'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/ecoop/CabonCP16> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?answer != <https://dblp.org/rec/conf/ecoop/CabonCP16>) }"
+  },
+  {
+   "id": "Q1186",
+   "texts": {
+    "en": "Mention the venue of the paper 'Federated Deep Reinforcement Learning for Online Task Offloading and Resource Allocation in WPC-MEC Networks' authored by B. Guo."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/access/ZangZG22> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/238/2402> . <https://dblp.org/rec/journals/access/ZangZG22> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q1190",
+   "texts": {
+    "en": "What are the webpages of authors of 'Erratum to: \\Testing of Systems for Illumination Simulation and Synthesis of Realistic Images\\'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/pcs/VoloboiDB14a> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#webpage> ?answer }"
+  },
+  {
+   "id": "Q1191",
+   "texts": {
+    "en": "Which other papers were written by the authors of the paper 'Towards Adaptive Gamification in Small Online Communities'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/softcomp/Sanchez-AnguixA21> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?answer != <https://dblp.org/rec/conf/softcomp/Sanchez-AnguixA21>) }"
+  },
+  {
+   "id": "Q1212",
+   "texts": {
+    "en": "Where was 'AR modeling of musical transients' published and when?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/icassp/MeillierC91> <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . <https://dblp.org/rec/conf/icassp/MeillierC91> <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q1227",
+   "texts": {
+    "en": "Who are the authors of 'A note about the dominating circuit conjecture' and which other papers did they publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/dm/FleischnerK02> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/journals/dm/FleischnerK02>) }"
+  },
+  {
+   "id": "Q1228",
+   "texts": {
+    "en": "Who are the authors of the publication 'Regularized approximate residual weighted subsampling for visual tracking' and what are their affiliations?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/bmei/ZhangMHWZ16> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q1229",
+   "texts": {
+    "en": "Where was the paper 'Research Management in Healthcare Informatics - Experiences from Norway' published and in which year?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/mie/FaxvaagTJ11> <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . <https://dblp.org/rec/conf/mie/FaxvaagTJ11> <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q1234",
+   "texts": {
+    "en": "Find the authors of 'An Automated Semantically Enabled Fuzzy Based SLA in Cloud Computing Environment Using Multi-agent System' and the other papers they published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/semcco/ParhiPP14> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/conf/semcco/ParhiPP14>) }"
+  },
+  {
+   "id": "Q1244",
+   "texts": {
+    "en": "In which venue was 'Editors' message for the special issue on security' published and when?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/jodl/AtluriR04> <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . <https://dblp.org/rec/journals/jodl/AtluriR04> <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q1248",
+   "texts": {
+    "en": "Where was the publication 'Instagram Advertisements Favor the Left Cheek' published and when?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/cbsn/MessinaL20> <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . <https://dblp.org/rec/journals/cbsn/MessinaL20> <https://dblp.org/rdf/schema#yearOfPublication> ?secondanswer }"
+  },
+  {
+   "id": "Q1249",
+   "texts": {
+    "en": "Find the authors of 'Distributed authentication for services commercialization in ad hoc networks' and the venues of the other papers they published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/mobility/MoustafaFC09> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#publishedIn> ?secondanswer FILTER (?x != <https://dblp.org/rec/conf/mobility/MoustafaFC09>) }"
+  },
+  {
+   "id": "Q1256",
+   "texts": {
+    "en": "Who are the authors of the publication 'Video steganalysis based on the constraints of motion vectors' and what are their affiliations?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/icip/XuDWT13> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?firstanswer <https://dblp.org/rdf/schema#primaryAffiliation> ?secondanswer }"
+  },
+  {
+   "id": "Q1261",
+   "texts": {
+    "en": "Who are the authors of the publication 'Statistical Reasoning: Choosing and Checking the Ingredients, Inferences Based on a Measure of Statistical Evidence with Some Applications' and what are the venues of the other papers they published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/entropy/LabadiBE18> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#publishedIn> ?secondanswer FILTER (?x != <https://dblp.org/rec/journals/entropy/LabadiBE18>) }"
+  },
+  {
+   "id": "Q1269",
+   "texts": {
+    "en": "Who are the authors of the publication 'Layout Transformations for Heap Objects Using Static Access Patterns' and what other papers did they publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/cc/JeonSH07> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/conf/cc/JeonSH07>) }"
+  },
+  {
+   "id": "Q1271",
+   "texts": {
+    "en": "Find the authors of 'A Better Heuristic for Preemptive Parallel Machine Scheduling with Batch Setup Times' and the other papers they published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/siamcomp/Chen93> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/journals/siamcomp/Chen93>) }"
+  },
+  {
+   "id": "Q1279",
+   "texts": {
+    "en": "Who are the authors of the publication 'Impossible differential cryptanalysis of MARS-like structures' and where did they publish other papers?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/iet-ifs/XueL15> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#publishedIn> ?secondanswer FILTER (?x != <https://dblp.org/rec/journals/iet-ifs/XueL15>) }"
+  },
+  {
+   "id": "Q1282",
+   "texts": {
+    "en": "Who are the authors of the publication 'Finite-time synchronization for competitive neural networks with mixed delays and non-identical perturbations' and which other papers did they publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/ijon/LiYS16> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/journals/ijon/LiYS16>) }"
+  },
+  {
+   "id": "Q1286",
+   "texts": {
+    "en": "List the authors of 'Developing a grid-enabled spatial Web portal for Internet GIServices and geospatial cyberinfrastructure' and the venues of the other papers they published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/journals/gis/ZhangT09> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?x <https://dblp.org/rdf/schema#publishedIn> ?secondanswer FILTER (?x != <https://dblp.org/rec/journals/gis/ZhangT09>) }"
+  },
+  {
+   "id": "Q1300",
+   "texts": {
+    "en": "Who are the authors of the paper 'Exploration of Temporal and Spectral Features of EEG Signals in Motor Imagery Tasks' and what other papers did they publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { <https://dblp.org/rec/conf/comsnets/SaxenaG21> <https://dblp.org/rdf/schema#authoredBy> ?firstanswer . ?secondanswer <https://dblp.org/rdf/schema#authoredBy> ?firstanswer FILTER (?secondanswer != <https://dblp.org/rec/conf/comsnets/SaxenaG21>) }"
+  },
+  {
+   "id": "Q1316",
+   "texts": {
+    "en": "Did the authors of 'Self-Stabilizing Network Decomposition' also publish a publication in IEEE Trans Autom. Sci. Eng.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/hipc/BelkouchBCD99> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/hipc/BelkouchBCD99>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans Autom. Sci. Eng.' }"
+  },
+  {
+   "id": "Q1323",
+   "texts": {
+    "en": "Is the publication 'TCP-FIT: An improved TCP algorithm for heterogeneous networks' classified as bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/jnca/WangWZXH16> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1328",
+   "texts": {
+    "en": "Was the paper 'Improved NSAF Algorithms with Variable Control Parameter Against Impulsive Noises' published in the year 2020?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/cssp/ShenHYL20> <https://dblp.org/rdf/schema#yearOfPublication> '2020' }"
+  },
+  {
+   "id": "Q1332",
+   "texts": {
+    "en": "Is the paper 'Toward Systematic Design Considerations of Organizing Multiple Views' categorised as bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-2207-07558> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1336",
+   "texts": {
+    "en": "Did the authors of 'An Academic Achievement Prediction Model Enhanced by Stacking Network' also publish a paper in IEEE Trans. Comput. Aided Des. Integr. Circuits Syst.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/iftc/ZhangLZ19> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/iftc/ZhangLZ19>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Comput. Aided Des. Integr. Circuits Syst.' }"
+  },
+  {
+   "id": "Q1344",
+   "texts": {
+    "en": "Is Linköping University the primary affiliation of the authors of 'An interactive visual exploration tool for Northern California's water-monitoring network'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/vda/Sreevalsan-Nair07> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> 'Linköping University, Sweden' }"
+  },
+  {
+   "id": "Q1354",
+   "texts": {
+    "en": "Does the publication 'RegRocket: Scalable Multinomial Autologistic Regression with Unordered Categorical Variables Using Markov Logic Networks' have bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/tsas/SabekMM19> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1363",
+   "texts": {
+    "en": "Was the publication 'Modelling information evaluation in fusion' published in 2007?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/fusion/Cholvy07> <https://dblp.org/rdf/schema#yearOfPublication> '2007' }"
+  },
+  {
+   "id": "Q1364",
+   "texts": {
+    "en": "Is the publication 'Promoting metacognitive regulation through collaborative problem solving on the web: When scripting does not work' classified as bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/chb/RaesSWB16> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1365",
+   "texts": {
+    "en": "Did the authors of the publication 'A temporal desynchronization resilient video watermarking scheme based on independent component analysis' publish other papers in PSTV?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icip/SunL05> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/icip/SunL05>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'PSTV' }"
+  },
+  {
+   "id": "Q1368",
+   "texts": {
+    "en": "Is the publication 'Self-seeded RSOA based WDM-PON transmission capacities' classified as bibtex type Inproceedings?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/ofc/DenielSCE13> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Inproceedings> }"
+  },
+  {
+   "id": "Q1370",
+   "texts": {
+    "en": "Was 'Predict and Forward: An Efficient Routing-Delivery Scheme Based on Node Profile in Opportunistic Networks' published in the year 2018?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/fi/LiuCWXZ18> <https://dblp.org/rdf/schema#yearOfPublication> '2018' }"
+  },
+  {
+   "id": "Q1374",
+   "texts": {
+    "en": "Is the paper 'Targeted Branching for the Maximum Independent Set Problem' categorised as bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-2102-01540> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1380",
+   "texts": {
+    "en": "Is the paper 'Editorial Welcome to the IEEE Transactions on Biometrics, Behavior, and Identity Science!' categorised as bibtex type Article?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/tbbis/Bowyer19> <http://purl.org/dc/terms/bibtexType> <http://purl.org/net/nknouf/ns/bibtex#Article> }"
+  },
+  {
+   "id": "Q1383",
+   "texts": {
+    "en": "Was the publication 'A hybrid solution for extracting structured medical information from unstructured data in medical records via a double-reading/entry system' published in the year 2016?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/midm/LuoLHWHZZ16> <https://dblp.org/rdf/schema#yearOfPublication> '2016' }"
+  },
+  {
+   "id": "Q1384",
+   "texts": {
+    "en": "Did the authors of the publication 'A comparative study of the arcflow model and the one-cut model for one-dimensional cutting stock problems' also publish the publication 'Enhancement of Physical Layer Security in Alamouti OFDM Systems over Nakagami-m Fading Channels'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/eor/MartinovicSC18> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/siu/ResatKO20> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/siu/ResatKO20> != <https://dblp.org/rec/journals/eor/MartinovicSC18>) }"
+  },
+  {
+   "id": "Q1397",
+   "texts": {
+    "en": "Did the authors of 'Detection of e-mail concerning criminal activities using association rule-based decision tree' also publish 'Calendar'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/ijesdf/AppavuR07> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/queue/OHanlon06q> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/queue/OHanlon06q> != <https://dblp.org/rec/journals/ijesdf/AppavuR07>) }"
+  },
+  {
+   "id": "Q1403",
+   "texts": {
+    "en": "Did the authors of the publication 'A new technique for WFTA input/output reordering' not publish a paper in Int. J. Parallel Program.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/ijpp/HuangT81> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/journals/ijpp/HuangT81>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Parallel Program.' FILTER NOT EXISTS { <https://dblp.org/rec/journals/ijpp/HuangT81> <https://dblp.org/rdf/schema#publishedIn> 'Int. J. Parallel Program.' } }"
+  },
+  {
+   "id": "Q1422",
+   "texts": {
+    "en": "Wasn't the publication 'A Live Demo on Remote GPU Accelerated Deep Learning Using the rCUDA Middleware' published in 2015?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/middleware/ReanoS15> <https://dblp.org/rdf/schema#yearOfPublication> '2015' FILTER NOT EXISTS { <https://dblp.org/rec/conf/middleware/ReanoS15> <https://dblp.org/rdf/schema#yearOfPublication> '2015' } }"
+  },
+  {
+   "id": "Q1424",
+   "texts": {
+    "en": "Haven't the authors of the publication 'On Computing Centroids According to the p-Norms of Hamming Distance Vectors' published the paper 'Application of smart phone in \\Better Border Healthcare Program\\: A module for mother and child care'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/esa/ChenHS19> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/midm/KaewkungwalSKSMW10> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/midm/KaewkungwalSKSMW10> != <https://dblp.org/rec/conf/esa/ChenHS19>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/esa/ChenHS19> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/midm/KaewkungwalSKSMW10> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/midm/KaewkungwalSKSMW10> != <https://dblp.org/rec/conf/esa/ChenHS19>) } }"
+  },
+  {
+   "id": "Q1426",
+   "texts": {
+    "en": "Wasn't the publication 'A Combination of Rewriting and Constraint Solving for the Quantifier-Free Interpolation of Arrays with Integer Difference Constraints' published in 2011?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/frocos/BruttomessoGR11> <https://dblp.org/rdf/schema#yearOfPublication> '2011' FILTER NOT EXISTS { <https://dblp.org/rec/conf/frocos/BruttomessoGR11> <https://dblp.org/rdf/schema#yearOfPublication> '2011' } }"
+  },
+  {
+   "id": "Q1427",
+   "texts": {
+    "en": "Haven't the authors of the publication 'Computing Weak Periods of Partial Words' published the paper 'Reliable Adaptive Resource Management for Cognitive Cloud Vehicular Networks'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/afl/Blanchet-SadriOR08> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/tvt/CordeschiAB15> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/tvt/CordeschiAB15> != <https://dblp.org/rec/conf/afl/Blanchet-SadriOR08>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/afl/Blanchet-SadriOR08> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/tvt/CordeschiAB15> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/tvt/CordeschiAB15> != <https://dblp.org/rec/conf/afl/Blanchet-SadriOR08>) } }"
+  },
+  {
+   "id": "Q1431",
+   "texts": {
+    "en": "Wasn't the paper 'Multi-channel LED light source for fluorescent agent aided minimally invasive surgery' published in the year 2014?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/embc/RenVXKDW14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' FILTER NOT EXISTS { <https://dblp.org/rec/conf/embc/RenVXKDW14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' } }"
+  },
+  {
+   "id": "Q1433",
+   "texts": {
+    "en": "Did the authors of 'Performance evaluation of the post-registration method, a low latency handoff in MIPv4' not publish 'Deep super-class learning for long-tail distributed image classification'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icc/CasalsCWBW03> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/pr/ZhouHW18> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/pr/ZhouHW18> != <https://dblp.org/rec/conf/icc/CasalsCWBW03>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/icc/CasalsCWBW03> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/pr/ZhouHW18> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/pr/ZhouHW18> != <https://dblp.org/rec/conf/icc/CasalsCWBW03>) } }"
+  },
+  {
+   "id": "Q1441",
+   "texts": {
+    "en": "Didn't the authors of the paper 'Exploring a Double Full-Stack Communications-Enabled Architecture for Multi-Core Quantum Computers' publish 'On Adaptivity Gaps of Influence Maximization under the Independent Cascade Model with Full Adoption Feedback'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-2009-08186> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/abs-1907-01707> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/abs-1907-01707> != <https://dblp.org/rec/journals/corr/abs-2009-08186>) FILTER NOT EXISTS { <https://dblp.org/rec/journals/corr/abs-2009-08186> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/abs-1907-01707> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/abs-1907-01707> != <https://dblp.org/rec/journals/corr/abs-2009-08186>) } }"
+  },
+  {
+   "id": "Q1442",
+   "texts": {
+    "en": "Haven't the authors of the publication 'Knowledge lifecycle management along the supply chain' published the paper 'Color filter for image search'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/hci/SiemieniuchS99> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/mm/WangZWWHL12> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/mm/WangZWWHL12> != <https://dblp.org/rec/conf/hci/SiemieniuchS99>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/hci/SiemieniuchS99> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/mm/WangZWWHL12> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/mm/WangZWWHL12> != <https://dblp.org/rec/conf/hci/SiemieniuchS99>) } }"
+  },
+  {
+   "id": "Q1448",
+   "texts": {
+    "en": "Wasn't the publication 'Interpretation of approximate entropy: analysis of intracranial pressure approximate entropy during acute intracranial hypertension' published in 2005?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/tbe/HorneroAAMG05> <https://dblp.org/rdf/schema#yearOfPublication> '2005' FILTER NOT EXISTS { <https://dblp.org/rec/journals/tbe/HorneroAAMG05> <https://dblp.org/rdf/schema#yearOfPublication> '2005' } }"
+  },
+  {
+   "id": "Q1449",
+   "texts": {
+    "en": "Didn't the authors of 'Optimal Cluster Head Spacing for Energy-Efficient Communication in Aerial-Backhauled Networks' publish a publication in GLOBECOM?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/globecom/Al-HouraniCJRS15> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/globecom/Al-HouraniCJRS15>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'GLOBECOM' FILTER NOT EXISTS { <https://dblp.org/rec/conf/globecom/Al-HouraniCJRS15> <https://dblp.org/rdf/schema#publishedIn> 'GLOBECOM' } }"
+  },
+  {
+   "id": "Q1452",
+   "texts": {
+    "en": "Did the authors of the publication 'Takagi-Sugeno Approximation of a Mamdani Fuzzy System' not publish 'The Hough Transform without the Accumulators'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/wcsc/BedeR13> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/sspr/ImiyaHT02> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/sspr/ImiyaHT02> != <https://dblp.org/rec/conf/wcsc/BedeR13>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/wcsc/BedeR13> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/sspr/ImiyaHT02> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/sspr/ImiyaHT02> != <https://dblp.org/rec/conf/wcsc/BedeR13>) } }"
+  },
+  {
+   "id": "Q1453",
+   "texts": {
+    "en": "Have the authors of the paper 'Intent-driven Closed Loops for Autonomous Networks' not published the paper 'A tunable mixed feedback oscillator'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/jicts/GomesBHMRN21> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/abs-2011-08564> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/abs-2011-08564> != <https://dblp.org/rec/journals/jicts/GomesBHMRN21>) FILTER NOT EXISTS { <https://dblp.org/rec/journals/jicts/GomesBHMRN21> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/abs-2011-08564> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/abs-2011-08564> != <https://dblp.org/rec/journals/jicts/GomesBHMRN21>) } }"
+  },
+  {
+   "id": "Q1456",
+   "texts": {
+    "en": "Did the authors of the publication 'Configuration of the Galaxy Grid Node Environment' not publish 'Analyzing Student Practices in Theory of Computation in Light of Distributed Cognition Theory'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/gcc/PanDXLZZH04> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/icer/KnobelsdorfF16> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/icer/KnobelsdorfF16> != <https://dblp.org/rec/conf/gcc/PanDXLZZH04>) FILTER NOT EXISTS { <https://dblp.org/rec/conf/gcc/PanDXLZZH04> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/icer/KnobelsdorfF16> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/icer/KnobelsdorfF16> != <https://dblp.org/rec/conf/gcc/PanDXLZZH04>) } }"
+  },
+  {
+   "id": "Q1459",
+   "texts": {
+    "en": "Wasn't the paper 'Managing Agile Teams: An Inquiring Systems Perspective' published in the year 2009?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/amcis/Bonner09> <https://dblp.org/rdf/schema#yearOfPublication> '2009' FILTER NOT EXISTS { <https://dblp.org/rec/conf/amcis/Bonner09> <https://dblp.org/rdf/schema#yearOfPublication> '2009' } }"
+  },
+  {
+   "id": "Q1470",
+   "texts": {
+    "en": "Have the authors of the paper 'Start of Epidemy in a City: Short-Term Forecast of Covid-19 with GMDH-Based Algorithms and Official Medical Statistics' not published a publication in CSIT (2)?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/csit/BoldyrevaAKP20> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/csit/BoldyrevaAKP20>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'CSIT (2)' FILTER NOT EXISTS { <https://dblp.org/rec/conf/csit/BoldyrevaAKP20> <https://dblp.org/rdf/schema#publishedIn> 'CSIT (2)' } }"
+  },
+  {
+   "id": "Q1477",
+   "texts": {
+    "en": "Haven't the authors of the publication 'A nodal finite element approximation of a phase field model for shape and topology optimization' published a publication in Appl. Math. Comput.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/amc/HuLJ18> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/journals/amc/HuLJ18>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'Appl. Math. Comput.' FILTER NOT EXISTS { <https://dblp.org/rec/journals/amc/HuLJ18> <https://dblp.org/rdf/schema#publishedIn> 'Appl. Math. Comput.' } }"
+  },
+  {
+   "id": "Q1490",
+   "texts": {
+    "en": "Wasn't the paper 'NearptD: A Parallel Implementation of Exact Nearest Neighbor Search using a Uniform Grid' published in the year 2016?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/cccg/HedinF16> <https://dblp.org/rdf/schema#yearOfPublication> '2016' FILTER NOT EXISTS { <https://dblp.org/rec/conf/cccg/HedinF16> <https://dblp.org/rdf/schema#yearOfPublication> '2016' } }"
+  },
+  {
+   "id": "Q1491",
+   "texts": {
+    "en": "Did the authors of 'Automated delineation of non-small cell lung cancer: A step toward quantitative reasoning in medical decision science' not publish 'Parallel implementation of the coupled harmonic oscillator'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/imst/SaadLC19> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/Al-Oraiqat17> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/Al-Oraiqat17> != <https://dblp.org/rec/journals/imst/SaadLC19>) FILTER NOT EXISTS { <https://dblp.org/rec/journals/imst/SaadLC19> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/corr/Al-Oraiqat17> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/corr/Al-Oraiqat17> != <https://dblp.org/rec/journals/imst/SaadLC19>) } }"
+  },
+  {
+   "id": "Q1496",
+   "texts": {
+    "en": "Was 'Nonparametric Bayesian inference on multivariate exponential families' not published in 2014?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/nips/Vega-BrownDR14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' FILTER NOT EXISTS { <https://dblp.org/rec/conf/nips/Vega-BrownDR14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' } }"
+  },
+  {
+   "id": "Q1511",
+   "texts": {
+    "en": "Was 'Inductive database languages: requirements and examples' not not published in 2011?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/kais/RomeiT11> <https://dblp.org/rdf/schema#yearOfPublication> '2011' }"
+  },
+  {
+   "id": "Q1513",
+   "texts": {
+    "en": "Did the authors of the publication 'Modeling and Simulation of an ABR Flow Control Algorithm Using a Virtual Source/Virtual Destination Switch' not not publish 'A shortest-path algorithm for solving the fleet management problem in underground mines'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/simulation/Cseh02> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/eor/GamacheGC05> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/eor/GamacheGC05> != <https://dblp.org/rec/journals/simulation/Cseh02>) }"
+  },
+  {
+   "id": "Q1523",
+   "texts": {
+    "en": "Was the publication 'Formula Processing on Physical Systems by Symmetry' not not published in 1997?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/compsys/Ishida97> <https://dblp.org/rdf/schema#yearOfPublication> '1997' }"
+  },
+  {
+   "id": "Q1525",
+   "texts": {
+    "en": "Didn't the authors of the paper 'Bayesian approach for inverse obstacle scattering with Poisson data' not not publish 'Feature selection for medical diagnosis : Evaluation for cardiovascular diseases'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-1907-03955> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/eswa/ShilaskarG13> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/eswa/ShilaskarG13> != <https://dblp.org/rec/journals/corr/abs-1907-03955>) }"
+  },
+  {
+   "id": "Q1527",
+   "texts": {
+    "en": "Wasn't the paper 'FPGA implementation of a near computation free image compression scheme based on adaptive decimation' not published in 2003?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/integration/WuTT03> <https://dblp.org/rdf/schema#yearOfPublication> '2003' }"
+  },
+  {
+   "id": "Q1529",
+   "texts": {
+    "en": "Did the authors of 'Probabilistic RF-Assisted Camera Wake-Up through Self-Supervised Gaussian Process Regression' not not publish a paper in CoRR?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-2102-03350> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/journals/corr/abs-2102-03350>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'CoRR' }"
+  },
+  {
+   "id": "Q1532",
+   "texts": {
+    "en": "Wasn't the paper 'Integrating Knowledge Management Process inside New Product Development Phase: The Network Model' not published in 2008?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/sitis/HanandehCZ08> <https://dblp.org/rdf/schema#yearOfPublication> '2008' }"
+  },
+  {
+   "id": "Q1541",
+   "texts": {
+    "en": "Did the authors of 'Minimizing Expected Intrusion Detection Time in Adversarial Patrolling' not not publish a paper in AAMAS?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/atal/Klaska0MR22> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/atal/Klaska0MR22>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'AAMAS' }"
+  },
+  {
+   "id": "Q1542",
+   "texts": {
+    "en": "Wasn't the paper 'Innovation and Revenue: Deep Diving into the Temporal Rank-shifts of Fortune 500 Companies' not published in 2020?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/corr/abs-2004-09715> <https://dblp.org/rdf/schema#yearOfPublication> '2020' }"
+  },
+  {
+   "id": "Q1552",
+   "texts": {
+    "en": "Did the authors of 'Articulating user preferences in many-objective problems by sampling the weighted hypervolume' not not publish 'Bankruptcy Liquidation Model'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/gecco/AugerBBZ09> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/isda/LiD06> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/isda/LiD06> != <https://dblp.org/rec/conf/gecco/AugerBBZ09>) }"
+  },
+  {
+   "id": "Q1553",
+   "texts": {
+    "en": "Was the publication 'Cooperative task planning for multiple autonomous UAVs with graph representation and genetic algorithm' not not published in 2013?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icca/GengZWFT13> <https://dblp.org/rdf/schema#yearOfPublication> '2013' }"
+  },
+  {
+   "id": "Q1556",
+   "texts": {
+    "en": "Didn't the authors of the paper 'Effects of Supportive Feedback Messages on Exergame Experiences'  not publish a paper in J. Media Psychol. Theor. Methods Appl.?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/zmp/KimT18> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/journals/zmp/KimT18>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'J. Media Psychol. Theor. Methods Appl.' }"
+  },
+  {
+   "id": "Q1566",
+   "texts": {
+    "en": "Didn't the authors of the paper 'Big data augmentated business trend identification: the case of mobile commerce' not not publish 'Polarimetric Sar Distortions Induced by Topography: an Analytical Formulation for Compensation in the Imaging Domain'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/scientometrics/SaritasBKK21> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/igarss/ImperatorePL18> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/igarss/ImperatorePL18> != <https://dblp.org/rec/journals/scientometrics/SaritasBKK21>) }"
+  },
+  {
+   "id": "Q1577",
+   "texts": {
+    "en": "Did the authors of the publication 'MUCH: Multithreaded Content-Based File Chunking' not not publish a paper in IEEE Trans. Computers?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/tc/WonLM15> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/journals/tc/WonLM15>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Computers' }"
+  },
+  {
+   "id": "Q1578",
+   "texts": {
+    "en": "Wasn't the paper 'Vision-Based Navigational Competencies for a Car-like Vehicle' not published in 2006?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/iser/UsherRCD04> <https://dblp.org/rdf/schema#yearOfPublication> '2006' }"
+  },
+  {
+   "id": "Q1582",
+   "texts": {
+    "en": "Have the authors of the paper 'Parallel Multi-task Learning' not not published a publication in IEEE International Conference on Data Mining?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icdm/Zhang15> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/icdm/Zhang15>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'ICDM' }"
+  },
+  {
+   "id": "Q1589",
+   "texts": {
+    "en": "Didn't the authors of 'Micro-MetaStream: Algorithm selection for time-changing data' not not publish the paper 'Remaining Useful Life Prediction of Lithium-ion Batteries Based on Wiener Process Under Time-Varying Temperature Condition'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/isci/RossiSSC21> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/journals/ress/XuTYXHO21> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/journals/ress/XuTYXHO21> != <https://dblp.org/rec/journals/isci/RossiSSC21>) }"
+  },
+  {
+   "id": "Q1590",
+   "texts": {
+    "en": "Did the authors of the publication 'Combined Task and Motion Planning under Partial Observability: An Optimization-Based Approach' not not publish 'A 16-nA quiescent current bandgap reference in 130-nm CMOS technology'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/icra/PhiquepalT19> <https://dblp.org/rdf/schema#authoredBy> ?x . <https://dblp.org/rec/conf/icecsys/KamelI15> <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (<https://dblp.org/rec/conf/icecsys/KamelI15> != <https://dblp.org/rec/conf/icra/PhiquepalT19>) }"
+  },
+  {
+   "id": "Q1597",
+   "texts": {
+    "en": "Have the authors of the paper 'Semantic fovea: real-time annotation of ego-centric videos with gaze context' not not published a publication in Eye Tracking Research and Applications?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/etra/Auepanwiriyakul18> <https://dblp.org/rdf/schema#authoredBy> ?x . ?y <https://dblp.org/rdf/schema#authoredBy> ?x FILTER (?y != <https://dblp.org/rec/conf/etra/Auepanwiriyakul18>) . ?y <https://dblp.org/rdf/schema#publishedIn> 'ETRA' }"
+  },
+  {
+   "id": "Q1601",
+   "texts": {
+    "en": "Mention the number of authors of 'Analysis of Low Hamming Weight Products' and 'A tiered planning strategy for biped navigation'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/dam/CheonK08> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } UNION { <https://dblp.org/rec/conf/humanoids/ChestnuttK04> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } }"
+  },
+  {
+   "id": "Q1609",
+   "texts": {
+    "en": "Mention the number of authors of 'Data-Driven Prediction of Route-Level Energy Use for Mixed-Vehicle Transit Fleets' and 'Reversible Data Hiding Based on Histogram Modification of SMVQ Indices'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/corr/abs-2004-06043> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } UNION { <https://dblp.org/rec/journals/tifs/LeeCG10> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } }"
+  },
+  {
+   "id": "Q1617",
+   "texts": {
+    "en": "How many authors did the publications 'In-vivo and in-vitro mechanical properties of pig liver during needle puncture for needle insertion' and 'Adaptive resource sharing strategies for TDMA satellite networks' have?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/conf/lifetech/EtoTKKSH19> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } UNION { <https://dblp.org/rec/conf/pimrc/KreuerS94> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } }"
+  },
+  {
+   "id": "Q1626",
+   "texts": {
+    "en": "When were 'Geometry and Meaning' and 'Piloting a Quality Management System for study case using Multi-Choice Goal Programming' published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/coling/Rijsbergen06> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } UNION { <https://dblp.org/rec/conf/smc/MahmoudKRA10> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } }"
+  },
+  {
+   "id": "Q1631",
+   "texts": {
+    "en": "Mention the number of authors of 'Design of a Sensor System for On-Line Monitoring of Contact Pressure in Chalcographic Printing' and 'Hybrid impedance control of a knee joint orthosis'."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/sensors/JimenezMSM17> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } UNION { <https://dblp.org/rec/journals/irob/AlouaneRKAM19> <https://dblp.org/rdf/schema#numberOfCreators> ?answer } }"
+  },
+  {
+   "id": "Q1637",
+   "texts": {
+    "en": "Who are the authors of 'Maximizing Convergence Speed for Second Order Consensus in Leaderless Multi-Agent Systems' and 'Drivers of SaaS-Adoption - An Empirical Study of Different Application Types'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/ieeejas/DifilippoFM22> <https://dblp.org/rdf/schema#authoredBy> ?answer } UNION { <https://dblp.org/rec/journals/ieeejas/DifilippoFM22> <https://dblp.org/rdf/schema#authoredBy> ?answer } }"
+  },
+  {
+   "id": "Q1644",
+   "texts": {
+    "en": "Mention the venues in which 'Combination of acoustic models in continuous speech recognition hybrid systems' and 'Predicting RNA Mutation Effects through Machine Learning of High-Throughput Ribozyme Experiments (Student Abstract)' were published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/conf/interspeech/MeinedoN00a> <https://dblp.org/rdf/schema#publishedIn> ?answer } UNION { <https://dblp.org/rec/conf/aaai/KitzhaberTBSSHR22> <https://dblp.org/rdf/schema#publishedIn> ?answer } }"
+  },
+  {
+   "id": "Q1653",
+   "texts": {
+    "en": "When were 'Necessary conditions for the compensation approach for a random walk in the quarter-plane' and 'MetrIntMeas a novel metric for measuring the intelligence of a swarm of cooperating agents' published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/questa/ChenBG20> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } UNION { <https://dblp.org/rec/journals/cogsr/IantovicsEA17> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } }"
+  },
+  {
+   "id": "Q1654",
+   "texts": {
+    "en": "Mention the years in which 'The Stackelberg Games of Water Extraction with Myopic Agents' and 'Rescoring of N-Best Hypotheses Using Top-Down Selective Attention for Automatic Speech Recognition' were published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/igtr/Jean-MarieTL21> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } UNION { <https://dblp.org/rec/journals/spl/KimLKOL18> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } }"
+  },
+  {
+   "id": "Q1660",
+   "texts": {
+    "en": "When were the publications 'Development of a dialogue-based guidance system for narrow area navigation' and 'The emergence of abnormal hypersynchronization in the anatomical structural network of human brain' published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/ipm/YoshidaMP21> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } UNION { <https://dblp.org/rec/journals/neuroimage/YanL13> <https://dblp.org/rdf/schema#yearOfPublication> ?answer } }"
+  },
+  {
+   "id": "Q1680",
+   "texts": {
+    "en": "Who are the authors of the paper 'Dependent Types for Program Termination Verification' and the publication 'Programming in School: Look Back to Move Forward'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/lisp/Xi02> <https://dblp.org/rdf/schema#authoredBy> ?answer } UNION { <https://dblp.org/rec/journals/lisp/Xi02> <https://dblp.org/rdf/schema#authoredBy> ?answer } }"
+  },
+  {
+   "id": "Q1681",
+   "texts": {
+    "en": "Who are the authors of the paper 'Explore Capabilities and Effectiveness of Reverse Engineering Tools to Provide Memory Safety for Binary Programs' and 'FIST: A Feature-Importance Sampling and Tree-Based Method for Automatic Design Flow Parameter Tuning'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/conf/ispec/VaidyaKJ21> <https://dblp.org/rdf/schema#authoredBy> ?answer } UNION { <https://dblp.org/rec/conf/ispec/VaidyaKJ21> <https://dblp.org/rdf/schema#authoredBy> ?answer } }"
+  },
+  {
+   "id": "Q1684",
+   "texts": {
+    "en": "Mention the venues in which 'On the use of tree-like structures to symplify measures of complexity' and 'Guest editorial: Content-Based Multimedia Indexing' were published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/journals/sigplan/Tamine83> <https://dblp.org/rdf/schema#publishedIn> ?answer } UNION { <https://dblp.org/rec/journals/mta/SchoeffmannBMS15> <https://dblp.org/rdf/schema#publishedIn> ?answer } }"
+  },
+  {
+   "id": "Q1690",
+   "texts": {
+    "en": "List the venues in which 'Evaluation of an inexpensive depth camera for passive in-home fall risk assessment' and 'Adaptive learning of minority class prior to minority oversampling' were published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { { <https://dblp.org/rec/conf/ph/StoneS11> <https://dblp.org/rdf/schema#publishedIn> ?answer } UNION { <https://dblp.org/rec/journals/prl/SadhukhanP20> <https://dblp.org/rdf/schema#publishedIn> ?answer } }"
+  },
+  {
+   "id": "Q1701",
+   "texts": {
+    "en": "What are the titles of the papers on Phase recovery that were published in IEEE Vehicular Technology Conference in 1994?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/vtc/Paez-BorralloZP94> <https://dblp.org/rdf/schema#publishedIn> 'VTC' . <https://dblp.org/rec/conf/vtc/Paez-BorralloZP94> <https://dblp.org/rdf/schema#yearOfPublication> '1994' . <https://dblp.org/rec/conf/vtc/Paez-BorralloZP94> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1702",
+   "texts": {
+    "en": "What are the titles of the research papers on Code generation that were published in PNSE @ Petri Nets in the year 2014?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/apn/Simonsen14> <https://dblp.org/rdf/schema#publishedIn> 'PNSE @ Petri Nets' . <https://dblp.org/rec/conf/apn/Simonsen14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' . <https://dblp.org/rec/conf/apn/Simonsen14> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1704",
+   "texts": {
+    "en": "Who are the authors that published research papers about Assessment framework in Critical Infrastructure Protection in the year 2011?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/ifip11-10/WangH11> <https://dblp.org/rdf/schema#authoredBy> ?answer . <https://dblp.org/rec/conf/ifip11-10/WangH11> <https://dblp.org/rdf/schema#publishedIn> 'Critical Infrastructure Protection' . <https://dblp.org/rec/conf/ifip11-10/WangH11> <https://dblp.org/rdf/schema#yearOfPublication> '2011' }"
+  },
+  {
+   "id": "Q1711",
+   "texts": {
+    "en": "In the year 2014 in IEEE Trans. Commun., what are the titles of the research papers on T system?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/tcom/MalikHA14> <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Commun.' . <https://dblp.org/rec/journals/tcom/MalikHA14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' . <https://dblp.org/rec/journals/tcom/MalikHA14> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1713",
+   "texts": {
+    "en": "Who are the authors that published research papers about Kernel density in LWA in the year 2007?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/lwa/HinneburgG07> <https://dblp.org/rdf/schema#authoredBy> ?answer . <https://dblp.org/rec/conf/lwa/HinneburgG07> <https://dblp.org/rdf/schema#publishedIn> 'LWA' . <https://dblp.org/rec/conf/lwa/HinneburgG07> <https://dblp.org/rdf/schema#yearOfPublication> '2007' }"
+  },
+  {
+   "id": "Q1715",
+   "texts": {
+    "en": "In what year was the paper on Chip peripherals by TU Delft, The Netherlands published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/fccm/BergmannLW07> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> 'TU Delft, The Netherlands' . <https://dblp.org/rec/conf/fccm/BergmannLW07> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1724",
+   "texts": {
+    "en": "What are the titles of the papers on Service language that were published in International Conference on Multimedia Modelling in 2004?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/mmm/LiuB04> <https://dblp.org/rdf/schema#publishedIn> 'MMM' . <https://dblp.org/rec/conf/mmm/LiuB04> <https://dblp.org/rdf/schema#yearOfPublication> '2004' . <https://dblp.org/rec/conf/mmm/LiuB04> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1725",
+   "texts": {
+    "en": "When was the paper on Survival models by Spotify published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/www/ChandarTMPSWCLJ22> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> 'Spotify' . <https://dblp.org/rec/conf/www/ChandarTMPSWCLJ22> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1734",
+   "texts": {
+    "en": "When was the research paper on Information systems by Case Western Reserve University published?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/books/el/86/Boland86> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> 'Case Western Reserve University, Weatherhead School of Management, Cleveland, OH, United States' . <https://dblp.org/rec/books/el/86/Boland86> <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  },
+  {
+   "id": "Q1735",
+   "texts": {
+    "en": "In 2021 in ACL/IJCNLP, what are the titles of the papers on Word graph?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/acl/HuLCSSWC21> <https://dblp.org/rdf/schema#publishedIn> 'ACL/IJCNLP (Findings)' . <https://dblp.org/rec/conf/acl/HuLCSSWC21> <https://dblp.org/rdf/schema#yearOfPublication> '2021' . <https://dblp.org/rec/conf/acl/HuLCSSWC21> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1738",
+   "texts": {
+    "en": "In Theor. Comput. Sci. in the year 2020, who are the authors that published research papers about Clos networks?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/tcs/Ohta20> <https://dblp.org/rdf/schema#authoredBy> ?answer . <https://dblp.org/rec/journals/tcs/Ohta20> <https://dblp.org/rdf/schema#publishedIn> 'Theor. Comput. Sci.' . <https://dblp.org/rec/journals/tcs/Ohta20> <https://dblp.org/rdf/schema#yearOfPublication> '2020' }"
+  },
+  {
+   "id": "Q1741",
+   "texts": {
+    "en": "In MOL in 2011, who are the authors that published papers about Invariance properties?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/mol/GierasimczukS11> <https://dblp.org/rdf/schema#authoredBy> ?answer . <https://dblp.org/rec/conf/mol/GierasimczukS11> <https://dblp.org/rdf/schema#publishedIn> 'MOL' . <https://dblp.org/rec/conf/mol/GierasimczukS11> <https://dblp.org/rdf/schema#yearOfPublication> '2011' }"
+  },
+  {
+   "id": "Q1753",
+   "texts": {
+    "en": "What are the titles of the research papers on Overload sensor that were published in NEMS in the year 2014?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/nems/YuZLLZT14> <https://dblp.org/rdf/schema#publishedIn> 'NEMS' . <https://dblp.org/rec/conf/nems/YuZLLZT14> <https://dblp.org/rdf/schema#yearOfPublication> '2014' . <https://dblp.org/rec/conf/nems/YuZLLZT14> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1764",
+   "texts": {
+    "en": "In 1997 in ASP-DAC, who are the authors that published papers about Decision diagrams?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/aspdac/BeckerDE97> <https://dblp.org/rdf/schema#authoredBy> ?answer . <https://dblp.org/rec/conf/aspdac/BeckerDE97> <https://dblp.org/rdf/schema#publishedIn> 'ASP-DAC' . <https://dblp.org/rec/conf/aspdac/BeckerDE97> <https://dblp.org/rdf/schema#yearOfPublication> '1997' }"
+  },
+  {
+   "id": "Q1769",
+   "texts": {
+    "en": "In IEEE Trans. Computers in the year 2005, what are the titles of the research papers on Conflict miss?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/tc/KulkarniGMCM05> <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Computers' . <https://dblp.org/rec/journals/tc/KulkarniGMCM05> <https://dblp.org/rdf/schema#yearOfPublication> '2005' . <https://dblp.org/rec/journals/tc/KulkarniGMCM05> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1773",
+   "texts": {
+    "en": "In the year 2019 in Symmetry, what are the titles of the research papers on Crossing number?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/symmetry/Stas19> <https://dblp.org/rdf/schema#publishedIn> 'Symmetry' . <https://dblp.org/rec/journals/symmetry/Stas19> <https://dblp.org/rdf/schema#yearOfPublication> '2019' . <https://dblp.org/rec/journals/symmetry/Stas19> <https://dblp.org/rdf/schema#title> ?answer }"
+  },
+  {
+   "id": "Q1805",
+   "texts": {
+    "en": "In J. Comput. Methods Sci. Eng., how many papers did the authors of 'NR sulphur vulcanization: Interaction study between TBBS and DPG by means of a combined experimental rheometer and meta-model best fitting strategy' publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/jcmse/MilaniM16> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'J. Comput. Methods Sci. Eng.' }"
+  },
+  {
+   "id": "Q1806",
+   "texts": {
+    "en": "In 2010, how many papers did the authors of 'Decoupled Processors Architecture for Accelerating Data Intensive Applications using Scratch-Pad Memory Hierarchy' publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/vlsisp/MilidonisAPMPKG10> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#yearOfPublication> '2010' }"
+  },
+  {
+   "id": "Q1814",
+   "texts": {
+    "en": "How many publications did the authors of the publication 'INTELCSP: computational intelligence applied to cutting stock problems' publish?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/ijcistudies/GolfetoMN12> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x }"
+  },
+  {
+   "id": "Q1816",
+   "texts": {
+    "en": "How many different affiliations do the authors of 'Improved Indoor Positioning Based on Fingerprint Algorithm Using Reference Point Subregion and Access Point Optimization' have?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/icct/XiaoLL19> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> ?answer }"
+  },
+  {
+   "id": "Q1817",
+   "texts": {
+    "en": "Mention the count of papers published by the authors of 'An extensive power evaluation of some tests for the inverse Gaussian distribution' in Commun. Stat. Simul. Comput.."
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/cssc/Noughabi17a> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'Commun. Stat. Simul. Comput.' }"
+  },
+  {
+   "id": "Q1818",
+   "texts": {
+    "en": "How many papers did the authors of 'Analyzing the Impact of e-Caducée, a Serious Game in Pharmacy on Students' Professional Skills over Multiple Years' publish in CSEDU (1)?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/csedu/Oliver-Quelennec21> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'CSEDU (1)' }"
+  },
+  {
+   "id": "Q1825",
+   "texts": {
+    "en": "In IEEE Trans. Signal Process., how many papers did the authors of 'Focused Blind Deconvolution' publish?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/tsp/BharadwajDF19> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Signal Process.' }"
+  },
+  {
+   "id": "Q1829",
+   "texts": {
+    "en": "How many papers did the authors of the paper 'Multimodal sound localization for humanoid robots based on visio-auditive learning' publish in 2011?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/robio/YoussefAZ11> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#yearOfPublication> '2011' }"
+  },
+  {
+   "id": "Q1851",
+   "texts": {
+    "en": "Count the different affiliations of the authors of 'The Contrapositive of Countable Choice for Inhabited Sets of Naturals'."
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/jucs/Petrakis12> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> ?answer }"
+  },
+  {
+   "id": "Q1854",
+   "texts": {
+    "en": "What is the count of different affiliations of the authors of 'Building Shapes by Self-Assembly'?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/smi/Requicha04> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> ?answer }"
+  },
+  {
+   "id": "Q1863",
+   "texts": {
+    "en": "How many publications did the authors of the paper 'Interweaved Prediction for Video Coding' publish in IEEE Trans. Image Process.?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/tip/ZhangZLXDW20> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'IEEE Trans. Image Process.' }"
+  },
+  {
+   "id": "Q1871",
+   "texts": {
+    "en": "Count the papers published by the authors of 'A Network Edge Monitoring Approach for Real-Time Data Streaming Applications' in 2017."
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/gecon/TaherizadehTJZS16> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#yearOfPublication> '2017' }"
+  },
+  {
+   "id": "Q1874",
+   "texts": {
+    "en": "Count the papers published by the authors of 'A Visualization Approach for Adaptive Consent in the European Data Protection Framework' in CeDEM."
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/cedem/RossiP17> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#publishedIn> 'CeDEM' }"
+  },
+  {
+   "id": "Q1887",
+   "texts": {
+    "en": "How many different affiliations do the authors of the paper 'Concurrent design for mass customization' have?"
+   },
+   "gold_sparql": "SELECT (COUNT(DISTINCT ?answer) AS ?count) WHERE { <https://dblp.org/rec/journals/bpmj/TsengJ98> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> ?answer }"
+  },
+  {
+   "id": "Q1897",
+   "texts": {
+    "en": "How many papers did the authors of the paper 'Field Level Industrial Ethernet Network Data Analysis' publish in 2011?"
+   },
+   "gold_sparql": "SELECT DISTINCT (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/cn/CupekH11> <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#authoredBy> ?x . ?answer <https://dblp.org/rdf/schema#yearOfPublication> '2011' }"
+  },
+  {
+   "id": "Q1901",
+   "texts": {
+    "en": "Where are most of the authors of the paper 'Imperfect randomized algorithms for the optimal control of wireless networks' from?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?answer) AS ?count) WHERE { <https://dblp.org/rec/conf/ciss/EryilmazOSM08> <https://dblp.org/rdf/schema#authoredBy> ?x . ?x <https://dblp.org/rdf/schema#primaryAffiliation> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q1910",
+   "texts": {
+    "en": "Between 'A FaultTolerant Model for Replication in Distributed File Systems' and 'Numerical and experimental study of cavitation performance in sea water hydraulic axial piston pump', which paper was published earlier?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/opodis/ChenCS97> <https://dblp.org/rdf/schema#yearOfPublication> ?x . <https://dblp.org/rec/journals/jsce/YinNXH16> <https://dblp.org/rdf/schema#yearOfPublication> ?y . BIND(IF(?x < ?y, <https://dblp.org/rec/conf/opodis/ChenCS97>, <https://dblp.org/rec/journals/jsce/YinNXH16>) AS ?answer) }"
+  },
+  {
+   "id": "Q1915",
+   "texts": {
+    "en": "Between 'Air supply system of a PEM fuel cell model: Passivity and robust PI control' and 'Application of the Six Sigma Method for Improving Maintenance Processes - Case Study', which one has more number of authors?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/cdc/TaljOA11> <https://dblp.org/rdf/schema#numberOfCreators> ?x . <https://dblp.org/rec/conf/icores/Zasadzien17> <https://dblp.org/rdf/schema#numberOfCreators> ?y . BIND(IF(?x > ?y, <https://dblp.org/rec/conf/cdc/TaljOA11>, <https://dblp.org/rec/conf/icores/Zasadzien17>) AS ?answer) }"
+  },
+  {
+   "id": "Q1926",
+   "texts": {
+    "en": "Which one was published first, 'Optimized cache management for scalable video streaming' or 'A non-volatile memory based physically unclonable function without helper data'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/mm/LiO07> <https://dblp.org/rdf/schema#yearOfPublication> ?x . <https://dblp.org/rec/conf/iccad/ChePB14> <https://dblp.org/rdf/schema#yearOfPublication> ?y . BIND(IF(?x < ?y, <https://dblp.org/rec/conf/mm/LiO07>, <https://dblp.org/rec/conf/iccad/ChePB14>) AS ?answer) }"
+  },
+  {
+   "id": "Q1934",
+   "texts": {
+    "en": "Who has published the most papers among the authors of 'Not shooting an elephant'?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?x) AS ?count) WHERE { <https://dblp.org/rec/journals/neuroimage/Cumming14a> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q1935",
+   "texts": {
+    "en": "Find the year in which the first papers of the authors of 'Spoken Language Parsing Using Phrase-Level Grammars and Trainable Classifiers' were published."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer MIN(xsd:integer(?y)) AS ?y WHERE { <https://dblp.org/rec/conf/acl/LangleyLLWGP02> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y }"
+  },
+  {
+   "id": "Q1950",
+   "texts": {
+    "en": "Among the authors of the paper 'How to Define Searching Sessions on Web Search Engines', who published their first paper?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) WHERE { SELECT DISTINCT ?answer ?z WHERE { <https://dblp.org/rec/conf/kdd/JansenSK06> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#yearOfPublication> ?z } GROUP BY ?z } ORDER BY ASC(?z) LIMIT 1"
+  },
+  {
+   "id": "Q1962",
+   "texts": {
+    "en": "Among the authors of 'Video Object Extraction Based on Spatiotemporal Consistency Saliency Detection', who has published the most papers?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) ?count WHERE { SELECT DISTINCT ?answer (COUNT(?x) AS ?count) WHERE { <https://dblp.org/rec/journals/access/GuoLLYY18> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?x <https://dblp.org/rdf/schema#authoredBy> ?answer } GROUP BY ?answer } ORDER BY DESC(?count) LIMIT 1"
+  },
+  {
+   "id": "Q1967",
+   "texts": {
+    "en": "Which one has more number of co-authors, 'X-ray Digital Radiography and Computed Tomography' or 'Screening for novel lead compounds targeting benzodiazepine allosteric binding site of wild-type and H129Y variant of GABAA receptor: an in-silico molecular docking study'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/jimaging/MorigiA22> <https://dblp.org/rdf/schema#numberOfCreators> ?x . <https://dblp.org/rec/journals/ijcbdd/ThotaN21> <https://dblp.org/rdf/schema#numberOfCreators> ?y . BIND(IF(?x > ?y, <https://dblp.org/rec/journals/jimaging/MorigiA22>, <https://dblp.org/rec/journals/ijcbdd/ThotaN21>) AS ?answer) }"
+  },
+  {
+   "id": "Q1969",
+   "texts": {
+    "en": "Among the authors of 'Effective Detection of Rare Anomalies from Massive Waveform Data Using Heterogeneous Clustering', who published their first paper?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) WHERE { SELECT DISTINCT ?answer ?z WHERE { <https://dblp.org/rec/conf/bigdataconf/GotoCKRO20> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#yearOfPublication> ?z } GROUP BY ?z } ORDER BY ASC(?z) LIMIT 1"
+  },
+  {
+   "id": "Q1971",
+   "texts": {
+    "en": "Among the authors of 'Priority-based Parameter Propagation for Distributed DNN Training', who published their first paper?"
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) WHERE { SELECT DISTINCT ?answer ?z WHERE { <https://dblp.org/rec/journals/corr/abs-1905-03960> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#yearOfPublication> ?z } GROUP BY ?z } ORDER BY ASC(?z) LIMIT 1"
+  },
+  {
+   "id": "Q1974",
+   "texts": {
+    "en": "Name the author who published their first paper among the authors of 'A DSP- and FPGA-Based Industrial Control With High-Speed Communication Interfaces for Grid Converters Applied to Distributed Power Generation Systems'."
+   },
+   "gold_sparql": "SELECT (GROUP_CONCAT(?answer; separator=', ') AS ?answer) WHERE { SELECT DISTINCT ?answer ?z WHERE { <https://dblp.org/rec/journals/tie/BuenoHRGMC09> <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#authoredBy> ?answer . ?y <https://dblp.org/rdf/schema#yearOfPublication> ?z } GROUP BY ?z } ORDER BY ASC(?z) LIMIT 1"
+  },
+  {
+   "id": "Q1975",
+   "texts": {
+    "en": "Which one was published first, 'Approximate String Matching with Don't Care Characters' or 'Camdar-Adv: Method for Generating Adversarial Patches on 3D Object'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/cpm/Akutsu94> <https://dblp.org/rdf/schema#yearOfPublication> ?x . <https://dblp.org/rec/conf/css/ChenH20> <https://dblp.org/rdf/schema#yearOfPublication> ?y . BIND(IF(?x < ?y, <https://dblp.org/rec/conf/cpm/Akutsu94>, <https://dblp.org/rec/conf/css/ChenH20>) AS ?answer) }"
+  },
+  {
+   "id": "Q1983",
+   "texts": {
+    "en": "Between 'Non-intrusive Load Identification Method Based on Integrated Intelligence Strategy' and 'Developments on real-time monitoring of grazing cattle feeding behavior using sound', which paper was published earlier?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/iconac/RenTWLLW19> <https://dblp.org/rdf/schema#yearOfPublication> ?x . <https://dblp.org/rec/conf/icit2/RauCVG20> <https://dblp.org/rdf/schema#yearOfPublication> ?y . BIND(IF(?x < ?y, <https://dblp.org/rec/conf/iconac/RenTWLLW19>, <https://dblp.org/rec/conf/icit2/RauCVG20>) AS ?answer) }"
+  },
+  {
+   "id": "Q1987",
+   "texts": {
+    "en": "Between 'Second-Order Blind Signal Separation for Convolutive Mixtures Using Conjugate Gradient' and 'A Branch-and-Cut-and-Price Algorithm for the Two-Echelon Capacitated Vehicle Routing Problem', which one has more number of authors?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/spl/DamCNT08> <https://dblp.org/rdf/schema#numberOfCreators> ?x . <https://dblp.org/rec/journals/transci/SantosMC15> <https://dblp.org/rdf/schema#numberOfCreators> ?y . BIND(IF(?x > ?y, <https://dblp.org/rec/journals/spl/DamCNT08>, <https://dblp.org/rec/journals/transci/SantosMC15>) AS ?answer) }"
+  },
+  {
+   "id": "Q1991",
+   "texts": {
+    "en": "Which one has more number of authors, 'Internet of Things for Smart Spaces: A University Campus Case Study' or 'Statistical beam information for mmW positioning'?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/journals/sensors/GilmanTYRPHLRP20> <https://dblp.org/rdf/schema#numberOfCreators> ?x . <https://dblp.org/rec/conf/vtc/DelgadoWLMS20> <https://dblp.org/rdf/schema#numberOfCreators> ?y . BIND(IF(?x > ?y, <https://dblp.org/rec/journals/sensors/GilmanTYRPHLRP20>, <https://dblp.org/rec/conf/vtc/DelgadoWLMS20>) AS ?answer) }"
+  }
+ ]
+}

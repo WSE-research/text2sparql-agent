@@ -61,6 +61,15 @@ def test_post_process_raises_on_invalid_sparql():
         post_process("this is not a SPARQL query")
 
 
+def test_post_process_keeps_query_rdflib_cannot_parse():
+    # an aggregate without AS: rdflib rejects it, several endpoints accept it;
+    # the model's query must survive (it once became the static fallback query)
+    q = "SELECT MIN(?y) WHERE { ?p dblp:yearOfPublication ?y }"
+    out = post_process(q, prefixes=[{"dblp": "PREFIX dblp: <https://dblp.org/rdf/schema#>"}])
+    assert out.endswith(q)
+    assert out.startswith("PREFIX dblp: <https://dblp.org/rdf/schema#>")
+
+
 class _FakeSPARQLWrapper:
     last = None
     result_json = {"results": {"bindings": []}}

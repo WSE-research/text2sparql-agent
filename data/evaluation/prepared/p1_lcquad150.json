@@ -1,0 +1,1060 @@
+{
+ "name": "p1_lcquad150",
+ "dataset_id": "urn:kgqa:lc-quad-1-test-dbpedia",
+ "endpoint": "https://dbpedia.org/sparql",
+ "agent": "dbpedia",
+ "sample_seed": 2027,
+ "sample_note": "simple random sample of 150 of the 1000 LC-QuAD 1.0 test questions with a corrected question",
+ "questions": [
+  {
+   "id": "1205",
+   "texts": {
+    "en": "Name the fictional character whose voice's animator is Hardie Gramatky?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/animator> <http://dbpedia.org/resource/Hardie_Gramatky> . ?uri <http://dbpedia.org/ontology/voice> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/FictionalCharacter>}"
+  },
+  {
+   "id": "1358",
+   "texts": {
+    "en": "List the products of the company which published Tweenies: Game Time."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Tweenies:_Game_Time> <http://dbpedia.org/property/publisher> ?x . ?x <http://dbpedia.org/property/products> ?uri  . }"
+  },
+  {
+   "id": "2192",
+   "texts": {
+    "en": "What is the political party of Arun Chandra Guha and Indira Gandhi?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Arun_Chandra_Guha> <http://dbpedia.org/ontology/party> ?uri. <http://dbpedia.org/resource/Indira_Gandhi> <http://dbpedia.org/ontology/party> ?uri . }"
+  },
+  {
+   "id": "512",
+   "texts": {
+    "en": "Who is the fictional character whose relative is Vestigial Peter?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/relative> <http://dbpedia.org/resource/Vestigial_Peter>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/FictionalCharacter>}"
+  },
+  {
+   "id": "116",
+   "texts": {
+    "en": "Where was Live in Detroit, MI recorded ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Live_in_Detroit,_MI> <http://dbpedia.org/ontology/recordedIn> ?uri }"
+  },
+  {
+   "id": "2508",
+   "texts": {
+    "en": "Did Annie Leibovitz do the cover of The Road Ahead?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/The_Road_Ahead_(Bill_Gates_book)> <http://dbpedia.org/ontology/coverArtist> <http://dbpedia.org/resource/Annie_Leibovitz> }"
+  },
+  {
+   "id": "232",
+   "texts": {
+    "en": "What is the alma mater of the actors of The God Who Wasn't There ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/The_God_Who_Wasn't_There> <http://dbpedia.org/property/starring> ?x . ?x <http://dbpedia.org/property/almaMater> ?uri  . }"
+  },
+  {
+   "id": "3876",
+   "texts": {
+    "en": "How did the child of Stevens T. Mason die?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Stevens_Thomson_Mason_(Virginia)> <http://dbpedia.org/ontology/child> ?x . ?x <http://dbpedia.org/ontology/deathCause> ?uri  . }"
+  },
+  {
+   "id": "3777",
+   "texts": {
+    "en": "Name the are where South side Elevated Railroad operate and has place of birth as Arthur A. Ross ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/South_Side_Elevated_Railroad> <http://dbpedia.org/ontology/operatedBy> ?uri. <http://dbpedia.org/resource/Arthur_A._Ross> <http://dbpedia.org/property/placeOfBirth> ?uri}"
+  },
+  {
+   "id": "797",
+   "texts": {
+    "en": "What are the current music bands of Chester Bennington?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/currentMembers> <http://dbpedia.org/resource/Chester_Bennington> }"
+  },
+  {
+   "id": "94",
+   "texts": {
+    "en": "Which american football team  has stadium as O.co Coliseum?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/locationCity> <http://dbpedia.org/resource/O.co_Coliseum>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/AmericanFootballTeam>}"
+  },
+  {
+   "id": "2152",
+   "texts": {
+    "en": "Name all the soccer players who played in a under 18 club for La Liga?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/league> <http://dbpedia.org/resource/La_Liga> . ?uri <http://dbpedia.org/property/youthclubs> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/SoccerPlayer>}"
+  },
+  {
+   "id": "3389",
+   "texts": {
+    "en": "What is the route end of Birmingham and Oxford Junction Railway ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Birmingham_and_Oxford_Junction_Railway> <http://dbpedia.org/ontology/routeEnd> ?uri }"
+  },
+  {
+   "id": "3030",
+   "texts": {
+    "en": "Name the TV shows with network as NBC and company as Paramount Television ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/network> <http://dbpedia.org/resource/NBC> . ?uri <http://dbpedia.org/property/company> <http://dbpedia.org/resource/Paramount_Television>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow>}"
+  },
+  {
+   "id": "1148",
+   "texts": {
+    "en": "Count the  total number of mammals whose phylum is Chordate and order (taxonomy) is Diprotodontia?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE {?uri <http://dbpedia.org/ontology/phylum> <http://dbpedia.org/resource/Chordate> . ?uri <http://dbpedia.org/ontology/order> <http://dbpedia.org/resource/Diprotodontia> }"
+  },
+  {
+   "id": "1696",
+   "texts": {
+    "en": "How many religions are followed amongst the people who've worked in the Korean army?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/militaryBranch> <http://dbpedia.org/resource/Republic_of_Korea_Army> . ?x <http://dbpedia.org/ontology/religion> ?uri  . }"
+  },
+  {
+   "id": "2959",
+   "texts": {
+    "en": "What is the base currency of the Benelux and is also used as money in Kerguelen Islands?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Benelux> <http://dbpedia.org/property/currency> ?uri. <http://dbpedia.org/resource/Kerguelen_Islands> <http://dbpedia.org/ontology/currency> ?uri}"
+  },
+  {
+   "id": "4486",
+   "texts": {
+    "en": "Is Maria Sharapova the silver medalist of Tennis at the 2012 Summer Olympics  Women's singles?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Tennis_at_the_2012_Summer_Olympics_–_Women's_singles> <http://dbpedia.org/ontology/silverMedalist> <http://dbpedia.org/resource/Maria_Sharapova> }"
+  },
+  {
+   "id": "1516",
+   "texts": {
+    "en": "Did Phillippe Cabot go to Columbia for studying?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Phillippe_Cabot> <http://dbpedia.org/ontology/university> <http://dbpedia.org/resource/Columbia_University> }"
+  },
+  {
+   "id": "2790",
+   "texts": {
+    "en": "What other awards have been given to Golden Globe winners?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/award> <http://dbpedia.org/resource/Golden_Globe_Award> . ?x <http://dbpedia.org/property/awards> ?uri  . }"
+  },
+  {
+   "id": "2141",
+   "texts": {
+    "en": "Name the company founded in New Mexico and provides Outlook.com as services ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/foundation> <http://dbpedia.org/resource/New_Mexico> . ?uri <http://dbpedia.org/property/services> <http://dbpedia.org/resource/Outlook.com>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Company>}"
+  },
+  {
+   "id": "722",
+   "texts": {
+    "en": "Where did the Vitis Vinifera grapes originate?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/species> <http://dbpedia.org/resource/Vitis_vinifera> . ?x <http://dbpedia.org/ontology/origin> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Grape>}"
+  },
+  {
+   "id": "3343",
+   "texts": {
+    "en": "How many important works have been done by Russel Davies?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { <http://dbpedia.org/resource/Russell_T_Davies> <http://dbpedia.org/ontology/notableWork> ?uri  . }"
+  },
+  {
+   "id": "502",
+   "texts": {
+    "en": "Where is the king buried whose predecessor was Iyasu II?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/predecessor> <http://dbpedia.org/resource/Iyasu_II> . ?x <http://dbpedia.org/property/placeOfBurial> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Monarch>}"
+  },
+  {
+   "id": "2869",
+   "texts": {
+    "en": "what kind of things play on WBIG FM?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/WBIG-FM> <http://dbpedia.org/ontology/programmeFormat> ?uri }"
+  },
+  {
+   "id": "2214",
+   "texts": {
+    "en": "In which country's cuisine, ham is an important part?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/mainIngredient> <http://dbpedia.org/resource/Ham> . ?x <http://dbpedia.org/property/country> ?uri  . }"
+  },
+  {
+   "id": "1353",
+   "texts": {
+    "en": "Name the river with source country in Zambia and source region as North-Western Province, Zambia?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/sourceCountry> <http://dbpedia.org/resource/Zambia> . ?uri <http://dbpedia.org/ontology/sourceRegion> <http://dbpedia.org/resource/North-Western_Province,_Zambia>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/River>}"
+  },
+  {
+   "id": "4496",
+   "texts": {
+    "en": "How many religions are followed by organizations which are internationally known as the muslim brotherhood?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/international> <http://dbpedia.org/resource/Muslim_Brotherhood> . ?x <http://dbpedia.org/ontology/religion> ?uri  . }"
+  },
+  {
+   "id": "391",
+   "texts": {
+    "en": "how many companies are located in a spanish speaking region?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/language> <http://dbpedia.org/resource/Spanish_language> . ?uri <http://dbpedia.org/ontology/location> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Organisation>}"
+  },
+  {
+   "id": "4175",
+   "texts": {
+    "en": "What kind of games are made by Interplay Entertainment?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/publisher> <http://dbpedia.org/resource/Interplay_Entertainment> . ?x <http://dbpedia.org/property/genre> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/VideoGame>}"
+  },
+  {
+   "id": "1076",
+   "texts": {
+    "en": "What is the order of the Henry Clay and profession of the William Luther Hill?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Henry_Clay> <http://dbpedia.org/property/order> ?uri. <http://dbpedia.org/resource/William_Luther_Hill> <http://dbpedia.org/ontology/profession> ?uri}"
+  },
+  {
+   "id": "4671",
+   "texts": {
+    "en": "Count the total number  of hometown of the gymnasts whose one of the hometown in Russia ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/hometown> <http://dbpedia.org/resource/Russia> . ?x <http://dbpedia.org/property/hometown> ?uri }"
+  },
+  {
+   "id": "2062",
+   "texts": {
+    "en": "What was recorded by Live in Detroit, MI and also palce of birth of the Bodhin Kjolhede?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Live_in_Detroit,_MI> <http://dbpedia.org/ontology/recordedIn> ?uri. <http://dbpedia.org/resource/Bodhin_Kjolhede> <http://dbpedia.org/property/placeOfBirth> ?uri}"
+  },
+  {
+   "id": "2786",
+   "texts": {
+    "en": "List the territory of Tonkin Campaign ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Tonkin_Campaign> <http://dbpedia.org/ontology/territory> ?uri }"
+  },
+  {
+   "id": "2931",
+   "texts": {
+    "en": "Which sport at Polytechnic University of the Philippines Taguig is the field of Jon speelman ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Jon_Speelman> <http://dbpedia.org/ontology/field> ?uri. <http://dbpedia.org/resource/Polytechnic_University_of_the_Philippines_Taguig> <http://dbpedia.org/ontology/sport> ?uri}"
+  },
+  {
+   "id": "1715",
+   "texts": {
+    "en": "What are the players whose former teams are Carolina Panthers and Indianapolis Colts?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/formerTeam> <http://dbpedia.org/resource/Carolina_Panthers> . ?uri <http://dbpedia.org/ontology/formerTeam> <http://dbpedia.org/resource/Indianapolis_Colts> . }"
+  },
+  {
+   "id": "3325",
+   "texts": {
+    "en": "Which city is known for the people working in the western penn hospital?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/workInstitutions> <http://dbpedia.org/resource/Western_Pennsylvania_Hospital> . ?x <http://dbpedia.org/ontology/knownFor> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Person>}"
+  },
+  {
+   "id": "1063",
+   "texts": {
+    "en": "Which administrative headquarters of the Pulau Ubin is also the resting place of the Nicole Lai"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Pulau_Ubin> <http://dbpedia.org/ontology/capital> ?uri. <http://dbpedia.org/resource/Nicole_Lai> <http://dbpedia.org/ontology/restingPlace> ?uri}"
+  },
+  {
+   "id": "830",
+   "texts": {
+    "en": "Which successor of Philippine Ports Authority is the state of origin of Ruben J. Villote ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Philippine_Ports_Authority> <http://dbpedia.org/ontology/successor> ?uri. <http://dbpedia.org/resource/Ruben_J._Villote> <http://dbpedia.org/ontology/stateOfOrigin> ?uri}"
+  },
+  {
+   "id": "510",
+   "texts": {
+    "en": "Does the St lawrence river start in Kingston, Ontario?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Saint_Lawrence_River> <http://dbpedia.org/ontology/sourceMountain> <http://dbpedia.org/resource/Kingston,_Ontario> }"
+  },
+  {
+   "id": "3157",
+   "texts": {
+    "en": "Who was on the first team in the GPs that were held at Watkins Glen, NY?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/location> <http://dbpedia.org/resource/Watkins_Glen,_New_York> . ?x <http://dbpedia.org/property/firstTeam> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/GrandPrix>}"
+  },
+  {
+   "id": "951",
+   "texts": {
+    "en": "How many people are there whose children died in Indiana?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/deathPlace> <http://dbpedia.org/resource/Indiana> . ?uri <http://dbpedia.org/ontology/child> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Person>}"
+  },
+  {
+   "id": "4882",
+   "texts": {
+    "en": "List the television shows one of whose distributor's divisions is Warner Bros. Animation."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/divisions> <http://dbpedia.org/resource/Warner_Bros._Animation> . ?uri <http://dbpedia.org/property/distributor> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow>}"
+  },
+  {
+   "id": "1828",
+   "texts": {
+    "en": "Was christina crawford trained by Booker T?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Christina_Crawford_(wrestler)> <http://dbpedia.org/property/trainer> <http://dbpedia.org/resource/Booker_T_(wrestler)> }"
+  },
+  {
+   "id": "4394",
+   "texts": {
+    "en": "What are the musicals whose musicians worked under Sony Music Entertainment?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/label> <http://dbpedia.org/resource/Sony_Music_Entertainment> . ?uri <http://dbpedia.org/property/music> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Musical>}"
+  },
+  {
+   "id": "4869",
+   "texts": {
+    "en": "What developed EMMS?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/EMMS> <http://dbpedia.org/ontology/developer> ?uri }"
+  },
+  {
+   "id": "2048",
+   "texts": {
+    "en": "List the things for which the relatives of Mrunalini Kunte are known?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Mrunalini_Kunte> <http://dbpedia.org/ontology/relative> ?x . ?x <http://dbpedia.org/property/knownFor> ?uri  . }"
+  },
+  {
+   "id": "3581",
+   "texts": {
+    "en": "List the awards won by the film director of Chicken Run?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Chicken_Run> <http://dbpedia.org/property/director> ?x . ?x <http://dbpedia.org/ontology/award> ?uri  . }"
+  },
+  {
+   "id": "4433",
+   "texts": {
+    "en": "In which fields are the graduates of Worcester College, Oxford working?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/almaMater> <http://dbpedia.org/resource/Worcester_College,_Oxford> . ?x <http://dbpedia.org/ontology/field> ?uri  . }"
+  },
+  {
+   "id": "769",
+   "texts": {
+    "en": "Which TV show had a judge named Harry Connick, Jr. and was presented by Ryan Seacrest?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/judges> <http://dbpedia.org/resource/Harry_Connick,_Jr.> . ?uri <http://dbpedia.org/ontology/presenter> <http://dbpedia.org/resource/Ryan_Seacrest>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow>}"
+  },
+  {
+   "id": "3522",
+   "texts": {
+    "en": "Name the president of Wyche Fowler ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Wyche_Fowler> <http://dbpedia.org/ontology/president> ?uri }"
+  },
+  {
+   "id": "260",
+   "texts": {
+    "en": "Give me a count of royalties buried in Rome ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE {?uri <http://dbpedia.org/property/placeOfBurial> <http://dbpedia.org/resource/Rome>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Royalty>}"
+  },
+  {
+   "id": "991",
+   "texts": {
+    "en": "What are some apes?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/family> <http://dbpedia.org/resource/Ape>  . }"
+  },
+  {
+   "id": "98",
+   "texts": {
+    "en": "What are some artists on the show whose opening theme is Send It On?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/openingTheme> <http://dbpedia.org/resource/Send_It_On_(Disney's_Friends_for_Change_song)> . ?x <http://dbpedia.org/property/artist> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow>}"
+  },
+  {
+   "id": "2965",
+   "texts": {
+    "en": "Give me everything owned by networks which is lead by Steve Burke?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/keyPerson> <http://dbpedia.org/resource/Steve_Burke_(businessman)> . ?uri <http://dbpedia.org/ontology/network> ?x  . }"
+  },
+  {
+   "id": "2363",
+   "texts": {
+    "en": "Who wrote the album coming right before Dead Man's Chest's OST?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/nextAlbum> <http://dbpedia.org/resource/Pirates_of_the_Caribbean:_Dead_Man's_Chest_(soundtrack)> . ?x <http://dbpedia.org/property/writer> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Album>}"
+  },
+  {
+   "id": "3584",
+   "texts": {
+    "en": "What is the religious affiliation of Neungin High School?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Neungin_High_School> <http://dbpedia.org/property/religiousAffiliation> ?uri }"
+  },
+  {
+   "id": "2701",
+   "texts": {
+    "en": "Where is Denver Broncos located ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Denver_Broncos> <http://dbpedia.org/ontology/locationCity> ?uri }"
+  },
+  {
+   "id": "1824",
+   "texts": {
+    "en": "Is jim harbaugh currently in the Michigan Wolverines?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Jim_Harbaugh> <http://dbpedia.org/property/currentteam> <http://dbpedia.org/resource/Michigan_Wolverines> }"
+  },
+  {
+   "id": "1077",
+   "texts": {
+    "en": "Name the co-founder of the record labels which have one of the founder as Chris DuBois ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/founder> <http://dbpedia.org/resource/Chris_DuBois> . ?x <http://dbpedia.org/property/founder> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/RecordLabel>}"
+  },
+  {
+   "id": "956",
+   "texts": {
+    "en": "How many people used to play in the youthclub of FC Barcelona?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE {?uri <http://dbpedia.org/property/youthclubs> <http://dbpedia.org/resource/FC_Barcelona>  . }"
+  },
+  {
+   "id": "3890",
+   "texts": {
+    "en": "Is the Vadodara railway junction onwed by Indian Railway Ministry?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Vadodara_Junction_railway_station> <http://dbpedia.org/ontology/owningOrganisation> <http://dbpedia.org/resource/Ministry_of_Railways_(India)> }"
+  },
+  {
+   "id": "1603",
+   "texts": {
+    "en": "What are the airlines whose hub airport is operated by the Los Angeles World Airports?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/operator> <http://dbpedia.org/resource/Los_Angeles_World_Airports> . ?uri <http://dbpedia.org/ontology/hubAirport> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Airline>}"
+  },
+  {
+   "id": "562",
+   "texts": {
+    "en": "What automobile engine's successor is BMW M40"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/successor> <http://dbpedia.org/resource/BMW_M40>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/AutomobileEngine>}"
+  },
+  {
+   "id": "1141",
+   "texts": {
+    "en": "Where was the successor of Hank Brown born?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Hank_Brown> <http://dbpedia.org/property/successor> ?x . ?x <http://dbpedia.org/ontology/birthPlace> ?uri  . }"
+  },
+  {
+   "id": "4971",
+   "texts": {
+    "en": "In which city did The Ultimate Fighter: Team Rousey vs. Team Tate take place ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/The_Ultimate_Fighter:_Team_Rousey_vs._Team_Tate> <http://dbpedia.org/property/city> ?uri }"
+  },
+  {
+   "id": "1045",
+   "texts": {
+    "en": "Who develops the computation platform of Microsoft Expression Encoder ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Microsoft_Expression_Encoder> <http://dbpedia.org/ontology/computingPlatform> ?x . ?x <http://dbpedia.org/ontology/developer> ?uri  . }"
+  },
+  {
+   "id": "3556",
+   "texts": {
+    "en": "What city gave birth to Mishal Raheja and also houses New India Assurance?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Mishal_Raheja> <http://dbpedia.org/ontology/birthPlace> ?uri. <http://dbpedia.org/resource/New_India_Assurance> <http://dbpedia.org/property/location> ?uri . }"
+  },
+  {
+   "id": "1291",
+   "texts": {
+    "en": "What territory of Sino French War was the battle of Raoul Magrin-Vernerey fought ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Sino-French_War> <http://dbpedia.org/ontology/territory> ?uri. <http://dbpedia.org/resource/Raoul_Magrin-Vernerey> <http://dbpedia.org/property/battles> ?uri}"
+  },
+  {
+   "id": "419",
+   "texts": {
+    "en": "List the ingredient of Blodpalt ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Blodpalt> <http://dbpedia.org/ontology/ingredient> ?uri }"
+  },
+  {
+   "id": "1838",
+   "texts": {
+    "en": "Which driver had the pole position in 1994 Spanish Grand Prix ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/1994_Spanish_Grand_Prix> <http://dbpedia.org/ontology/poleDriver> ?uri }"
+  },
+  {
+   "id": "1060",
+   "texts": {
+    "en": "How many different songwriters have had their songs recorded in London?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/recordedIn> <http://dbpedia.org/resource/London> . ?x <http://dbpedia.org/ontology/writer> ?uri  . }"
+  },
+  {
+   "id": "603",
+   "texts": {
+    "en": "Give me all commanders which had an important role in both, the Battle of Fort Stephenson and Battle of the Thames?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Battle_of_Fort_Stephenson> <http://dbpedia.org/ontology/commander> ?uri. <http://dbpedia.org/resource/Battle_of_the_Thames> <http://dbpedia.org/ontology/commander> ?uri . }"
+  },
+  {
+   "id": "995",
+   "texts": {
+    "en": "Where is the headquarters of Metro Transit (Minnesota) ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Metro_Transit_(Minnesota)> <http://dbpedia.org/property/headquarters> ?uri }"
+  },
+  {
+   "id": "2551",
+   "texts": {
+    "en": "What is the relegious affiliations of Katyayana ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Katyayana_(Buddhist)> <http://dbpedia.org/property/religion> ?uri }"
+  },
+  {
+   "id": "2950",
+   "texts": {
+    "en": "Does Mauritius follow a parliamentary republic?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Mauritius> <http://dbpedia.org/property/governmentType> <http://dbpedia.org/resource/Parliamentary_republic> }"
+  },
+  {
+   "id": "4818",
+   "texts": {
+    "en": "Whose mayors are affiliated with Christen-Democratisch en Vlaams?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/affiliation> <http://dbpedia.org/resource/Christen-Democratisch_en_Vlaams> . ?uri <http://dbpedia.org/ontology/leaderName> ?x  . }"
+  },
+  {
+   "id": "4021",
+   "texts": {
+    "en": "Is Henry David Thoreau interested in Politics?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Henry_David_Thoreau> <http://dbpedia.org/property/mainInterests> <http://dbpedia.org/resource/Politics> }"
+  },
+  {
+   "id": "3602",
+   "texts": {
+    "en": "Which Texas based company  was founded by Jim Harris ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/locationCity> <http://dbpedia.org/resource/Texas> . ?uri <http://dbpedia.org/property/founder> <http://dbpedia.org/resource/Jim_Harris_(entrepreneur)>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Company>}"
+  },
+  {
+   "id": "2745",
+   "texts": {
+    "en": "Is Pittsburgh Steelers the former team of Marv McFadden?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Marv_McFadden> <http://dbpedia.org/property/pastteams> <http://dbpedia.org/resource/Pittsburgh_Steelers> }"
+  },
+  {
+   "id": "740",
+   "texts": {
+    "en": "Name all the bands which have members of QDT in them."
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/QDT> <http://dbpedia.org/ontology/bandMember> ?x . ?x <http://dbpedia.org/ontology/associatedBand> ?uri  . }"
+  },
+  {
+   "id": "2674",
+   "texts": {
+    "en": "Was John Boehner the winner of the US House of Representatives elections in Ohio in 2010?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/United_States_House_of_Representatives_elections_in_Ohio,_2010> <http://dbpedia.org/property/incumbent> <http://dbpedia.org/resource/John_Boehner> }"
+  },
+  {
+   "id": "470",
+   "texts": {
+    "en": "Members of how many political parties have died in Delhi?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/placeOfDeath> <http://dbpedia.org/resource/Delhi> . ?x <http://dbpedia.org/property/party> ?uri  . }"
+  },
+  {
+   "id": "2070",
+   "texts": {
+    "en": "What is a common nickname given to both Lyons Township high school and the wheaton college in massachusetts?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Lyons_Township_High_School> <http://dbpedia.org/property/nickname> ?uri. <http://dbpedia.org/resource/Wheaton_College_(Massachusetts)> <http://dbpedia.org/property/nickname> ?uri . }"
+  },
+  {
+   "id": "1314",
+   "texts": {
+    "en": "How many other home stadium are there of the soccer club whose home stadium is Luzhniki Stadium ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/homeStadium> <http://dbpedia.org/resource/Luzhniki_Stadium> . ?x <http://dbpedia.org/ontology/homeStadium> ?uri }"
+  },
+  {
+   "id": "4160",
+   "texts": {
+    "en": "Guggenheim family is the cofounder of a company that invested stocks in which baseball teams?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/founder> <http://dbpedia.org/resource/Guggenheim_family> . ?uri <http://dbpedia.org/property/owner> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/BaseballTeam>}"
+  },
+  {
+   "id": "2695",
+   "texts": {
+    "en": "Which airlines fly to Gimhae International Airport?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/targetAirport> <http://dbpedia.org/resource/Gimhae_International_Airport> }"
+  },
+  {
+   "id": "3272",
+   "texts": {
+    "en": "Did Raymond Picard take birth in Paris?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Raymond_Picard> <http://dbpedia.org/property/birthplace> <http://dbpedia.org/resource/Paris> }"
+  },
+  {
+   "id": "2806",
+   "texts": {
+    "en": "Which awards have been given to scientists that graduated from NKU athens?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/almaMater> <http://dbpedia.org/resource/National_and_Kapodistrian_University_of_Athens> . ?x <http://dbpedia.org/ontology/award> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Scientist>}"
+  },
+  {
+   "id": "345",
+   "texts": {
+    "en": "Count the number of sports team members  which have player named Matt Williams ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/name> <http://dbpedia.org/resource/Matt_Williams_(New_Zealand_footballer)> . ?x <http://dbpedia.org/property/name> ?uri }"
+  },
+  {
+   "id": "4429",
+   "texts": {
+    "en": "Which child of Jack Ferguson became a Prime Minister?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Jack_Ferguson> <http://dbpedia.org/ontology/child> ?x . ?x <http://dbpedia.org/property/primeminister> ?uri  . }"
+  },
+  {
+   "id": "4199",
+   "texts": {
+    "en": "Does Chicago own the Monroe Station?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Monroe_station_(CTA_Blue_Line)> <http://dbpedia.org/property/owned> <http://dbpedia.org/resource/Chicago> }"
+  },
+  {
+   "id": "2443",
+   "texts": {
+    "en": "What is the political party of the daughter of Jawaharlal Nehru ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Jawaharlal_Nehru> <http://dbpedia.org/ontology/child> ?x . ?x <http://dbpedia.org/ontology/party> ?uri  . }"
+  },
+  {
+   "id": "815",
+   "texts": {
+    "en": "List presidents of the school whose one of the president is Charles. Prince of Wales ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/president> <http://dbpedia.org/resource/Charles,_Prince_of_Wales> . ?x <http://dbpedia.org/property/president> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/School>}"
+  },
+  {
+   "id": "4798",
+   "texts": {
+    "en": "Does AMC Gremlin have the Volkswagen engine?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/AMC_Gremlin> <http://dbpedia.org/property/engine> <http://dbpedia.org/resource/Volkswagen> }"
+  },
+  {
+   "id": "2455",
+   "texts": {
+    "en": "What is the birthplace of Ludovic Boi which is also the residence of Fernando Augustin?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Ludovic_Boi> <http://dbpedia.org/ontology/birthPlace> ?uri. <http://dbpedia.org/resource/Fernando_Augustin> <http://dbpedia.org/property/residence> ?uri . }"
+  },
+  {
+   "id": "2593",
+   "texts": {
+    "en": "What is the region served by the governor of Stephen L.R. McNichols ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Stephen_L.R._McNichols> <http://dbpedia.org/property/governor> ?x . ?x <http://dbpedia.org/ontology/region> ?uri  . }"
+  },
+  {
+   "id": "1016",
+   "texts": {
+    "en": "Name the river whose mouth mountain is Southend-on-Sea and mouth place is Essex?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/mouthMountain> <http://dbpedia.org/resource/Southend-on-Sea> . ?uri <http://dbpedia.org/ontology/mouthPlace> <http://dbpedia.org/resource/Essex>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/River>}"
+  },
+  {
+   "id": "3302",
+   "texts": {
+    "en": "Who was the First Driver of 1999 San Marino Grand Prix ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/1999_San_Marino_Grand_Prix> <http://dbpedia.org/property/firstDriver> ?uri }"
+  },
+  {
+   "id": "559",
+   "texts": {
+    "en": "Who is the owner of Saumarez ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Saumarez_(horse)> <http://dbpedia.org/ontology/owner> ?uri }"
+  },
+  {
+   "id": "1147",
+   "texts": {
+    "en": "Count everyone who lives in a place where Indian English is an official language ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/officialLanguage> <http://dbpedia.org/resource/Indian_English> . ?uri <http://dbpedia.org/ontology/residence> ?x  . }"
+  },
+  {
+   "id": "3577",
+   "texts": {
+    "en": "What is the successor of PlayStation 4"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/successor> <http://dbpedia.org/resource/PlayStation_4>  . }"
+  },
+  {
+   "id": "2935",
+   "texts": {
+    "en": "Does the Ontario International Airport serve the Inland Empire?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Ontario_International_Airport> <http://dbpedia.org/property/cityServed> <http://dbpedia.org/resource/Inland_Empire> }"
+  },
+  {
+   "id": "3324",
+   "texts": {
+    "en": "Where did Georges Wolinski and Judson Huss die/"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Georges_Wolinski> <http://dbpedia.org/property/placeOfDeath> ?uri. <http://dbpedia.org/resource/Judson_Huss> <http://dbpedia.org/property/deathPlace> ?uri}"
+  },
+  {
+   "id": "1645",
+   "texts": {
+    "en": "Which license provider of MSX basic is also the designer of Language Integrated Query ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Language_Integrated_Query> <http://dbpedia.org/ontology/designer> ?uri. <http://dbpedia.org/resource/MSX_BASIC> <http://dbpedia.org/property/license> ?uri}"
+  },
+  {
+   "id": "2739",
+   "texts": {
+    "en": "What is the political party of the person succeeded by A.K. Singh?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/successor> <http://dbpedia.org/resource/A._K._Singh> . ?x <http://dbpedia.org/property/party> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Person>}"
+  },
+  {
+   "id": "4857",
+   "texts": {
+    "en": "How many books are written by the author who is famous for Novelas Ejemplares?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/notableWork> <http://dbpedia.org/resource/Novelas_ejemplares> . ?uri <http://dbpedia.org/ontology/author> ?x  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Book>}"
+  },
+  {
+   "id": "4994",
+   "texts": {
+    "en": "What is the total number of other combatant of the military conflicts whose combatant is Choctaw?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/combatant> <http://dbpedia.org/resource/Choctaw> . ?x <http://dbpedia.org/property/combatant> ?uri }"
+  },
+  {
+   "id": "1139",
+   "texts": {
+    "en": "Which president of United States had vice president as John Adams?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/vicePresident> <http://dbpedia.org/resource/John_Adams>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/OfficeHolder>}"
+  },
+  {
+   "id": "2947",
+   "texts": {
+    "en": "Which garrison of East Indies Station is also the route end of Mumbai Vadodara Express ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Mumbai_Vadodara_Expressway> <http://dbpedia.org/ontology/routeEnd> ?uri. <http://dbpedia.org/resource/East_Indies_Station> <http://dbpedia.org/ontology/garrison> ?uri}"
+  },
+  {
+   "id": "3446",
+   "texts": {
+    "en": "What is the official language of Ladonia, which is the target area of Probus Journal?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Ladonia_(micronation)> <http://dbpedia.org/ontology/officialLanguage> ?uri. <http://dbpedia.org/resource/Probus_(journal)> <http://dbpedia.org/ontology/academicDiscipline> ?uri}"
+  },
+  {
+   "id": "2485",
+   "texts": {
+    "en": "Whose military units are VMF-218 and VMF-155?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/ontology/militaryUnit> <http://dbpedia.org/resource/VMF-218> . ?uri <http://dbpedia.org/ontology/militaryUnit> <http://dbpedia.org/resource/VMF-155> . }"
+  },
+  {
+   "id": "4134",
+   "texts": {
+    "en": "In which fields have people born in Lausanne worked?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/placeOfBirth> <http://dbpedia.org/resource/Lausanne> . ?x <http://dbpedia.org/property/fields> ?uri  . }"
+  },
+  {
+   "id": "119",
+   "texts": {
+    "en": "What awards have been won by the executive producer of Timmy Time ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Timmy_Time> <http://dbpedia.org/ontology/executiveProducer> ?x . ?x <http://dbpedia.org/ontology/award> ?uri  . }"
+  },
+  {
+   "id": "4363",
+   "texts": {
+    "en": "In which countries is coconut used as a food ingredient?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/ingredient> <http://dbpedia.org/resource/Coconut> . ?x <http://dbpedia.org/property/country> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Food>}"
+  },
+  {
+   "id": "938",
+   "texts": {
+    "en": "What is the owning organisation of the Ford Kansas City Assembly Plant and also the builder of the Ford Y-block engine?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Ford_Kansas_City_Assembly_Plant> <http://dbpedia.org/ontology/owningOrganisation> ?uri. <http://dbpedia.org/resource/Ford_Y-block_engine> <http://dbpedia.org/ontology/manufacturer> ?uri}"
+  },
+  {
+   "id": "4844",
+   "texts": {
+    "en": "Who is the head coach of the teams in Middlesbrough FC?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/club> <http://dbpedia.org/resource/Middlesbrough_F.C.> . ?x <http://dbpedia.org/ontology/manager> ?uri  . }"
+  },
+  {
+   "id": "3713",
+   "texts": {
+    "en": "What is the purpose of New Zealand Chess Federation ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/New_Zealand_Chess_Federation> <http://dbpedia.org/property/purpose> ?uri }"
+  },
+  {
+   "id": "3009",
+   "texts": {
+    "en": "What region was Gloria Schaffer born in, which also contains Newington?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Gloria_Schaffer> <http://dbpedia.org/property/birthPlace> ?uri. <http://dbpedia.org/resource/Newington,_Connecticut> <http://dbpedia.org/ontology/isPartOf> ?uri . }"
+  },
+  {
+   "id": "4592",
+   "texts": {
+    "en": "Is Egyptian Arabic belong to the Central Semitic Languages family?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Egyptian_Arabic> <http://dbpedia.org/ontology/languageFamily> <http://dbpedia.org/resource/Central_Semitic_languages> }"
+  },
+  {
+   "id": "1633",
+   "texts": {
+    "en": "Which key perosn of the Elders is also the president of united World College ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/The_Elders_(organization)> <http://dbpedia.org/property/keyPeople> ?uri. <http://dbpedia.org/resource/United_World_Colleges> <http://dbpedia.org/ontology/president> ?uri}"
+  },
+  {
+   "id": "2393",
+   "texts": {
+    "en": "List the Sci-fi TV shows with theme music given by Ron Grainer?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/genre> <http://dbpedia.org/resource/Science_fiction> . ?uri <http://dbpedia.org/property/themeMusicComposer> <http://dbpedia.org/resource/Ron_Grainer>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/TelevisionShow>}"
+  },
+  {
+   "id": "3847",
+   "texts": {
+    "en": "Which river flows through Hudson Highlands State park and also through Troy, New york ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Hudson_Highlands_State_Park> <http://dbpedia.org/property/river> ?uri. <http://dbpedia.org/resource/Troy,_New_York> <http://dbpedia.org/ontology/river> ?uri}"
+  },
+  {
+   "id": "4784",
+   "texts": {
+    "en": "Brian Moriarty designed video games written by whom?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/designer> <http://dbpedia.org/resource/Brian_Moriarty> . ?x <http://dbpedia.org/property/writer> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/VideoGame>}"
+  },
+  {
+   "id": "284",
+   "texts": {
+    "en": "Greater Napanee is the home town of what people?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/hometown> <http://dbpedia.org/resource/Greater_Napanee>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Person>}"
+  },
+  {
+   "id": "3517",
+   "texts": {
+    "en": "Was True Grit a novel of the western genre?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/True_Grit_(novel)> <http://dbpedia.org/ontology/literaryGenre> <http://dbpedia.org/resource/Western_(genre)> }"
+  },
+  {
+   "id": "1062",
+   "texts": {
+    "en": "What are the common houses of US Congress and the Kansas Legislature?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/United_States_Congress> <http://dbpedia.org/property/houses> ?uri. <http://dbpedia.org/resource/Kansas_Legislature> <http://dbpedia.org/ontology/house> ?uri}"
+  },
+  {
+   "id": "4565",
+   "texts": {
+    "en": "Where did the conflict take place where Louis Briere de I'Isle was a commander?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/commander> <http://dbpedia.org/resource/Louis_Brière_de_l'Isle> . ?x <http://dbpedia.org/ontology/territory> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/MilitaryConflict>}"
+  },
+  {
+   "id": "3283",
+   "texts": {
+    "en": "Which company's cars are assembled in Colombia?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/assembly> <http://dbpedia.org/resource/Colombia> . ?x <http://dbpedia.org/property/parentCompany> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Automobile>}"
+  },
+  {
+   "id": "899",
+   "texts": {
+    "en": "To which political party does Virendra Kataria belongs ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Virendra_Kataria> <http://dbpedia.org/property/party> ?uri }"
+  },
+  {
+   "id": "4474",
+   "texts": {
+    "en": "What is the total number of software whose programming language is C++ and operating system is Microsoft Windows?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE {?uri <http://dbpedia.org/ontology/programmingLanguage> <http://dbpedia.org/resource/C++> . ?uri <http://dbpedia.org/ontology/operatingSystem> <http://dbpedia.org/resource/Microsoft_Windows> }"
+  },
+  {
+   "id": "3019",
+   "texts": {
+    "en": "Who is married to Gerard Piqu?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/property/partner> <http://dbpedia.org/resource/Gerard_Piqué>  . }"
+  },
+  {
+   "id": "4655",
+   "texts": {
+    "en": "Give me the total number of television shows whose theme music composer is Julian Gingell and created by  Simon Fuller?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE {?uri <http://dbpedia.org/property/themeMusicComposer> <http://dbpedia.org/resource/Julian_Gingell> . ?uri <http://dbpedia.org/property/creator> <http://dbpedia.org/resource/Simon_Fuller> }"
+  },
+  {
+   "id": "1470",
+   "texts": {
+    "en": "Count the number of battles fought by the military person involved in Morocco ?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/property/battles> <http://dbpedia.org/resource/Morocco> . ?x <http://dbpedia.org/property/battles> ?uri }"
+  },
+  {
+   "id": "499",
+   "texts": {
+    "en": "Is Mike Babcock the head coach of Toronto Maple Leafs?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Toronto_Maple_Leafs> <http://dbpedia.org/property/headCoach> <http://dbpedia.org/resource/Mike_Babcock> }"
+  },
+  {
+   "id": "1369",
+   "texts": {
+    "en": "Is Cologny a neighbouring city of Geneva?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Geneva> <http://dbpedia.org/property/neighboringMunicipalities> <http://dbpedia.org/resource/Cologny> }"
+  },
+  {
+   "id": "4960",
+   "texts": {
+    "en": "Whose relatives are Clan McDuck and Huey, Dewey, and Louie?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/property/relatives> <http://dbpedia.org/resource/Clan_McDuck> . ?uri <http://dbpedia.org/property/relatives> <http://dbpedia.org/resource/Huey,_Dewey,_and_Louie> . }"
+  },
+  {
+   "id": "2296",
+   "texts": {
+    "en": "Name the office holder with associate as Marcus Calpurnius Bibulus and has a kid named Augustus?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE {?uri <http://dbpedia.org/ontology/associate> <http://dbpedia.org/resource/Marcus_Calpurnius_Bibulus> . ?uri <http://dbpedia.org/ontology/child> <http://dbpedia.org/resource/Augustus>  . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/OfficeHolder>}"
+  },
+  {
+   "id": "4521",
+   "texts": {
+    "en": "Which company has developed games whose music is done by Gerard Marino?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/composer> <http://dbpedia.org/resource/Gerard_Marino> . ?x <http://dbpedia.org/ontology/developer> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/VideoGame>}"
+  },
+  {
+   "id": "3117",
+   "texts": {
+    "en": "Who is the producer of album which has the song Money?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Money_(Pink_Floyd_song)> <http://dbpedia.org/property/album> ?x . ?x <http://dbpedia.org/property/producer> ?uri  . }"
+  },
+  {
+   "id": "1493",
+   "texts": {
+    "en": "Was Lucrezia Tornabuoni the mother of Lorenzo de' Medici?"
+   },
+   "gold_sparql": "ASK WHERE { <http://dbpedia.org/resource/Lorenzo_de'_Medici> <http://dbpedia.org/property/mother> <http://dbpedia.org/resource/Lucrezia_Tornabuoni> }"
+  },
+  {
+   "id": "1492",
+   "texts": {
+    "en": "What is the river whose mouth locations are Arctic Ocean and Laptev Sea?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?uri <http://dbpedia.org/property/mouthLocation> <http://dbpedia.org/resource/Arctic_Ocean> . ?uri <http://dbpedia.org/property/mouthLocation> <http://dbpedia.org/resource/Laptev_Sea> . ?uri <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/River>}"
+  },
+  {
+   "id": "2190",
+   "texts": {
+    "en": "Who is the owner of  Chelsea F.C. ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Chelsea_F.C.> <http://dbpedia.org/property/owner> ?uri }"
+  },
+  {
+   "id": "4492",
+   "texts": {
+    "en": "List the services provided by the company which provides Microsoft azure as one of the service ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/services> <http://dbpedia.org/resource/Microsoft_Azure> . ?x <http://dbpedia.org/property/services> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Company>}"
+  },
+  {
+   "id": "2539",
+   "texts": {
+    "en": "What is the parent company of the airline whose hub is in Detroit?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/property/hubs> <http://dbpedia.org/resource/Detroit> . ?x <http://dbpedia.org/ontology/parentCompany> ?uri  . ?x <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://dbpedia.org/ontology/Airline>}"
+  },
+  {
+   "id": "1639",
+   "texts": {
+    "en": "List out the people who are related to the relatives of Jared Kushner ?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Jared_Kushner> <http://dbpedia.org/ontology/relation> ?x . ?x <http://dbpedia.org/ontology/relation> ?uri  . }"
+  },
+  {
+   "id": "770",
+   "texts": {
+    "en": "How many kinds of games can be played on the Amiga?"
+   },
+   "gold_sparql": "SELECT DISTINCT COUNT(?uri) WHERE { ?x <http://dbpedia.org/ontology/computingPlatform> <http://dbpedia.org/resource/Amiga> . ?x <http://dbpedia.org/property/genre> ?uri  . }"
+  },
+  {
+   "id": "919",
+   "texts": {
+    "en": "Whose theme music was composed by a band which collaborated with Phish?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/associatedBand> <http://dbpedia.org/resource/Phish> . ?uri <http://dbpedia.org/property/themeMusicComposer> ?x  . }"
+  },
+  {
+   "id": "848",
+   "texts": {
+    "en": "Where did Whitney Wistert debut?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { <http://dbpedia.org/resource/Whitey_Wistert> <http://dbpedia.org/property/debutteam> ?uri }"
+  },
+  {
+   "id": "3354",
+   "texts": {
+    "en": "What did Steven T Mason's father die from?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?uri WHERE { ?x <http://dbpedia.org/ontology/child> <http://dbpedia.org/resource/Stevens_T._Mason> . ?x <http://dbpedia.org/ontology/deathCause> ?uri  . }"
+  }
+ ]
+}

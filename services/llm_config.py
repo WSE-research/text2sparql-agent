@@ -51,6 +51,8 @@ def build_chat_llm(**kwargs) -> ChatOpenAI:
       LLM_API_KEY       key for that endpoint; falls back to
                         OPENROUTER_API_KEY / OPENAI_API_KEY
       LLM_DISABLE_THINKING  auto (default) | 1 | 0 -- see thinking_disabled_body
+      LLM_TEMPERATURE   sampling temperature of every call (default 0)
+      LLM_EXTRA_BODY    JSON object merged into every request body
     Keyword arguments override the environment (e.g. model=..., temperature=...).
     """
     model = kwargs.get("model") or get_model_name()
@@ -62,9 +64,20 @@ def build_chat_llm(**kwargs) -> ChatOpenAI:
         params["api_key"] = api_key_for(base_url)
 
     extra_body = thinking_disabled_body(model)
+    # LLM_EXTRA_BODY: a JSON object merged into every request body, e.g. the
+    # OpenRouter provider pin and reasoning switch of a run:
+    #   {"provider": {"order": ["deepinfra/fp8"], "allow_fallbacks": false},
+    #    "reasoning": {"enabled": false}}
+    extra_json = os.environ.get("LLM_EXTRA_BODY")
+    if extra_json:
+        import json
+        extra_body = {**extra_body, **json.loads(extra_json)}
     if extra_body:
         params["extra_body"] = extra_body
 
+    # Decoding is frozen for the P1 runs: temperature 0 for every call unless a
+    # caller passes its own (LLM_TEMPERATURE overrides the default).
+    params["temperature"] = float(os.environ.get("LLM_TEMPERATURE", "0"))
     params.update(kwargs)
     return ChatOpenAI(**params)
 

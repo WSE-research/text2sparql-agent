@@ -61,6 +61,12 @@ datasets:
     endpoint: https://query.wikidata.org/sparql
     icl: ./data/datasets/qald_9_plus_train_wikidata_{lang}.json
 
+  # QALD-10 test set (paper project, 2026-11-20); QALD-9-plus is its official training set
+  "urn:kgqa:qald-10-test-wikidata":
+    agent: wikidata
+    endpoint: https://query.wikidata.org/sparql
+    icl: ./data/datasets/qald_9_plus_train_wikidata_{lang}.json
+
   # --- knowledge graphs served by the generic agent ----------------------
   # No agent field: prompts, prefixes and linking tools are derived from the
   # endpoint profile. These need no code at all -- they are here only so the
@@ -73,3 +79,22 @@ datasets:
 
   "urn:kgqa:uniprot":
     endpoint: https://sparql.uniprot.org/sparql
+
+  # Domain benchmarks adopted for the paper project on 2026-11-21 (generic agent, cold start)
+  "urn:kgqa:rhea":
+    endpoint: https://sparql.rhea-db.org/sparql
+
+  "urn:kgqa:okn-climatemodelskg":
+    endpoint: https://apps.okn.us/climatemodelskg/sparql
+
+  "urn:kgqa:okn-sockg":
+    endpoint: https://apps.okn.us/sockg/sparql
+
+  "urn:kgqa:okn-dreamkg":
+    endpoint: https://apps.okn.us/dreamkg/sparql
+
+  "urn:kgqa:doremus":
+    endpoint: https://data.doremus.org/sparql
+
+  "urn:kgqa:osm-planet":
+    endpoint: https://qlever.dev/api/osm-planet

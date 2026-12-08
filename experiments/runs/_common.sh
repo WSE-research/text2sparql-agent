@@ -117,8 +117,10 @@ run_dataset() {
   local dataset="$1" langs="$2"
   require_backend
   take_lock
-  ensure_fresh_service
-  acquire_lease
+  if [[ "${DRY_RUN:-0}" != "1" ]]; then
+    ensure_fresh_service
+    acquire_lease        # close to the first model load, never on a dry run
+  fi
 
   local args=(--datasets "$dataset" --langs "$langs"
               --model "$LLM_MODEL_NAME" --timeout "$TIMEOUT"

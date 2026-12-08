@@ -11,6 +11,8 @@ an exhausted free-model daily quota) so the run can be resumed the next day.
 Usage (from the repository root, service running):
     .venv/bin/python experiments/run_experiment.py --dataset db26 --lang en [--limit 10]
 """
+import socket
+import subprocess
 import argparse
 import datetime
 import json
@@ -30,6 +32,15 @@ FALLBACK_MARKERS = [
     "?uri wdt:P31 wd:Q5",
 ]
 
+
+
+def _git(*args):
+    """Output of a git command in this repository, or None (records the code version of a run)."""
+    try:
+        return subprocess.run(["git", *args], capture_output=True, text=True, timeout=10,
+                              cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).stdout.strip() or ""
+    except Exception:
+        return None
 
 def is_fallback(query: str) -> bool:
     return any(m in (query or "") for m in FALLBACK_MARKERS)
@@ -96,6 +107,12 @@ def main():
         "limit": args.limit,
         "model": model,
         "llm_base_url": os.environ.get("LLM_BASE_URL"),
+        "llm_temperature": float(os.environ.get("LLM_TEMPERATURE", "0")),
+        "llm_extra_body": os.environ.get("LLM_EXTRA_BODY"),
+        "llm_disable_thinking": os.environ.get("LLM_DISABLE_THINKING", "auto"),
+        "code_commit": _git("rev-parse", "HEAD"),
+        "code_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "host": socket.gethostname(),
         "endpoint": endpoint,
         "service": args.service,
         "started": datetime.datetime.now().isoformat(timespec="seconds"),

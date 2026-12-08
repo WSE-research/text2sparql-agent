@@ -1,0 +1,79 @@
+{
+ "name": "dblpquad_pilot10",
+ "dataset_id": "urn:kgqa:dblp",
+ "endpoint": "https://sparql.dblp.org/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "Q0001",
+   "texts": {
+    "en": "Show the Wikidata ID of the person Robert Schober."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/pid/95/2265> <https://dblp.org/rdf/schema#wikidata> ?answer }"
+  },
+  {
+   "id": "Q0101",
+   "texts": {
+    "en": "Find the paper written by Carlee Joe-Wong with Liang Zheng that was published in INFOCOM."
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/40/9937> . ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/61/7360-2> . ?answer <https://dblp.org/rdf/schema#publishedIn> 'INFOCOM' }"
+  },
+  {
+   "id": "Q0201",
+   "texts": {
+    "en": "What are the titles of the papers that Eick, Angela A. published in the last 7 years and in which venues?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?firstanswer ?secondanswer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/155/2756> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-7) . ?x <https://dblp.org/rdf/schema#publishedIn> ?firstanswer . ?x <https://dblp.org/rdf/schema#title> ?secondanswer }"
+  },
+  {
+   "id": "Q0301",
+   "texts": {
+    "en": "Did A. Hertz publish the paper 'Quelques utilisations de la struction' in the last 5 years?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/journals/dm/Hertz86> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/h/AlainHertz> . <https://dblp.org/rec/journals/dm/Hertz86> <https://dblp.org/rdf/schema#yearOfPublication> ?y . FILTER(?y > YEAR(NOW())-5) }"
+  },
+  {
+   "id": "Q0401",
+   "texts": {
+    "en": "Have Fernando M. and Ramón, \\. Sánchez not co-authored the paper 'A Model Driven Approach for Generating Code from Security Requirements'?"
+   },
+   "gold_sparql": "ASK { <https://dblp.org/rec/conf/sis/RamonMMA09> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/15/2623> . <https://dblp.org/rec/conf/sis/RamonMMA09> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/46/7849> FILTER NOT EXISTS { <https://dblp.org/rec/conf/sis/RamonMMA09> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/15/2623> . <https://dblp.org/rec/conf/sis/RamonMMA09> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/46/7849> } }"
+  },
+  {
+   "id": "Q0501",
+   "texts": {
+    "en": "Did the authors Zbikowski, K. and Ostapowicz, M. not not co-author a paper?"
+   },
+   "gold_sparql": "ASK { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/130/6534> . ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/247/6224> }"
+  },
+  {
+   "id": "Q0601",
+   "texts": {
+    "en": "What publications did the author Wei Z. publish in INFOCOM Workshops and Eur. J. Oper. Res.?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { ?answer <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/10/4661> { ?answer <https://dblp.org/rdf/schema#publishedIn> 'INFOCOM Workshops' } UNION { ?answer <https://dblp.org/rdf/schema#publishedIn> 'Eur. J. Oper. Res.' } }"
+  },
+  {
+   "id": "Q0701",
+   "texts": {
+    "en": "In which venue did Fu write the research papers about Weighing system?"
+   },
+   "gold_sparql": "SELECT DISTINCT ?answer WHERE { <https://dblp.org/rec/conf/whiceb/ZhangHYF17> <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/22/2389> . <https://dblp.org/rec/conf/whiceb/ZhangHYF17> <https://dblp.org/rdf/schema#publishedIn> ?answer }"
+  },
+  {
+   "id": "Q0801",
+   "texts": {
+    "en": "What is the average number of publications published by Anthony G. Constantinides per year?"
+   },
+   "gold_sparql": "SELECT (AVG(?count) AS ?answer) { SELECT (COUNT(?y) AS ?count) WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/96/6787> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?y } GROUP BY ?y }"
+  },
+  {
+   "id": "Q0901",
+   "texts": {
+    "en": "When was the first publication by Tyler Marghetis published?"
+   },
+   "gold_sparql": "SELECT DISTINCT MIN(xsd:integer(?answer)) AS ?answer WHERE { ?x <https://dblp.org/rdf/schema#authoredBy> <https://dblp.org/pid/175/9810> . ?x <https://dblp.org/rdf/schema#yearOfPublication> ?answer }"
+  }
+ ],
+ "pilot_note": "P0 pilot subset: first question (by id) of each of the ten DBLP-QuAD query types; drawn 2026-11-27"
+}

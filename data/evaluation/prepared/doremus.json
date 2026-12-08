@@ -1,0 +1,456 @@
+{
+ "name": "doremus",
+ "dataset_id": "urn:kgqa:doremus",
+ "endpoint": "https://data.doremus.org/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "q001",
+   "texts": {
+    "en": "Which works have been composed by Mozart ?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n  ?composer foaf:name \"Wolfgang Amadeus Mozart\"\n}"
+  },
+  {
+   "id": "q002",
+   "texts": {
+    "en": "Which works have been composed in 1836 ?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, sql:BEST_LANGMATCH(?title, 'en, en-gb;q=0.8, fr=0.6; *;q=0.1', 'en') as ?title, ?start, ?end\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n\n  FILTER ( ?start <= \"1836\"^^xsd:gYear AND ?end >= \"1836\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q003",
+   "texts": {
+    "en": "Which works have been written for string quartet?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting .\n\n    ?casting mus:U23_has_casting_detail ?allCastingDets .\n\n    ?casting mus:U23_has_casting_detail ?castingDet1 .\n    ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin ;\n            mus:U30_foresees_quantity_of_mop 2 .\n\n\n    ?casting mus:U23_has_casting_detail ?castingDet2 .\n    ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?viola ;\n            mus:U30_foresees_quantity_of_mop 1 .\n\n    ?casting mus:U23_has_casting_detail ?castingDet3 .\n    ?castingDet3 mus:U2_foresees_use_of_medium_of_performance ?cello ;\n            mus:U30_foresees_quantity_of_mop 1 .\n\n  VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n  VALUES (?viola) { (<http://data.doremus.org/vocabulary/iaml/mop/sva>) (<http://www.mimo-db.eu/InstrumentsKeywords/3561>) }\n  VALUES (?cello) { (<http://data.doremus.org/vocabulary/iaml/mop/svc>) (<http://www.mimo-db.eu/InstrumentsKeywords/3582>) }\n\n}\nGROUP BY ?expression ?casting\nHAVING (COUNT(?allCastingDets) = 3)"
+  },
+  {
+   "id": "q004",
+   "texts": {
+    "en": "What works are linked to a particular work and what type of link connect them?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, ?link, ?expression2\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression .\n  ?expression2 a efrbroo:F22_Self-Contained_Expression .\n\n  ?work mus:U38_has_descriptive_expression | efrbroo:R9_is_realised_in ?expression .\n  ?work2 mus:U38_has_descriptive_expression | efrbroo:R9_is_realised_in ?expression2 .\n\n  { ?work ?link ?work2 } UNION { ?expression ?link ?expression }\n\n  FILTER (?expression != ?expression2)\n}"
+  },
+  {
+   "id": "q005",
+   "texts": {
+    "en": "Retrieve all the works that have been written by German composers between 1800 and 1850 and performed at the Royal Albert Hall"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?start as ?date, SAMPLE(?composerName) as ?composer\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start ;\n          ecrm:P9_consists_of [ ecrm:P14_carried_out_by ?composer  ;\n                                 mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer>\n                               ] .\n\n  ?composer foaf:name ?composerName ; schema:birthPlace / geonames:countryCode \"DE\".\n\n  ?performance a efrbroo:F31_Performance ;\n    efrbroo:R25_performed / ecrm:P165_incorporates ?expression ;\n    ecrm:P7_took_place_at\t<http://sws.geonames.org/6944344/> .\n\n  FILTER ( ?start >= \"1800\"^^xsd:gYear AND ?end <= \"1850\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q006",
+   "texts": {
+    "en": "Give me the works written for oboe and orchestra after the 1900"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?start, ?expression, SAMPLE(?title) as ?title, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting .\n\n  VALUES (?oboe) { ( <http://data.doremus.org/vocabulary/iaml/mop/wob> ) ( <http://www.mimo-db.eu/InstrumentsKeywords/4164> ) }\n  VALUES (?orchestra) { ( <http://data.doremus.org/vocabulary/iaml/mop/o> ) }\n\n\n  ?casting mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance ?oboe .\n\n  ?casting mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance / skos:broader ?orchestra  .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n\n  FILTER ( ?start > \"1900\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q007",
+   "texts": {
+    "en": "Give me the works written for violin, clarinet and piano (strictly)"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting .\n\n  ?casting mus:U23_has_casting_detail ?allCastingDets .\n\n  ?casting mus:U23_has_casting_detail ?castingDet1 .\n  ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin .\n\n  ?casting mus:U23_has_casting_detail ?castingDet2 .\n  ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?clarinet.\n\n  ?casting mus:U23_has_casting_detail ?castingDet3 .\n  ?castingDet3 mus:U2_foresees_use_of_medium_of_performance  ?piano .\n\n  VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n  VALUES (?clarinet) { (<http://data.doremus.org/vocabulary/iaml/mop/wcl>) (<http://www.mimo-db.eu/InstrumentsKeywords/3836>) }\n  VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n}\nGROUP BY ?expression ?casting\nHAVING (COUNT(?allCastingDets) = 3)"
+  },
+  {
+   "id": "q008",
+   "texts": {
+    "en": "Give me the works of suite genre that involves at least violin, clarinet and piano"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting ;\n          mus:U12_has_genre ?genre.\n\n  ?casting mus:U23_has_casting_detail ?castingDet1 .\n  ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin .\n\n  ?casting mus:U23_has_casting_detail ?castingDet2 .\n  ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?clarinet.\n\n  ?casting mus:U23_has_casting_detail ?castingDet3 .\n  ?castingDet3 mus:U2_foresees_use_of_medium_of_performance  ?piano .\n\n  VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n  VALUES (?clarinet) { (<http://data.doremus.org/vocabulary/iaml/mop/wcl>) (<http://www.mimo-db.eu/InstrumentsKeywords/3836>) }\n  VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n  VALUES ?genre { <http://data.doremus.org/vocabulary/iaml/genre/su> }\n}"
+  },
+  {
+   "id": "q009",
+   "texts": {
+    "en": "Give me the works of chamber genre that involves at most violin, clarinet and piano"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?groupCount AS ?nbInstruments, ?isViolin, ?isClarinet, ?isPiano, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting ;\n          mus:U12_has_genre / skos:prefLabel ?genre.\n  FILTER contains(str(?genre), \"chambre\") .\n\n  {\n    SELECT DISTINCT ?casting ?groupCount ?isViolin ?isClarinet ?isPiano\n    WHERE {\n      ?casting mus:U23_has_casting_detail ?allCastingDets .\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet1 .\n        ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin .\n        VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n      }\n      BIND(IF(BOUND(?castingDet1), 1, 0) AS ?isViolin )\n\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet2 .\n        ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?clarinet .\n        VALUES (?clarinet) { (<http://data.doremus.org/vocabulary/iaml/mop/wcl>) (<http://www.mimo-db.eu/InstrumentsKeywords/3836>) }\n      }\n      BIND(IF(BOUND(?castingDet2), 1, 0) AS ?isClarinet )\n\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet3 .\n        ?castingDet3 mus:U2_foresees_use_of_medium_of_performance ?piano .\n        VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n      }\n      BIND(IF(BOUND(?castingDet3), 1, 0) AS ?isPiano )\n\n      BIND((?isViolin + ?isClarinet + ?isPiano ) AS ?groupCount)\n    }\n    GROUP BY ?casting ?groupCount ?isViolin ?isClarinet ?isPiano\n    HAVING (?groupCount > 0 AND ?groupCount = count(?allCastingDets))\n  }\n\n}"
+  },
+  {
+   "id": "q010",
+   "texts": {
+    "en": "Give me the works of chamber genre that involves at most violin, clarinet and piano, except from the sonatas for violin and piano and clarinet and piano"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?groupCount AS ?nbInstruments, ?isViolin, ?isClarinet, ?isPiano, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting ;\n          mus:U12_has_genre / skos:prefLabel ?genre.\n  FILTER contains(str(?genre), \"chambre\") .\n\n  {\n    SELECT DISTINCT ?casting ?groupCount ?isViolin ?isClarinet ?isPiano\n    WHERE {\n      ?casting mus:U23_has_casting_detail ?allCastingDets .\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet1 .\n        ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin .\n        VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n      }\n      BIND(IF(BOUND(?castingDet1), 1, 0) AS ?isViolin )\n\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet2 .\n        ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?clarinet .\n        VALUES (?clarinet) { (<http://data.doremus.org/vocabulary/iaml/mop/wcl>) (<http://www.mimo-db.eu/InstrumentsKeywords/3836>) }\n      }\n      BIND(IF(BOUND(?castingDet2), 1, 0) AS ?isClarinet )\n\n      OPTIONAL {\n        ?casting mus:U23_has_casting_detail ?castingDet3 .\n        ?castingDet3 mus:U2_foresees_use_of_medium_of_performance ?piano .\n        VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n      }\n      BIND(IF(BOUND(?castingDet3), 1, 0) AS ?isPiano )\n\n      BIND((?isViolin + ?isClarinet + ?isPiano ) AS ?groupCount)\n\n    }\n    GROUP BY ?casting ?groupCount ?isViolin ?isClarinet ?isPiano\n    HAVING (?groupCount > 0 AND ?groupCount = count(?allCastingDets))\n  }\n\n  MINUS {\n    ?expression a efrbroo:F22_Self-Contained_Expression ;\n            mus:U13_has_casting ?casting ;\n            mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/sn> .\n    {\n      ?casting mus:U23_has_casting_detail ?castingDet1 .\n      ?castingDet1 mus:U2_foresees_use_of_medium_of_performance ?violin .\n      VALUES (?violin) { ( <http://data.doremus.org/vocabulary/iaml/mop/svl> ) (<http://www.mimo-db.eu/InstrumentsKeywords/3573>) }\n    } UNION {\n      ?casting mus:U23_has_casting_detail ?castingDet2 .\n      ?castingDet2 mus:U2_foresees_use_of_medium_of_performance ?clarinet .\n      VALUES (?clarinet) { (<http://data.doremus.org/vocabulary/iaml/mop/wcl>) (<http://www.mimo-db.eu/InstrumentsKeywords/3836>) }\n    }\n\n    ?casting mus:U23_has_casting_detail ?castingDet3 .\n    ?castingDet3 mus:U2_foresees_use_of_medium_of_performance ?piano .\n    VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n  }\n}"
+  },
+  {
+   "id": "q011",
+   "texts": {
+    "en": "Give me all the mélodies (French art songs) for baritone voice between 1870 and 1913."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting ;\n          mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/mld> .\n\n  ?casting mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance ?avgVoice .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n\n  FILTER ( ?start >= \"1870\"^^xsd:gYear AND ?end <= \"1913\"^^xsd:gYear )\n\n  VALUES ?avgVoice { <http://data.doremus.org/vocabulary/iaml/mop/vbr> }\n\n}"
+  },
+  {
+   "id": "q012",
+   "texts": {
+    "en": "Give me all titles of chamber opera that foresee at least one cello"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting ;\n          mus:U12_has_genre ?genre .\n  VALUES (?genre) { (<http://data.doremus.org/vocabulary/iaml/genre/cho>) }\n\n  ?work a efrbroo:F14_Individual_Work;\n        efrbroo:R9_is_realised_in ?expression .\n\n  ?casting mus:U23_has_casting_detail ?castingDet .\n  ?castingDet mus:U2_foresees_use_of_medium_of_performance ?cello .\n\n  VALUES (?cello) { (<http://data.doremus.org/vocabulary/iaml/mop/svc>) (<http://www.mimo-db.eu/InstrumentsKeywords/3582>) }\n}"
+  },
+  {
+   "id": "q013",
+   "texts": {
+    "en": "Give me all the sacred vocal music for choir written since 1945"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting / mus:U23_has_casting_detail ?castingDet ;\n          mus:U12_has_genre / skos:prefLabel ?genre.\n  FILTER regex(str(?genre), \"sacred\") .\n  \n  ?castingDet mus:U2_foresees_use_of_medium_of_performance / skos:broader <http://data.doremus.org/vocabulary/iaml/mop/c> .\n  \n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n          \n  FILTER ( ?start > \"1945\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q014",
+   "texts": {
+    "en": "Give me all the operas of which the composer is also the librettist"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, SAMPLE(?composerName) as ?composer\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/op> .\n\n  ?expCreation efrbroo:R17_created ?expression .\n  \n  ?expCreation ecrm:P9_consists_of ?activity1 .\n  ?activity1 ecrm:P14_carried_out_by ?composer ;\n             mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer> .\n              \n  ?expCreation ecrm:P9_consists_of ?activity2 .\n  ?activity2 ecrm:P14_carried_out_by ?composer ;                \n             mus:U31_had_function <http://data.doremus.org/vocabulary/function/librettist> .\n  \n  ?composer foaf:name ?composerName .\n}"
+  },
+  {
+   "id": "q015",
+   "texts": {
+    "en": "Give me a list of mélodies (French art songs) from the 20th century"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?start, ?end\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/mld> .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n\n  FILTER ( ?start >= \"1900\"^^xsd:gYear AND ?end < \"2000\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q016",
+   "texts": {
+    "en": "Give me a list of works of genre sonata composed in the 19th century by Norwegian composers"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre ?genre.\n  VALUES ?genre { <http://data.doremus.org/vocabulary/iaml/genre/sn> }\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start ;\n          ecrm:P9_consists_of ?activity .\n  \n  ?activity ecrm:P14_carried_out_by ?composer  ;\n            mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer> .\n\n  ?composer schema:birthPlace / geonames:countryCode ?norwegian.\n  VALUES ?norwegian { 'NO' }\n\n  FILTER (?start >= \"1800\"^^xsd:gYear AND ?end < \"1900\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q017",
+   "texts": {
+    "en": "Give me the list of the works of which at least one of the dedicatees is also a performer of the work"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U44_has_dedication_statement / ecrm:P67_refers_to ?dedicatee.\n\n  ?performance efrbroo:R17_created / mus:U54_is_performed_expression_of ?expression ;\n           ecrm:P9_consists_of / ecrm:P14_carried_out_by ?dedicatee .\n}"
+  },
+  {
+   "id": "q018",
+   "texts": {
+    "en": "Give me the list of all symphonies that include 5 or more movements"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?work, SAMPLE(?title) as ?title\nWHERE {\n  ?work a efrbroo:F14_Individual_Work;\n        ecrm:P148_has_component ?components;\n        efrbroo:R9_is_realised_in ?expression.\n  \n  ?expression rdfs:label ?title ;\n            mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/sy> .\n\n} GROUP BY ?work\nHAVING ( COUNT(DISTINCT ?components) >= 5 )"
+  },
+  {
+   "id": "q019",
+   "texts": {
+    "en": "Give me the list of works composed by Mozart in the last 5 years of his life"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?compositionDate\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?compositionDate .\n\n  ?composer foaf:name \"Wolfgang Amadeus Mozart\" ;\n          schema:deathDate ?death .\n\n  FILTER ( year(?compositionDate) - year(?death) <= 5 )\n}"
+  },
+  {
+   "id": "q020",
+   "texts": {
+    "en": "Give me a cycle of mélodies (French art songs) whose author of text is the same for each piece."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression (SAMPLE(?title) AS ?title) (SAMPLE(?authorName) AS ?author)\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n              rdfs:label ?title ;\n              mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/mld> ;\n              efrbroo:R5_has_component ?single .\n\n  ?creationActivity efrbroo:R17_created ?single ;\n                    ecrm:P9_consists_of ?subActivity .\n\n  ?subActivity ecrm:P14_carried_out_by ?author ;\n               mus:U31_had_function <http://data.doremus.org/vocabulary/function/author> .\n\n  ?author foaf:name ?authorName .\n}\nGROUP BY ?expression\nHAVING (COUNT(DISTINCT ?author) = 1)"
+  },
+  {
+   "id": "q021",
+   "texts": {
+    "en": "Give me a list of works composed between 1860 and 1880, for small formation (maximum 6 instrumentalists) including 1 piano"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, SAMPLE(?title) as ?title, ?start as ?compositionDate, ?nbInstruments, ?casting\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting ?casting .\n  {\n    SELECT ?casting, SUM(?q) AS ?nbInstruments\n    WHERE {\n      VALUES (?piano) { (<http://data.doremus.org/vocabulary/iaml/mop/kpf>) (<http://www.mimo-db.eu/InstrumentsKeywords/2299>) }\n      VALUES (?ensambles) { (<http://data.doremus.org/vocabulary/iaml/mop/o>) (<http://data.doremus.org/vocabulary/iaml/mop/c>) }\n\n      ?casting mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance ?piano .\n\n      ?casting mus:U23_has_casting_detail ?castingDet .\n      OPTIONAL { ?castingDet mus:U30_foresees_quantity_of_mop ?qty }\n      BIND(coalesce(?qty, 1) AS ?q)\n\n      MINUS { ?casting mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance / skos:broader ?ensambles }\n    } GROUP BY ?casting\n    HAVING (SUM(?qty) <= 6 AND SUM(?qty) > 1)\n  }\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n\n  FILTER ( ?start >= \"1860\"^^xsd:gYear AND ?end <= \"1880\"^^xsd:gYear  )\n}"
+  },
+  {
+   "id": "q022",
+   "texts": {
+    "en": "Give me the list of works of J.S. Bach between BWV 30 and BWV 70"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression SAMPLE(?title) as ?title ?catNum\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          mus:U16_has_catalogue_statement ?catalogue ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n  ?composer foaf:name \"Johann Sebastian Bach\" .\n  ?catalogue mus:U40_has_catalogue_name / modsrdf:identifier \"BWV\";\n            mus:U41_has_catalogue_number ?catNum .\n  FILTER (?catNum >= 30 and ?catNum <= 70 )\n}"
+  },
+  {
+   "id": "q023",
+   "texts": {
+    "en": "Give me pairs of works and components that together share a single piano casting."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT ?expression (SAMPLE(?title) AS ?title) ?work2 (SAMPLE(?title2) AS ?title2)\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n              rdfs:label ?title ;\n              mus:U13_has_casting ?casting .\n\n  ?work efrbroo:R9_is_realised_in ?expression ;\n        a efrbroo:F14_Individual_Work ;\n        ecrm:P148_has_component ?work2 .\n\n  ?casting mus:U23_has_casting_detail ?cDet .\n  ?cDet mus:U2_foresees_use_of_medium_of_performance / skos:exactMatch* <http://data.doremus.org/vocabulary/iaml/mop/kpf> .\n\n  ?work2 a efrbroo:F14_Individual_Work ;\n         efrbroo:R9_is_realised_in ?expression2 .\n  ?expression2 rdfs:label ?title2 .\n}\nGROUP BY ?expression ?work2 ?casting\nHAVING (COUNT(DISTINCT ?cDet) = 1)"
+  },
+  {
+   "id": "q024",
+   "texts": {
+    "en": "Give me all works for piano based on works of Schubert"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT ?work AS ?original (SAMPLE(?title) AS ?original_title) ?work2 AS ?derived (SAMPLE(?title2) AS ?derived_title)\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n              rdfs:label ?title ;\n              mus:U13_has_casting ?casting .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n               ecrm:P9_consists_of ?activity .\n  ?activity ecrm:P14_carried_out_by <http://data.doremus.org/artist/03954109-0253-35d6-a70e-89ab27dea09c> .\n\n  ?work efrbroo:R9_is_realised_in ?expression ;\n        a efrbroo:F14_Individual_Work ;\n        efrbroo:R2_is_derivative_of ?work2 .\n  ?work2 a efrbroo:F14_Individual_Work ;\n         efrbroo:R9_is_realised_in ?expression2 .\n  ?expression2 rdfs:label ?title2 .\n\n  ?casting mus:U23_has_casting_detail ?cDet .\n  ?cDet mus:U2_foresees_use_of_medium_of_performance / skos:exactMatch* <http://data.doremus.org/vocabulary/iaml/mop/kpf> .\n}\nGROUP BY ?work ?work2 ?casting ?expression\nHAVING (COUNT(DISTINCT ?cDet) = 1)"
+  },
+  {
+   "id": "q025",
+   "texts": {
+    "en": "Find musical works that are specifically categorized by their geographical context."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT * WHERE {\n   ?expression rdfs:label ?label ;\n        mus:U65_has_geographical_context []\n}"
+  },
+  {
+   "id": "q026",
+   "texts": {
+    "en": "Give me the name and the birth date of artists that played the oboe"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name ?birthDate\nWHERE {\n  ?performance ecrm:P9_consists_of ?part .\n\n  ?part ecrm:P14_carried_out_by ?artist ;\n      mus:U1_used_medium_of_performance ?oboe .\n\n  VALUES (?oboe) { ( <http://data.doremus.org/vocabulary/iaml/mop/wob> ) ( <http://www.mimo-db.eu/InstrumentsKeywords/4232> ) }\n\n  ?artist rdfs:label ?name .\n  ?artist schema:birthDate ?birthDate\n}"
+  },
+  {
+   "id": "q027",
+   "texts": {
+    "en": "Give me all the performances in which a composer interprets his or her works"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?performance SAMPLE(?title) as ?title ?composerName\nWHERE {\n  ?performance a mus:M42_Performed_Expression_Creation ;\n    efrbroo:R17_created / mus:U54_is_performed_expression_of ?expression ;\n    ecrm:P9_consists_of ?activity.\n\n  ?activity ecrm:P14_carried_out_by ?composer .\n\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n\n  ?composer foaf:name ?composerName .\n}"
+  },
+  {
+   "id": "q028",
+   "texts": {
+    "en": "Give me all the performances in which a composer directs one of his works"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?performance, SAMPLE(?title) as ?title, ?name\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n  ?composer foaf:name ?name .\n  ?performance efrbroo:R66_included_performed_version_of ?expression ;\n          ecrm:P9_consists_of ?activity.\n  ?activity ecrm:P14_carried_out_by ?composer ;\n     mus:U31_had_function\n          <http://data.doremus.org/vocabulary/function/chief_conductor> .\n}"
+  },
+  {
+   "id": "q029",
+   "texts": {
+    "en": "Give me the list of concerts given at the Philharmonie de Paris in which the orchestra is directed by the solo violin"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?concert\nWHERE {\n  ?concert ecrm:P9_consists_of ?activityDir ;\n      ecrm:P9_consists_of ?activityMus ;\n      ecrm:P7_took_place_at <http://data.doremus.org/place/bd21be9c-3f2b-3aa3-a460-114d579eabe6> .\n\n  ?activityDir ecrm:P14_carried_out_by ?conductor ;\n    mus:U31_had_function <http://data.doremus.org/vocabulary/function/chief_conductor> .\n\n  ?activityMus ecrm:P14_carried_out_by ?conductor ;\n    mus:U1_used_medium_of_performance / skos:exactMatch* <http://www.mimo-db.eu/InstrumentsKeywords/3573> .\n}"
+  },
+  {
+   "id": "q030",
+   "texts": {
+    "en": "Give me the list of concerts performed at the Abbaye Royale du Parc-aux-Dames"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?concert ?label\nWHERE {\n?concert a efrbroo:F31_Performance;\nrdfs:label ?label;\necrm:P7_took_place_at <http://sws.geonames.org/11185639/> .\n}"
+  },
+  {
+   "id": "q031",
+   "texts": {
+    "en": "Give me all the works interpreted on at least one mop different from the casting of the work"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression, ?performance, ?mop\nWHERE {\n  ?performance a mus:M42_Performed_Expression_Creation ;\n    efrbroo:R17_created / mus:U54_is_performed_expression_of ?expression ;\n    ecrm:P9_consists_of / mus:U1_used_medium_of_performance ?mop .\n\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n        mus:U13_has_casting / mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance ?mopWork .\n\n  FILTER NOT EXISTS {\n    ?expression mus:U13_has_casting / mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance / skos:exactMatch* ?mop .\n  }\n}"
+  },
+  {
+   "id": "q032",
+   "texts": {
+    "en": "Give me the artists that have been recorded more than 5 times by Radio France"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist SAMPLE(?artistName) as ?name COUNT(DISTINCT ?rec) as ?recording_num\nWHERE {\n ?rec  a efrbroo:F29_Recording_Event ;\n       ecrm:P9_consists_of / ecrm:P14_carried_out_by <http://data.doremus.org/organization/Radio_France> ;\n       efrbroo:R20_recorded ?performance .\n\n ?performance ecrm:P9_consists_of /  ecrm:P14_carried_out_by ?artist .\n\n ?artist foaf:name ?artistName\n} GROUP BY ?artist\nHAVING (COUNT(DISTINCT ?rec) > 5)"
+  },
+  {
+   "id": "q033",
+   "texts": {
+    "en": "Give me the name of the vocal soloist most recorded by Radio France in 2014"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist SAMPLE(?artistName) as ?name COUNT(DISTINCT ?rec) as ?recording_num\nWHERE {\n ?rec  a efrbroo:F29_Recording_Event ;\n       ecrm:P9_consists_of / ecrm:P14_carried_out_by <http://data.doremus.org/organization/Radio_France> ;\n       efrbroo:R20_recorded ?performance .\n\n ?performance ecrm:P9_consists_of* ?part;\n    ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?time .\n\n ?part ecrm:P14_carried_out_by ?artist ;\n    mus:U1_used_medium_of_performance / skos:broader* <http://data.doremus.org/vocabulary/iaml/mop/v> .\n\n ?artist foaf:name ?artistName\n\n FILTER ( year(?time) = 2014 )\n\n} GROUP BY ?artist\nORDER BY DESC (COUNT(DISTINCT ?rec))\nLIMIT 1"
+  },
+  {
+   "id": "q034",
+   "texts": {
+    "en": "Give me the list of all the concerts recorded by Radio France at the Philharmonie de Paris between 1995 and 2014"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?concert SAMPLE(?title) year(?time)\nWHERE {\n ?rec  a efrbroo:F29_Recording_Event ;\n       ecrm:P9_consists_of / ecrm:P14_carried_out_by <http://data.doremus.org/organization/Radio_France> ;\n       ecrm:P7_took_place_at ?place ;\n       ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?time ;\n       efrbroo:R20_recorded ?concert .\n\n <http://data.doremus.org/place/bd21be9c-3f2b-3aa3-a460-114d579eabe6> owl:sameAs ?place.\n\n ?concert a efrbroo:F31_Performance;\n  rdfs:label ?title.\n\n FILTER (year(?time) >= 1995 AND year(?time) <= 2014 )\n}"
+  },
+  {
+   "id": "q035",
+   "texts": {
+    "en": "Retrieve the tracks and corresponding tracksets for all recordings of the opera Don Giovanni by Mozart"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?trackset ?track\nWHERE {\n  ?trackset efrbroo:R5_has_component ?track .\n  ?track a mus:M24_Track ;\n        mus:U51_is_partial_or_full_recording_of / mus:U54_is_performed_expression_of\t?work .\n\n  ?work rdfs:label ?title.\n\n  ?expCreation efrbroo:R17_created ?work ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by <http://data.doremus.org/artist/4802a043-23bb-3b8d-a443-4a3bd22ccc63> .\n\n  FILTER (contains(str(?title), \"Don Giovanni\"))\n}"
+  },
+  {
+   "id": "q036",
+   "texts": {
+    "en": "Give me all the recordings of Don Giovanni by Mozart"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?rec\nWHERE {\n  ?rec mus:U51_is_partial_or_full_recording_of ?perf.\n\n  ?perf rdfs:label ?label ;\n         mus:U54_is_performed_expression_of\t?work .\n\n  ?work rdfs:label ?title.\n\n  ?expCreation efrbroo:R17_created ?work ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by <http://data.doremus.org/artist/4802a043-23bb-3b8d-a443-4a3bd22ccc63> .\n\n  FILTER (contains(str(?title), \"Don Giovanni\"))\n}"
+  },
+  {
+   "id": "q037",
+   "texts": {
+    "en": "Give me pairs of recorded tracksets that are composed with the same key"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?work1 SAMPLE(?title1) as ?title1 ?work2 SAMPLE(?title2) as ?title2 ?key\nWHERE {\n  ?trackset efrbroo:R5_has_component ?t1, ?t2 .\n\n  ?t1 mus:U51_is_partial_or_full_recording_of / mus:U54_is_performed_expression_of ?work1.\n  ?t2 mus:U51_is_partial_or_full_recording_of / mus:U54_is_performed_expression_of ?work2.\n\n  ?work1 rdfs:label ?title1 ; mus:U11_has_key ?key .\n  ?work2 rdfs:label ?title2 ; mus:U11_has_key ?key .\n\n  FILTER (?work1 != ?work2)\n}"
+  },
+  {
+   "id": "q038",
+   "texts": {
+    "en": "Give me all the recordings of opera whose duration is greater than 1 hour"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?t ?duration\nWHERE {\n  ?t mus:U51_is_partial_or_full_recording_of / mus:U54_is_performed_expression_of ?work.\n  ?work mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/op> .\n\n  ?t mus:U53_has_duration ?duration.\n\n  FILTER(xsd:dayTimeDuration(str(?duration))> \"PT1H\"^^xsd:duration)\n}"
+  },
+  {
+   "id": "q039",
+   "texts": {
+    "en": "List all Symphonies composed by Louise Farrenc."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/sy> .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n  VALUES ?composer {<http://data.doremus.org/artist/1d78b116-b274-3a8f-88dd-a32e77f30ee9>}\n}"
+  },
+  {
+   "id": "q040",
+   "texts": {
+    "en": "What works have been written specifically for clavichord?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U13_has_casting / mus:U23_has_casting_detail / mus:U2_foresees_use_of_medium_of_performance <http://data.doremus.org/vocabulary/iaml/mop/kcl> .\n}"
+  },
+  {
+   "id": "q041",
+   "texts": {
+    "en": "Show me the Operas composed by Giuseppe Verdi in 1853."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre <http://data.doremus.org/vocabulary/iaml/genre/op> .\n  ?expCreation efrbroo:R17_created ?expression ;\n    ecrm:P9_consists_of ?compositionActivity .\n  ?compositionActivity ecrm:P14_carried_out_by ?composer ;\n    mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer> .\n  ?composer foaf:name \"Giuseppe Verdi\" .\n  ?expCreation ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start ;\n    ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end .\n  FILTER (?start >= \"1853\"^^xsd:gYear && ?end <= \"1853\"^^xsd:gYear)\n}"
+  },
+  {
+   "id": "q042",
+   "texts": {
+    "en": "How many works did Claude Debussy composed?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT (COUNT(DISTINCT ?expression) AS ?count)\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression .\n  ?expression rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n    ecrm:P9_consists_of ?compositionActivity .\n  ?compositionActivity ecrm:P14_carried_out_by ?composer ;\n    mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer> .\n  ?composer foaf:name \"Claude Debussy\" .\n}"
+  },
+  {
+   "id": "q043",
+   "texts": {
+    "en": "Where is Mozart born?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?placeLabel\nWHERE {\n?artist a ecrm:E21_Person .\n?artist foaf:name ?name .\nVALUES ?artist { <http://data.doremus.org/artist/4802a043-23bb-3b8d-a443-4a3bd22ccc63> }\n?artist schema:birthPlace ?birthPlace .\n?birthPlace rdfs:label ?placeLabel . \n}"
+  },
+  {
+   "id": "q044",
+   "texts": {
+    "en": "Find works with 'Moonlight' in the title."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  FILTER REGEX(?title, \"Moonlight\", \"i\")\n}"
+  },
+  {
+   "id": "q045",
+   "texts": {
+    "en": "Which works were composed on 31st December 1799?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end .\n  FILTER (?start >= \"1799-12-31\"^^xsd:date && ?end <= \"1799-12-31\"^^xsd:date)\n}"
+  },
+  {
+   "id": "q046",
+   "texts": {
+    "en": "How many works have been composed in 1800?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT (COUNT(DISTINCT ?expression) AS ?count)\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression .\n  ?expression rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start ;\n          ecrm:P4_has_time-span / time:hasEnd / time:inXSDDate ?end .\n  FILTER (?start >= \"1800\"^^xsd:gYear && ?end <= \"1800\"^^xsd:gYear)\n}"
+  },
+  {
+   "id": "q047",
+   "texts": {
+    "en": "When was Maria Callas born?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?birthDate\nWHERE {\n  ?artist a ecrm:E21_Person ;\n          schema:birthDate ?birthDate ;\n          foaf:name ?name .\n  VALUES ?artist { <http://data.doremus.org/artist/60f784a6-2927-38e4-9379-e4bf4fc695b2> }\n}"
+  },
+  {
+   "id": "q048",
+   "texts": {
+    "en": "List musicians born in Turin."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name\nWHERE {\n  ?artist a ecrm:E21_Person ;\n          foaf:name ?name ;\n          schema:birthPlace ?place .\n  VALUES ?place { <http://sws.geonames.org/3165524/> }\n}"
+  },
+  {
+   "id": "q049",
+   "texts": {
+    "en": "Which artists are known for playing the Trumpet?"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name\nWHERE {\n  ?artist a ecrm:E21_Person ;\n          foaf:name ?name .\n  ?performance ecrm:P9_consists_of ?activity .\n  ?activity ecrm:P14_carried_out_by ?artist ;\n            mus:U1_used_medium_of_performance <http://data.doremus.org/vocabulary/iaml/mop/btr> .\n}"
+  },
+  {
+   "id": "q050",
+   "texts": {
+    "en": "List artists who died in 2015."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name\nWHERE {\n  ?artist a ecrm:E21_Person .\n  ?artist schema:deathDate ?deathDate .\n  ?artist foaf:name ?name .\nFILTER ( ?deathDate >= \"2015\"^^xsd:gYear AND ?deathDate <= \"2015\"^^xsd:gYear)\n}"
+  },
+  {
+   "id": "q051",
+   "texts": {
+    "en": "Give me name and birth date of artists that played a cello in 21th century"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name ?birthDate\nWHERE {\n  ?artist a ecrm:E21_Person ;\n          foaf:name ?name ;\n          schema:birthDate ?birthDate .\n\n  ?performance ecrm:P9_consists_of ?activity ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?date .\n\n  ?activity ecrm:P14_carried_out_by ?artist ;\n          mus:U1_used_medium_of_performance <http://data.doremus.org/vocabulary/iaml/mop/svc> .\n  FILTER (?date >= \"2001\"^^xsd:gYear)\n}"
+  },
+  {
+   "id": "q052",
+   "texts": {
+    "en": "List works composed by Ravel involving a Piano."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression .\n  ?expCreation ecrm:P9_consists_of ?compositionActivity .\n  ?compositionActivity ecrm:P14_carried_out_by ?composer .\n  ?composer foaf:name ?composerName .\n  VALUES ?composer { <http://data.doremus.org/artist/1b1205f9-b99a-3bb8-ba77-256689af2e00> } # Maurice Ravel\n  ?expression mus:U13_has_casting ?casting .\n  ?casting mus:U23_has_casting_detail ?castingDetail .\n  ?castingDetail mus:U2_foresees_use_of_medium_of_performance ?piano .\n  VALUES ?piano { <http://www.mimo-db.eu/InstrumentsKeywords/2299> <http://data.doremus.org/vocabulary/iaml/mop/kfp> <http://data.doremus.org/vocabulary/iaml/mop/kpf>} # piano\n}"
+  },
+  {
+   "id": "q053",
+   "texts": {
+    "en": "Find artists with 'Simone' in their name."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?artist ?name\nWHERE {\n  ?artist a ecrm:E21_Person ;\n          foaf:name ?name .\n  FILTER REGEX(?name, \"simone\", \"i\")\n}"
+  },
+  {
+   "id": "q054",
+   "texts": {
+    "en": "Performances performed in January 2016, at the Philharmonie de Paris"
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?performance ?title ?date\nWHERE {\n  ?performance a efrbroo:F31_Performance ;\n               rdfs:label ?title ;\n               ecrm:P7_took_place_at <http://data.doremus.org/place/bd21be9c-3f2b-3aa3-a460-114d579eabe6> ;\n               ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?date .\n\n  FILTER (?date >= \"2016-01-01\"^^xsd:date && ?date <= \"2016-01-31\"^^xsd:date)\n}"
+  },
+  {
+   "id": "q055",
+   "texts": {
+    "en": "Give me the titles of all tracks that are recordings of work symphonie n° 5."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?track ?trackTitle\nWHERE {\n  ?track a mus:M24_Track ;\n         rdfs:label ?trackTitle ;\n         mus:U51_is_partial_or_full_recording_of / mus:U54_is_performed_expression_of ?work .\n         \n  ?work rdfs:label ?workTitle .\n  FILTER REGEX (?workTitle, \"symphonie n° 5\", \"i\")\n}"
+  },
+  {
+   "id": "q056",
+   "texts": {
+    "en": "List works composed by Erik Satie."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of ?compositionActivity .\n  ?compositionActivity ecrm:P14_carried_out_by ?composer ;\n          mus:U31_had_function <http://data.doremus.org/vocabulary/function/composer> .\n  VALUES ?composer { <http://data.doremus.org/artist/c536e11e-7871-3469-b913-1883b0b60e98> }\n}"
+  },
+  {
+   "id": "q057",
+   "texts": {
+    "en": "Give me performances held in Paris."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?performance ?title\nWHERE {\n  ?performance a efrbroo:F31_Performance ;\n          rdfs:label ?title ;\n          ecrm:P7_took_place_at ?place .\n  ?place geonames:name ?placeName .\n  FILTER ( REGEX(?placeName, 'Paris', 'i') )\n}"
+  },
+  {
+   "id": "q058",
+   "texts": {
+    "en": "Give me works with genre Sonata."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U12_has_genre ?expGenre .\n  VALUES ?expGenre { <http://data.doremus.org/vocabulary/iaml/genre/sn> }\n}"
+  },
+  {
+   "id": "q059",
+   "texts": {
+    "en": "Give me recordings of the work Bolero."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?track ?workTitle\nWHERE {\n  ?track a mus:M24_Track ;\n         mus:U51_is_partial_or_full_recording_of ?performance .\n  ?performance mus:U54_is_performed_expression_of ?work .\n  ?work rdfs:label ?workTitle .\n  FILTER ( REGEX(?workTitle, 'Bol[eé]ro', 'i') )\n}"
+  },
+  {
+   "id": "q060",
+   "texts": {
+    "en": "Give me works composed by Tommaso Albinoni in C major."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?expression ?title\nWHERE {\n  ?expression a efrbroo:F22_Self-Contained_Expression ;\n          rdfs:label ?title ;\n          mus:U11_has_key ?expKey .\n  ?expCreation efrbroo:R17_created ?expression ;\n          ecrm:P9_consists_of / ecrm:P14_carried_out_by ?composer .\n  VALUES ?composer {<http://data.doremus.org/artist/a82b0c56-ccdf-31b6-a8b4-ad065f3405e5>}\n  VALUES ?expKey { <http://data.doremus.org/vocabulary/key/c> }\n}"
+  },
+  {
+   "id": "q061",
+   "texts": {
+    "en": "Give me performances between 2000 and 2001."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?performance ?title\nWHERE {\n  ?performance a efrbroo:F31_Performance ;\n          rdfs:label ?title ;\n          ecrm:P4_has_time-span / time:hasBeginning / time:inXSDDate ?start .\n  FILTER ( ?start >= \"2000\"^^xsd:gYear AND ?start <= \"2001\"^^xsd:gYear )\n}"
+  },
+  {
+   "id": "q062",
+   "texts": {
+    "en": "List tracks from publications(works) with title 'Variations Goldberg'."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?track ?title\nWHERE {\n  ?track a mus:M24_Track ;\n         rdfs:label ?title ;\n         mus:U51_is_partial_or_full_recording_of ?performance .\n  ?performance mus:U54_is_performed_expression_of ?work .\n  ?work rdfs:label ?workTitle .\n  FILTER (REGEX(?workTitle, \"Variations Goldberg\", \"i\"))\n}"
+  },
+  {
+   "id": "q063",
+   "texts": {
+    "en": "List the 5 longest tracks titled 'Kyrie'."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT ?track ?title ?duration\nWHERE {\n  ?track a mus:M24_Track ;\n         rdfs:label ?title ;\n         mus:U53_has_duration ?duration .\n  FILTER (REGEX(?title, \"Kyrie\", \"i\"))\n}\nORDER BY DESC(?duration)\nLIMIT 5"
+  },
+  {
+   "id": "q064",
+   "texts": {
+    "en": "Count the number of tracks for each genre, showing the top 5."
+   },
+   "gold_sparql": "PREFIX ecrm: <http://erlangen-crm.org/current/>\nPREFIX efrbroo: <http://erlangen-crm.org/efrbroo/>\nPREFIX mus: <http://data.doremus.org/ontology#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX time: <http://www.w3.org/2006/time#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX schema: <http://schema.org/>\nPREFIX geonames: <http://www.geonames.org/ontology#>\nPREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX modsrdf: <http://www.loc.gov/standards/mods/rdf/v1/#>\nSELECT DISTINCT (COUNT(DISTINCT ?track) AS ?track_count) ?genreLabel\nWHERE {\n  # Module: track_core\n  ?track a mus:M24_Track .\n  ?track rdfs:label ?title .\n  ?track mus:U51_is_partial_or_full_recording_of ?performance .\n  ?performance mus:U54_is_performed_expression_of ?work .\n \n  # Module: track_genre\n  ?work mus:U12_has_genre ?genre .\n  ?genre skos:prefLabel ?genreLabel .\n}\nGROUP BY ?genreLabel ?genre\nORDER BY DESC(?track_count)\nLIMIT 5"
+  }
+ ]
+}

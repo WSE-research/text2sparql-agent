@@ -1,0 +1,386 @@
+{
+ "name": "dblpquad2_54",
+ "dataset_id": "urn:kgqa:dblp",
+ "endpoint": "https://sparql.dblp.org/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "94fb678b-dd7e-4b29-a052-86ed04b477cf",
+   "texts": {
+    "en": "Which researchers who have not coauthored with Dana S. Nau share many common coauthors with him?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name ?affiliation (COUNT(DISTINCT ?coauthor) AS ?count) (?cocoauthor as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?author { <https://dblp.org/pid/n/DanaSNau> }   ?publ dblp:authoredBy ?author .   ?publ dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?copubl dblp:authoredBy ?coauthor .   ?copubl dblp:authoredBy ?cocoauthor .   FILTER ( ?author != ?cocoauthor ) .   MINUS { ?cocopubl dblp:authoredBy ?author . ?cocopubl dblp:authoredBy ?cocoauthor }   ?cocoauthor rdfs:label ?name .   OPTIONAL { ?cocoauthor dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?cocoauthor dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?cocoauthor ORDER BY DESC(?count) LIMIT 10"
+  },
+  {
+   "id": "6f2ac52c-a071-48fc-911f-8bb66006e517",
+   "texts": {
+    "en": "What are the most highly cited publications authored by Dana S. Nau?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year (COUNT(DISTINCT ?cite) as ?cites) (?publ as ?dblp) (SAMPLE(?dois) as ?doi) WHERE {   VALUES ?author { <https://dblp.org/pid/n/DanaSNau> }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   ?publ dblp:omid ?omids .   OPTIONAL { ?cite cito:hasCitedEntity ?omids . }   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:doi ?dois . } } GROUP BY ?label ?year ?publ ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "4ee6f7f1-6524-426b-b328-8468ea95c0f6",
+   "texts": {
+    "en": "Which other publications are most frequently co-cited by papers that cite works of Dana S. Nau?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX schema: <https://schema.org/> SELECT ?label ?year (COUNT(DISTINCT ?other_cite) as ?freq) (?other_publ as ?dblp) (SAMPLE(?dois) as ?doi) ?url WHERE {   VALUES ?this_pers { <https://dblp.org/pid/n/DanaSNau> } .   ?this_publ dblp:authoredBy ?this_pers .   ?this_publ dblp:omid ?this_omid .   ?this_cite cito:hasCitedEntity ?this_omid .   ?this_cite cito:hasCitingEntity ?source_omid .   ?other_cite cito:hasCitingEntity ?source_omid .   ?other_cite cito:hasCitedEntity ?other_omid .   FILTER( ?other_omid != ?this_omid ) .   OPTIONAL { ?other_publ dblp:omid ?other_omid .     ?other_publ rdfs:label ?label .     OPTIONAL { ?other_publ dblp:yearOfPublication ?year . }     OPTIONAL { ?other_publ dblp:doi ?dois . }  }   MINUS { ?other_publ dblp:authoredBy ?this_pers . }   OPTIONAL { ?other_omid schema:url ?url . } } GROUP BY ?label ?year ?other_publ ?url ORDER BY DESC(?freq) LIMIT 10"
+  },
+  {
+   "id": "042367ce-bc12-4d6b-90e2-be7b68b80913",
+   "texts": {
+    "en": "Which are the ten most cited publications in the PKDD conference, and what are their titles, publication years, and citation counts?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year (COUNT(DISTINCT ?cite) as ?cites) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/pkdd> } .   ?cite cito:hasCitedEntity ?omid .   ?publ dblp:omid ?omid .   ?publ dblp:publishedInStream ?stream .   ?publ rdfs:label ?label .   ?publ dblp:yearOfPublication ?year . } GROUP BY ?label ?year ?publ ?omid ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "61a675d8-3f1a-44d3-9616-35dc700d7ac2",
+   "texts": {
+    "en": "What are the ten most recent publications in the PKDD conference, including both their titles and publication years?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/pkdd> } .   ?publ dblp:publishedInStream ?stream .   ?publ rdfs:label ?label .   ?publ dblp:yearOfPublication ?year . } GROUP BY ?label ?year ORDER BY DESC(?year) LIMIT 10"
+  },
+  {
+   "id": "9a5bc3a1-ce46-4a9a-82f5-a1631be95d0e",
+   "texts": {
+    "en": "Which are the titles and publication years of works published in the KDD conference stream?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?title ?year WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/kdd> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:title ?title .   ?publ dblp:yearOfPublication ?year . } GROUP BY ?title ?year ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "e339d469-eab8-419c-8534-7a341e771b69",
+   "texts": {
+    "en": "For the POPL conference, how many papers have been published in each year (ordered by recent year)?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?year (COUNT(?paper) as ?p) WHERE {   ?paper dblp:publishedInStream <https://dblp.org/streams/conf/popl> .   ?paper dblp:yearOfPublication ?year . } GROUP BY ?year ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "1f2bd130-2882-46bb-96c7-39d51fb403b0",
+   "texts": {
+    "en": "Which affiliations are associated with the most frequent authors in the CSCW conference?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?affiliation (COUNT(DISTINCT ?publ) as ?freq) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/cscw> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:authoredBy ?pers .   ?pers dblp:primaryAffiliation ?affiliation  } GROUP BY ?name ?affiliation ?pers ORDER BY DESC(?freq)\nLIMIT 10"
+  },
+  {
+   "id": "93b58a33-1805-4d17-a8b5-d947c9c17cd3",
+   "texts": {
+    "en": "For authors Khouri Selma, Mouloud Koudil, Hamdad, Bessedik, and Si Tayeb, which publications have they authored, what are their labels, publication years, DOIs, and citation counts (up to 100 results)?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>  SELECT ?authorName ?label ?year (COUNT(DISTINCT ?cite) AS ?cites) (?publ AS ?dblp) (SAMPLE(?dois) AS ?doi) WHERE {   VALUES (?author ?authorName) {     (<https://dblp.org/pid/53/8931> \"Khouri Selma\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\")     (<https://dblp.org/pid/130/4485> \"Hamdad\")     (<https://dblp.org/pid/02/5217> \"Bessedik\")     (<https://dblp.org/pid/25/6743> \"Si Tayeb\")   }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   OPTIONAL { ?cite cito:hasCitedEntity ?publ . }   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:doi ?dois . } } GROUP BY ?authorName ?label ?year ?publ ORDER BY DESC(?year) LIMIT 10"
+  },
+  {
+   "id": "5dd06b9c-08c7-457a-b016-749d9b6721a1",
+   "texts": {
+    "en": "What are the publications, labels, publication years, and DOIs for authors Khouri Selma, Mouloud Koudil, Hamdad Leila, Bessedik Malika, and Si Tayeb Fatama?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>  SELECT ?authorName ?label ?year (?publ AS ?dblp) (SAMPLE(?dois) AS ?doi) WHERE {   VALUES (?author ?authorName) {     (<https://dblp.org/pid/53/8931> \"Khouri Selma\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\")     (<https://dblp.org/pid/130/4485> \"Hamdad Leila\")     (<https://dblp.org/pid/02/5217> \"Bessedik Malika\")     (<https://dblp.org/pid/25/6743> \"Si Tayeb Fatama\")   }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:doi ?dois . } } GROUP BY ?authorName ?label ?year ?publ ORDER BY ASC(?authorName)\nLIMIT 10"
+  },
+  {
+   "id": "93cc69c0-c4d4-4862-b7b1-ddd8516a81e5",
+   "texts": {
+    "en": "For authors Selma Khouri, Mouloud Koudil, Leila Hamdad, Malika Bessedik, and Fatama Si Tayeb, provide their DBLP PIDs, ORCID IDs, published publication IDs, titles, DOIs, and co-creator relationships."
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX owl: <http://www.w3.org/2002/07/owl#>  SELECT ?authorID ?fullCreatorName ?orcid ?publicationID ?title ?doi ?coCreatorWith WHERE {   VALUES (?authorID ?fullCreatorName ?orcid) {     (<https://dblp.org/pid/53/8931> \"Selma Khouri\" \"orcid.org/0000-0002-xxxx-xxxx\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\" \"orcid.org/0000-0003-yyyy-yyyy\")     (<https://dblp.org/pid/130/4485> \"Leila Hamdad\" \"orcid.org/0000-0004-zzzz-zzzz\")     (<https://dblp.org/pid/02/5217> \"Malika Bessedik\" \"orcid.org/0000-0005-aaaa-aaaa\")     (<https://dblp.org/pid/25/6743> \"Fatama Si Tayeb\" \"orcid.org/0000-0006-bbbb-bbbb\")   }   ?authorID rdfs:label ?fullCreatorName .   OPTIONAL { ?authorID owl:sameAs ?orcid . }    ?publicationID dblp:authoredBy ?authorID .   ?publicationID rdfs:label ?title .   OPTIONAL { ?publicationID owl:sameAs ?doi . }   OPTIONAL { ?authorID dblp:coCreatorWith ?coCreatorWith . } } ORDER BY ASC(?fullCreatorName)\nLIMIT 10"
+  },
+  {
+   "id": "f777da41-1e8f-4138-a3e0-0bb618be23ea",
+   "texts": {
+    "en": "For authors Selma Khouri, Mouloud Koudil, Leila Hamdad, Malika Bessedik, and Fatama Si Tayeb, provide their DBLP PIDs, ORCID IDs, publication IDs, titles, DOIs, years, and co-creator relationships."
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX owl: <http://www.w3.org/2002/07/owl#>  SELECT ?authorID ?fullCreatorName ?orcid ?publicationID ?title ?doi ?year ?coCreatorWith WHERE {   VALUES (?authorID ?fullCreatorName ?orcid) {     (<https://dblp.org/pid/53/8931> \"Selma Khouri\" \"orcid.org/0000-0002-xxxx-xxxx\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\" \"orcid.org/0000-0003-yyyy-yyyy\")     (<https://dblp.org/pid/130/4485> \"Leila Hamdad\" \"orcid.org/0000-0004-zzzz-zzzz\")     (<https://dblp.org/pid/02/5217> \"Malika Bessedik\" \"orcid.org/0000-0005-aaaa-aaaa\")     (<https://dblp.org/pid/25/6743> \"Fatama Si Tayeb\" \"orcid.org/0000-0006-bbbb-bbbb\")   }   ?authorID rdfs:label ?fullCreatorName .   OPTIONAL { ?authorID owl:sameAs ?orcid . }    ?publicationID dblp:authoredBy ?authorID .   ?publicationID rdfs:label ?title .   OPTIONAL { ?publicationID owl:sameAs ?doi . }   OPTIONAL { ?publicationID dblp:yearOfPublication ?year . }   OPTIONAL { ?authorID dblp:coCreatorWith ?coCreatorWith . } } ORDER BY ASC(?fullCreatorName)\nLIMIT 10"
+  },
+  {
+   "id": "3d9615da-784b-4f11-ba11-f27c1cf90924",
+   "texts": {
+    "en": "For authors Selma Khouri, Mouloud Koudil, Leila Hamdad, Malika Bessedik, and Fatima Benbouzid-Si Tayeb, provide their DBLP PIDs, ORCID IDs, publication IDs, titles, DOIs, and publication years."
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX owl: <http://www.w3.org/2002/07/owl#>  SELECT ?authorID ?fullCreatorName ?orcid ?publicationID ?title ?doi ?year WHERE {   VALUES (?authorID ?fullCreatorName ?orcid) {     (<https://dblp.org/pid/53/8931> \"Selma Khouri\" \"orcid.org/0000-0002-xxxx-xxxx\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\" \"orcid.org/0000-0003-yyyy-yyyy\")     (<https://dblp.org/pid/130/4485> \"Leila Hamdad\" \"orcid.org/0000-0004-zzzz-zzzz\")     (<https://dblp.org/pid/02/5217> \"Malika Bessedik\" \"orcid.org/0000-0005-aaaa-aaaa\")     (<https://dblp.org/pid/25/6743> \"Fatima Benbouzid-Si Tayeb\" \"orcid.org/0000-0006-bbbb-bbbb\")   }   ?authorID rdfs:label ?fullCreatorName .   OPTIONAL { ?authorID owl:sameAs ?orcid . }    ?publicationID dblp:authoredBy ?authorID .   ?publicationID rdfs:label ?title .   ?publicationID owl:sameAs ?doi .   OPTIONAL { ?publicationID dblp:yearOfPublication ?year . } } ORDER BY ASC(?fullCreatorName)\nLIMIT 10"
+  },
+  {
+   "id": "d34d27a7-8664-4bf7-9f9a-2611196f6bc4",
+   "texts": {
+    "en": "Which publications have appeared in the journal PACMPL, including their titles, authors, and publication years?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?publ ?title ?author ?year WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .     ?publ dblp:title ?title .     ?publ dblp:authoredBy ?author .   ?publ dblp:yearOfPublication ?year .   } ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "25eae405-a5f4-48ae-b87a-e4a35abb5ee8",
+   "texts": {
+    "en": "Which publications have appeared in the journal PACMPL, including their titles, authors' names, and publication years?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?publ ?title ?name ?year WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .     ?publ dblp:title ?title .     ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .     ?publ dblp:yearOfPublication ?year .   } ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "5300971e-3306-40dc-8ddc-d69b84298f2a",
+   "texts": {
+    "en": "Which publications have appeared in the journal PACMPL, including their titles, authors, affiliations, and publication years?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?publ ?title ?author ?affiliation  ?year WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .    ?publ dblp:title ?title .    ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .    ?author dblp:affiliation ?affiliation .   ?publ dblp:yearOfPublication ?year .   } ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "6bb82979-e66b-4eee-ad8a-d62dad4d00ad",
+   "texts": {
+    "en": "Which publications in the journal PACMPL have authors with affiliation containing \"Germany\"? Provide the titles, authors' names, and affiliations."
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?publ ?title ?name ?affiliation WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .    ?publ dblp:title ?title .    ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .    ?author dblp:affiliation ?affiliation .   FILTER CONTAINS(?affiliation, \"Germany\") .   ?publ dblp:yearOfPublication ?year .   } ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "531ae65f-72e0-493c-ac8d-358bf2bc0bf4",
+   "texts": {
+    "en": "Which publications in PACMPL have authors with affiliation containing \"Germany\"? Provide the titles, authors, authors' names, and affiliations."
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?publ ?title ?author ?name ?affiliation WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .    ?publ dblp:title ?title .    ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .    ?author dblp:affiliation ?affiliation .   FILTER CONTAINS(?affiliation, \"Germany\") . } ORDER BY DESC(?name)\nLIMIT 10"
+  },
+  {
+   "id": "12513c3a-bafc-44a8-adf4-de1ec9fed521",
+   "texts": {
+    "en": "Who are the authors in PACMPL whose primary affiliation contains \"Germany\"?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?author ?affiliation WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .    ?publ dblp:title ?title .    ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .    ?author dblp:primaryAffiliation ?affiliation .   FILTER CONTAINS(?affiliation, \"Germany\") . } ORDER BY DESC(?author)\nLIMIT 10"
+  },
+  {
+   "id": "d9e1a23f-b97c-48d6-ab62-37176e395a01",
+   "texts": {
+    "en": "Who are the authors in PACMPL whose primary affiliation contains \"Germany\", and how many publications does each have?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?author ?name ?affiliation (COUNT(?publ) AS ?count) WHERE {   ?publ dblp:publishedInStream <https://dblp.org/streams/journals/pacmpl> .    ?publ dblp:title ?title .    ?publ dblp:authoredBy ?author .   ?author rdfs:label ?name .    ?author dblp:primaryAffiliation ?affiliation .   FILTER CONTAINS(?affiliation, \"Germany\") . } GROUP BY ?author ?name ?affiliation  ORDER BY DESC(?author)\nLIMIT 10"
+  },
+  {
+   "id": "3a718328-c073-4e89-a54b-58f389c4b5a3",
+   "texts": {
+    "en": "What are the publications authored by Matthias Hauswirth, with their publication years and conferences?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year ?conference  WHERE {   VALUES ?author { <https://dblp.org/pid/h/MatthiasHauswirth> }    ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   OPTIONAL { ?publ dblp:yearOfPublication ?year . }     OPTIONAL { ?publ dblp:publishedIn ?conference . } } ORDER BY ?year\nLIMIT 10"
+  },
+  {
+   "id": "10aacbe6-705e-4299-beb8-4bf2fe8aa81e",
+   "texts": {
+    "en": "What are the publications authored by Matthias Hauswirth, with publication years, conferences, and their locations?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year ?conference ?location WHERE {   VALUES ?author { <https://dblp.org/pid/h/MatthiasHauswirth> }      ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:publishedIn ?conference . }     OPTIONAL { ?conference dblp:hasLocation ?location . } } ORDER BY ?year\nLIMIT 10"
+  },
+  {
+   "id": "bfb372ae-f1b3-4c1c-ae9b-b4ac3bc5e953",
+   "texts": {
+    "en": "What are the publications authored by Matthias Hauswirth, including their titles, years of publication, conferences, series, and locations?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year ?conference ?series ?location WHERE {   VALUES ?author { <https://dblp.org/pid/h/MatthiasHauswirth> }      ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:publishedIn ?conference . }   OPTIONAL { ?conference dblp:partOfSeries ?series . }   OPTIONAL { ?series dblp:hasLocation ?location . } } ORDER BY ?year\nLIMIT 10"
+  },
+  {
+   "id": "cc683169-69c8-498b-974c-2a1e7769cf52",
+   "texts": {
+    "en": "Which papers containing the word 'Delphi' in the abstract have been published in the ICSE conference?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#>  SELECT DISTINCT ?paper ?title ?abstract ?venue WHERE {   VALUES ?venue { <https://dblp.org/streams/conf/icse> } .      ?paper dblp:publishedInStream ?venue ;          dblp:title ?abstract .    FILTER(CONTAINS(LCASE(STR(?abstract)), \"delphi\")) } ORDER BY ?title\nLIMIT 10"
+  },
+  {
+   "id": "77e8bd39-fcbe-4c78-a360-7cc85ba0f1c2",
+   "texts": {
+    "en": "What are the ten most highly cited publications authored by Jon Crowcroft since 2015, including their titles, years, citation counts, DOIs, and venues?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?label ?year (COUNT(DISTINCT ?cite) as ?cites) (?publ as ?dblp) (SAMPLE(?dois) as ?doi) ?venue WHERE {   VALUES ?author { <https://dblp.org/pid/c/JonCrowcroft> }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   ?publ dblp:omid ?omids .   OPTIONAL { ?cite cito:hasCitedEntity ?omids . }   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:doi ?dois . }   OPTIONAL { ?publ dblp:publishedIn ?venue . }   FILTER (?year >= \"2015\"^^xsd:gYear)    } GROUP BY ?label ?year ?publ ?venue ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "a6ab2f35-c5d0-4d6c-bfa3-b7edae681e71",
+   "texts": {
+    "en": "Who are the people who are not coauthors of Andrew Zisserman but share many coauthors with him, and what is the number of common coauthors for each?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>  SELECT ?name ?affiliation (COUNT(DISTINCT ?coauthor) AS ?commonCoauthorsCount) (?cocoauthor as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?author { <https://dblp.org/pid/z/AndrewZisserman> }   ?publ dblp:authoredBy ?author .   ?publ dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?copubl dblp:authoredBy ?coauthor .   ?copubl dblp:authoredBy ?cocoauthor .   FILTER ( ?author != ?cocoauthor ) .   MINUS { ?cocopubl dblp:authoredBy ?author .      ?cocopubl dblp:authoredBy ?cocoauthor   }   ?cocoauthor rdfs:label ?name .   OPTIONAL { ?cocoauthor dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?cocoauthor dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?cocoauthor ORDER BY DESC(?commonCoauthorsCount) LIMIT 10"
+  },
+  {
+   "id": "3dacaa4c-e0d5-41a8-89e3-0fa2a9415fa8",
+   "texts": {
+    "en": "For Selma Khouri, Mouloud Koudil, Leila Hamdad, Malika Bessedik, and Fatima Benbouzid-Si Tayeb, what are their authored publications, coauthors, year, DOI, and ORCID?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX owl: <http://www.w3.org/2002/07/owl#>  SELECT ?authorID ?fullCreatorName ?orcid ?publicationID ?title ?doi ?year (GROUP_CONCAT(?cocreatorName; separator=\", \") AS ?cocreators) WHERE {   VALUES (?authorID ?fullCreatorName ?orcid) {     (<https://dblp.org/pid/53/8931> \"Selma Khouri\" \"orcid.org/0000-0002-xxxx-xxxx\")     (<https://dblp.org/pid/50/5791> \"Mouloud Koudil\" \"orcid.org/0000-0003-yyyy-yyyy\")     (<https://dblp.org/pid/130/4485> \"Leila Hamdad\" \"orcid.org/0000-0004-zzzz-zzzz\")     (<https://dblp.org/pid/02/5217> \"Malika Bessedik\" \"orcid.org/0000-0005-aaaa-aaaa\")     (<https://dblp.org/pid/25/6743> \"Fatima Benbouzid-Si Tayeb\" \"orcid.org/0000-0006-bbbb-bbbb\")   }   ?authorID rdfs:label ?fullCreatorName .   OPTIONAL { ?authorID owl:sameAs ?orcid . }   ?publicationID dblp:authoredBy ?authorID .   ?publicationID rdfs:label ?title .   OPTIONAL { ?publicationID owl:sameAs ?doi . }   OPTIONAL { ?publicationID dblp:yearOfPublication ?year . }   ?publicationID dblp:authoredBy ?cocreator .   ?cocreator rdfs:label ?cocreatorName .   FILTER(?cocreator != ?authorID) . } GROUP BY ?authorID ?fullCreatorName ?orcid ?publicationID ?title ?doi ?year ORDER BY ASC(?fullCreatorName)\nLIMIT 10"
+  },
+  {
+   "id": "d94264dc-5ce6-444e-8b79-7e7f41a9f700",
+   "texts": {
+    "en": "Which publications with 'robot', 'robotic', or 'robots' in their title appear in any of the following venues: ER, BMSD, EMMSAD, BPMDS, MODELS, IFIP8-1, CSIMQ, IJISMD, SoSyM, or EMISAJ, with distinct titles?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>  SELECT ?title (SAMPLE(?publ) AS ?samplePubl) (SAMPLE(?venue) AS ?sampleVenue) WHERE {   ?publ rdf:type dblp:Publication .   ?publ dblp:publishedInStream ?venue .   FILTER (?venue IN (     <https://dblp.org/streams/conf/er>,     <https://dblp.org/streams/conf/bmsd>,     <https://dblp.org/streams/conf/emmsad>,     <https://dblp.org/streams/conf/bpmds>,      <https://dblp.org/streams/conf/models>,     <https://dblp.org/streams/conf/ifip8-1>,      <https://dblp.org/streams/journals/csimq>,     <https://dblp.org/streams/journals/ijismd>,     <https://dblp.org/streams/journals/sosym>,     <https://dblp.org/streams/journals/emisaij>   )) .   ?publ dblp:title ?title .   FILTER (     CONTAINS(LCASE(?title), \"robot\") ||      CONTAINS(LCASE(?title), \"robotic\") ||      CONTAINS(LCASE(?title), \"robots\")   ) . } GROUP BY ?title ORDER BY ?title\nLIMIT 10"
+  },
+  {
+   "id": "1582b6dd-8c89-4159-8840-0017c0602230",
+   "texts": {
+    "en": "Who are the ten coauthors most frequently cited for their work with Alessandro Adamou?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT (COUNT(DISTINCT ?cite) as ?cites)  WHERE {   VALUES ?author { <https://dblp.org/pid/44/1115> }    ?publ dblp:authoredBy ?author .   ?publ dblp:omid ?omid .   ?cite cito:hasCitedEntity ?omid . } ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "c496a60a-9715-47da-9e0a-1f4f1c523da5",
+   "texts": {
+    "en": "What is the average number of authors per publication for each of the following researchers: Anupam Gupta, Mohammad Hajiaghayi, Sanjeev Khanna, Piotr Indyk, Daniel Lokshtanov, Saket Saurabh, Pankaj K. Agarwal, Uri Zwick, Timothy M. Chan, and Micha Sharir?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?person_name (AVG(?number_of_authors) AS ?average_number_of_authors) WHERE {   VALUES (?person ?person_name) {      (<https://dblp.org/pid/27/2931>       \"Anupam Gupta\")     (<https://dblp.org/pid/334/4488>      \"Mohammad Hajiaghayi\")     (<https://dblp.org/pid/k/SanjeevKhanna>  \"Sanjeev Khanna\")     (<https://dblp.org/pid/i/PiotrIndyk>   \"Piotr Indyk\")     (<https://dblp.org/pid/78/67>         \"Daniel Lokshtanov\")     (<https://dblp.org/pid/11/5491>       \"Saket Saurabh\")     (<https://dblp.org/pid/a/PankajKAgarwal>  \"Pankaj K. Agarwal\")     (<https://dblp.org/pid/z/UriZwick>    \"Uri Zwick\")     (<https://dblp.org/pid/60/3556>       \"Timothy M. Chan\")     (<https://dblp.org/pid/s/MichaSharir>  \"Micha Sharir\")   }   ?publ dblp:authoredBy ?person .   ?publ dblp:numberOfCreators ?number_of_authors . } GROUP BY ?person_name ORDER BY ?average_number_of_authors\nLIMIT 10"
+  },
+  {
+   "id": "62be93f6-ab34-4b18-976f-b160d4a76b72",
+   "texts": {
+    "en": "Who are the ten most frequent authors of the SODA conference, and how many papers has each authored?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name (COUNT(DISTINCT ?publ) as ?freq) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/soda> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:authoredBy ?pers .   ?pers rdfs:label ?name .   OPTIONAL { ?pers dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?pers dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?pers ORDER BY DESC(?freq)  LIMIT 10"
+  },
+  {
+   "id": "a92327a7-c47c-4ae3-8922-ba2bd8c15386",
+   "texts": {
+    "en": "Who are the ten most frequent authors of the SODA conference, and for each, what is the average number of authors per paper?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name (COUNT(DISTINCT ?publ) as ?freq) (AVG(?number_of_authors) AS ?average_number_of_authors) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/soda> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:authoredBy ?pers .   ?pers rdfs:label ?name .   OPTIONAL { ?pers dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?pers dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?pers ORDER BY DESC(?freq)  LIMIT 10"
+  },
+  {
+   "id": "797fe79f-a6a3-4392-ba77-828638b9ef7f",
+   "texts": {
+    "en": "Who are the ten most highly cited coauthors of Gilles Barthe?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name (?coauthor as ?dblp) WHERE {   VALUES ?author { <https://dblp.org/pid/b/GBarthe> }   ?copubl dblp:authoredBy ?author .   ?copubl dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?coauthor rdfs:label ?name .   OPTIONAL { ?coauthor dblp:orcid ?orcids . }   OPTIONAL { ?coauthor dblp:primaryAffiliation ?affiliation . }   ?publ dblp:authoredBy ?coauthor .   ?publ dblp:omid ?omid .   ?cite cito:hasCitedEntity ?omid . } GROUP BY ?name ?affiliation ?coauthor ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "e7182960-eaaf-4df9-b784-7d33a26d8b2b",
+   "texts": {
+    "en": "What are the 10 most highly cited publications authored by Robert Scheffler 0001?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year (COUNT(DISTINCT ?cite) as ?cites) (?publ as ?dblp) (SAMPLE(?dois) as ?doi) WHERE {   VALUES ?author { <https://dblp.org/pid/183/9440-1> }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   ?publ dblp:omid ?omids .   OPTIONAL { ?cite cito:hasCitedEntity ?omids . }   OPTIONAL { ?publ dblp:yearOfPublication ?year . }   OPTIONAL { ?publ dblp:doi ?dois . } } GROUP BY ?label ?year ?publ ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "9c24c070-29e3-4aad-9212-22a532d35c1b",
+   "texts": {
+    "en": "Who are the 10 most highly cited coauthors of Binh Vu according to citation counts in dblp?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name ?affiliation (COUNT(DISTINCT ?cite) as ?cites) (?coauthor as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?author { <https://dblp.org/pid/203/2172> }   ?copubl dblp:authoredBy ?author .   ?copubl dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?coauthor rdfs:label ?name .   OPTIONAL { ?coauthor dblp:orcid ?orcids . }   OPTIONAL { ?coauthor dblp:primaryAffiliation ?affiliation . }   ?publ dblp:authoredBy ?coauthor .   ?publ dblp:omid ?omid .   ?cite cito:hasCitedEntity ?omid . } GROUP BY ?name ?affiliation ?coauthor ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "a1ab2487-53f0-497e-be84-18b8c83a96e1",
+   "texts": {
+    "en": "Who are the 10 most frequent authors in the TYPES conference?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name ?affiliation (COUNT(DISTINCT ?publ) as ?freq) (?pers as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/types> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:authoredBy ?pers .   ?pers rdfs:label ?name .   OPTIONAL { ?pers dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?pers dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?pers ORDER BY DESC(?freq)  LIMIT 10"
+  },
+  {
+   "id": "3a527e3c-d8d8-4f72-baa1-9a7435c36cbc",
+   "texts": {
+    "en": "For papers authored by Richard Zanibbi, what is the distribution of the number of authors per paper?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?number_of_authors (COUNT(?number_of_authors) AS ?freq) WHERE {   VALUES ?pers { <https://dblp.org/pid/34/3480> } .   ?publ dblp:authoredBy ?pers .   ?publ dblp:numberOfCreators ?number_of_authors . } GROUP BY ?number_of_authors ORDER BY ?number_of_authors\nLIMIT 10"
+  },
+  {
+   "id": "61de2c1f-93ae-49d9-8f12-bce828cec746",
+   "texts": {
+    "en": "Who are the top 10 individuals who are not coauthors of D. Ghosh but share the most coauthors in common with D. Ghosh?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name ?affiliation (COUNT(DISTINCT ?coauthor) AS ?count) (?cocoauthor as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?author { <https://dblp.org/pid/20/1685> }   ?publ dblp:authoredBy ?author .   ?publ dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?copubl dblp:authoredBy ?coauthor .   ?copubl dblp:authoredBy ?cocoauthor .   FILTER ( ?author != ?cocoauthor ) .   MINUS { ?cocopubl dblp:authoredBy ?author . ?cocopubl dblp:authoredBy ?cocoauthor }   ?cocoauthor rdfs:label ?name .   OPTIONAL { ?cocoauthor dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?cocoauthor dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?cocoauthor ORDER BY DESC(?count) LIMIT 10"
+  },
+  {
+   "id": "496f5a58-c574-43a2-9063-7738d7a1c456",
+   "texts": {
+    "en": "Which publications are also cited by papers that cite works authored by Giuliano Casale?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX schema: <https://schema.org/> SELECT ?label ?year (COUNT(DISTINCT ?other_cite) as ?freq) (?other_publ as ?dblp) (SAMPLE(?dois) as ?doi) ?url WHERE {   VALUES ?this_pers { <https://dblp.org/pid/16/2365> } .   ?this_publ dblp:authoredBy ?this_pers .   ?this_publ dblp:omid ?this_omid .   ?this_cite cito:hasCitedEntity ?this_omid .   ?this_cite cito:hasCitingEntity ?source_omid .   ?other_cite cito:hasCitingEntity ?source_omid .   ?other_cite cito:hasCitedEntity ?other_omid .   FILTER( ?other_omid != ?this_omid ) .   OPTIONAL { ?other_publ dblp:omid ?other_omid .     ?other_publ rdfs:label ?label .     OPTIONAL { ?other_publ dblp:yearOfPublication ?year . }     OPTIONAL { ?other_publ dblp:doi ?dois . }  }   MINUS { ?other_publ dblp:authoredBy ?this_pers . }   OPTIONAL { ?other_omid schema:url ?url . } } GROUP BY ?label ?year ?other_publ ?url ORDER BY DESC(?freq) LIMIT 10"
+  },
+  {
+   "id": "6e1b73c8-0c2e-4b9a-891f-0254c532cc67",
+   "texts": {
+    "en": "Which venues have the largest author-community overlap with the journal 'Aslib Journal of Information Management'?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?venue (?other_stream as ?dblp) (COUNT(DISTINCT ?creator) as ?community_overlap) WHERE {   VALUES ?stream { <https://dblp.org/streams/journals/aslib> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:createdBy ?creator .   MINUS { ?creator rdf:type dblp:AmbiguousCreator . }   ?other_publ dblp:createdBy ?creator .   FILTER (?other_publ != ?publ ) .   ?other_publ dblp:publishedInStream ?other_stream .   FILTER (?other_stream != ?stream ) .   ?other_stream rdfs:label ?venue . } GROUP BY ?venue ?other_stream  ORDER BY DESC(?community_overlap)  LIMIT 10"
+  },
+  {
+   "id": "3d9eebea-51fd-4de5-a50e-5a67861f043e",
+   "texts": {
+    "en": "Which venues have cited publications from the GIS conference most frequently?"
+   },
+   "gold_sparql": "PREFIX cito: <http://purl.org/spar/cito/> PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?citing_venue (?citing_stream as ?dblp) (COUNT(DISTINCT ?citing_omid) as ?cites) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/gis> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:omid ?publ_omid .   ?cite cito:hasCitedEntity ?publ_omid .   ?cite cito:hasCitingEntity ?citing_omid .   ?citing_publ dblp:omid ?citing_omid .   ?citing_publ dblp:publishedInStream ?citing_stream .   ?citing_stream rdfs:label ?citing_venue . } GROUP BY ?citing_venue ?citing_stream ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "0123afca-cd08-405e-9ab6-fc10441a0234",
+   "texts": {
+    "en": "Which publications from 2022 onward were co-authored by each specified pair of authors (provided as dblp person IDs), and what are their titles, venues, and years?"
+   },
+   "gold_sparql": "prefix dblp: <https://dblp.org/rdf/schema#> prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> prefix xsd: <http://www.w3.org/2001/XMLSchema#> select distinct ?id ?title ?pub ?year where { values (?a1 ?a2) { ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/36/3992> ) ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/135/4994> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/36/3992> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/135/4994> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/36/3992> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/135/4994> ) ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/h/AndreasHarth> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/h/AndreasHarth> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/h/AndreasHarth> ) ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/91/1410> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/151/2525> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/40/6463> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/36/3992> <https://dblp.org/pid/h/AndreasHarth> ) ( <https://dblp.org/pid/135/4994> <https://dblp.org/pid/h/AndreasHarth> ) ( <https://dblp.org/pid/36/3992> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/135/4994> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/36/3992> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/36/3992> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/135/4994> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/135/4994> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/h/AndreasHarth> <https://dblp.org/pid/121/4546> ) ( <https://dblp.org/pid/h/AndreasHarth> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/h/AndreasHarth> <https://dblp.org/pid/17/11537> ) ( <https://dblp.org/pid/121/4546> <https://dblp.org/pid/16/9863> ) ( <https://dblp.org/pid/121/4546> <https://dblp.org/pid/17/11537> ) } ?id dblp:authoredBy ?a1, ?a2 ; dblp:title ?title ; dblp:publishedIn ?pub ; dblp:yearOfPublication ?year . filter (?year >= \"2022\"^^xsd:gYear)} order by desc(?year)\nLIMIT 10"
+  },
+  {
+   "id": "3d9f46bd-6e62-4941-9c12-a994d25ae8dc",
+   "texts": {
+    "en": "Which venues are most frequently co-cited with IEEE Transactions on Visualization and Computer Graphics?"
+   },
+   "gold_sparql": "PREFIX cito: <http://purl.org/spar/cito/> PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?cocited_venue (?cocited_stream as ?dblp) (COUNT(DISTINCT ?source_omid) as ?common_cites) WHERE {   VALUES ?stream { <https://dblp.org/streams/journals/tvcg> } .   ?publ1 dblp:publishedInStream ?stream .   ?publ2 dblp:publishedInStream ?cocited_stream .   FILTER ( ?stream != ?cocited_stream ) .   ?publ1 dblp:omid ?publ1_omid .   ?publ2 dblp:omid ?publ2_omid .   ?cite1 cito:hasCitedEntity ?publ1_omid .   ?cite2 cito:hasCitedEntity ?publ2_omid .   ?cite1 cito:hasCitingEntity ?source_omid .   ?cite2 cito:hasCitingEntity ?source_omid .   ?cocited_stream rdfs:label ?cocited_venue . } GROUP BY ?cocited_venue ?cocited_stream ORDER BY DESC(?common_cites) LIMIT 10"
+  },
+  {
+   "id": "64c1d1e7-5fe4-4bc2-a586-3dfe79a5ece0",
+   "texts": {
+    "en": "Who are the 10 most highly cited coauthors of Gilles Barthe according to dblp?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name (?coauthor as ?dblp) WHERE {   VALUES ?author { <https://dblp.org/pid/b/GBarthe> }   ?copubl dblp:authoredBy ?author .   ?copubl dblp:authoredBy ?coauthor .   FILTER ( ?author != ?coauthor ) .   ?coauthor rdfs:label ?name .   OPTIONAL { ?coauthor dblp:orcid ?orcids . }   OPTIONAL { ?coauthor dblp:primaryAffiliation ?affiliation . }   ?publ dblp:authoredBy ?coauthor .   ?publ dblp:omid ?omid .   ?cite cito:hasCitedEntity ?omid . } GROUP BY ?name ?affiliation ?coauthor ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "63176ebf-94d4-454c-a4c9-4fbcdc675d26",
+   "texts": {
+    "en": "Which individuals have authored the most publications (with at least one author, after 1904) in STOC, FOCS, or SODA, and how many such publications has each authored?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?name (COUNT(DISTINCT ?publ) AS ?npubl) WHERE {   VALUES ?stoc { <https://dblp.org/streams/conf/stoc> } .   VALUES ?focs { <https://dblp.org/streams/conf/focs> } .   VALUES ?soda { <https://dblp.org/streams/conf/soda> } .   ?publ dblp:publishedInStream ?venue .   ?publ dblp:yearOfPublication ?year .   ?publ dblp:numberOfCreators ?nauthors .   ?publ dblp:authoredBy ?pers .   ?pers rdfs:label ?name .   BIND(CONCAT(?name,\" \",?year) as ?nameyear)   FILTER(?nauthors > 0 && ?year > \"1904\"^^xsd:gYear && (?venue = ?stoc || ?venue = ?focs || ?venue = ?soda)) . } GROUP BY ?name ORDER BY DESC(?npubl)\nLIMIT 10"
+  },
+  {
+   "id": "d4c41c6a-9d31-4794-9cd4-153e78dc1d78",
+   "texts": {
+    "en": "What are the most highly cited publications by Ralph Ewerth, including year, citation count, and DOI?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?year (COUNT(DISTINCT ?cite) as ?cites) (?publ as ?dblp) (SAMPLE(?dois) as ?doi) WHERE {   VALUES ?author { <https://dblp.org/pid/45/52> }   ?publ dblp:authoredBy ?author .   ?publ rdfs:label ?label .   ?publ dblp:omid ?omids .   ?publ dblp:yearOfPublication ?year .   OPTIONAL { ?cite cito:hasCitedEntity ?omids . }   OPTIONAL { ?publ dblp:doi ?dois . } } GROUP BY ?year ?publ  ORDER BY DESC(?cites)\nLIMIT 10"
+  },
+  {
+   "id": "dcf3f971-56e3-41f3-a48d-daadaaee6dc5",
+   "texts": {
+    "en": "Who are the 10 most frequent authors of the DySPAN conference according to dblp, and what are their affiliations and ORCIDs?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?affiliation (COUNT(DISTINCT ?publ) as ?freq) (?pers as ?dblp) (SAMPLE(?orcids) as ?orcid) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/dyspan> } .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:authoredBy ?pers .   ?pers rdfs:label ?name .   OPTIONAL { ?pers dblp:primaryAffiliation ?affiliation . }   OPTIONAL { ?pers dblp:orcid ?orcids . } } GROUP BY ?name ?affiliation ?pers ORDER BY DESC(?freq)  LIMIT 10"
+  },
+  {
+   "id": "cdbdec44-73bd-4d6f-ad4d-312ec97975cc",
+   "texts": {
+    "en": "Who are the authors of the 10 most cited papers in the MobiCom conference, and what are their total citation counts?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>  SELECT ?author (SUM(?paperCites) AS ?totalCites) WHERE {   {     SELECT ?omid (COUNT(DISTINCT ?cite) AS ?paperCites) WHERE {       VALUES ?stream { <https://dblp.org/streams/conf/mobicom> } .       ?cite cito:hasCitedEntity ?omid .       ?publ dblp:omid ?omid .       ?publ dblp:publishedInStream ?stream .     }     GROUP BY ?omid     ORDER BY DESC(?paperCites)     LIMIT 10   }   ?publ dblp:omid ?omid .   ?publ dblp:authoredBy ?author . } GROUP BY ?author ORDER BY DESC(?totalCites) LIMIT 10"
+  },
+  {
+   "id": "ead82763-defd-49d3-b063-f8dcdf529497",
+   "texts": {
+    "en": "Which are the 10 most cited publications in the journal 'Proc. Priv. Enhancing Technol.' (PoPETs), and what are their titles, years, DOIs, and abstracts?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX cito: <http://purl.org/spar/cito/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label ?year (COUNT(DISTINCT ?cite) as ?cites) (?publ as ?dblp) (SAMPLE(?dois) as ?doi) (SAMPLE(?abstract) as ?abstract) WHERE {   VALUES ?stream { <https://dblp.org/streams/journals/popets> } .   ?cite cito:hasCitedEntity ?omid .   ?publ dblp:omid ?omid .   ?publ dblp:publishedInStream ?stream .   ?publ rdfs:label ?label .   OPTIONAL { ?publ dblp:yearOfPublication ?year } .   OPTIONAL { ?publ dblp:doi ?dois } . } GROUP BY ?label ?year ?publ ?omid ORDER BY DESC(?cites) LIMIT 10"
+  },
+  {
+   "id": "3f1342eb-4f86-4ce4-b0df-a4ae9e2ea235",
+   "texts": {
+    "en": "For ISMIR conference inproceedings from 2000 to 2023, who are the signature creators and what are their signature ordinal numbers?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX bibtex: <http://purl.org/net/nknouf/ns/bibtex#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>  SELECT ?record ?creator ?ordinal WHERE {   ?record dblp:publishedInStream <https://dblp.org/streams/conf/ismir> ;           dblp:yearOfPublication ?year ;           dblp:bibtexType bibtex:Inproceedings ;           dblp:hasSignature ?signature .   FILTER(?year >= \"2000\"^^xsd:gYear && ?year <= \"2023\"^^xsd:gYear)   ?signature dblp:signatureCreator ?creator ;              dblp:signatureOrdinal ?ordinal . } ORDER BY ?record ?ordinal\nLIMIT 10"
+  },
+  {
+   "id": "9cb31905-ac03-4c51-9d3e-4a46099ac0f9",
+   "texts": {
+    "en": "How many papers were published each year in the POPL conference stream?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> SELECT ?year (COUNT(?paper) as ?p) WHERE {   ?paper dblp:publishedInStream <https://dblp.org/streams/conf/popl> .   ?paper dblp:yearOfPublication ?year . } GROUP BY ?year ORDER BY DESC(?year)\nLIMIT 10"
+  },
+  {
+   "id": "976ca3cf-e972-4410-9ef7-44a67cf77fdc",
+   "texts": {
+    "en": "For ISMIR conference inproceedings from 2000 to 2023, what are the creator properties and values for each inproceeding and signature creator?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX bibtex: <http://purl.org/net/nknouf/ns/bibtex#> PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>  SELECT DISTINCT ?record ?creator ?property ?value WHERE {   ?record dblp:publishedInStream <https://dblp.org/streams/conf/ismir> ;           dblp:yearOfPublication ?year ;           dblp:bibtexType bibtex:Inproceedings ;           dblp:hasSignature ?signature .   FILTER(?year >= \"2000\"^^xsd:gYear && ?year <= \"2023\"^^xsd:gYear)   ?signature dblp:signatureCreator ?creator .   ?creator ?property ?value . } ORDER BY ?record ?creator ?property\nLIMIT 10"
+  },
+  {
+   "id": "13d68e97-f457-42f0-88a6-96b5e3f3b6d5",
+   "texts": {
+    "en": "What is the maximum number of creators for any publication in the FOCS, STOC, or SODA conference streams?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT * WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/focs> <https://dblp.org/streams/conf/stoc> <https://dblp.org/streams/conf/soda> }   {     SELECT ?max WHERE {       ?publ dblp:publishedInStream ?stream .       ?publ dblp:numberOfCreators ?num .     }     ORDER BY DESC(?num)     LIMIT 10   } }"
+  },
+  {
+   "id": "2f669cea-6ff2-4f38-afe9-acb68c530fd0",
+   "texts": {
+    "en": "For the FOCS, STOC, and SODA conference streams, what is the maximum number of creators for a publication in each stream and what are the stream names?"
+   },
+   "gold_sparql": "PREFIX dblp: <https://dblp.org/rdf/schema#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?stream ?name (MAX(?num) AS ?max) WHERE {   VALUES ?stream { <https://dblp.org/streams/conf/focs> <https://dblp.org/streams/conf/stoc> <https://dblp.org/streams/conf/soda> }   ?stream rdfs:label ?name .   ?publ dblp:publishedInStream ?stream .   ?publ dblp:numberOfCreators ?num . } GROUP BY ?stream ?name ORDER BY DESC(?max)\nLIMIT 10"
+  }
+ ]
+}

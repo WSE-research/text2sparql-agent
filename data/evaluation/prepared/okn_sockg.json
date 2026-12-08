@@ -1,0 +1,736 @@
+{
+ "name": "okn_sockg",
+ "dataset_id": "urn:kgqa:okn-sockg",
+ "endpoint": "https://apps.okn.us/sockg/sparql",
+ "agent": null,
+ "questions": [
+  {
+   "id": "124",
+   "texts": {
+    "en": "What are the top 3 cutting heights used in residue management by the most experimental units?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?heightLabel (COUNT(DISTINCT ?unit) AS ?unitCount) WHERE {\n  ?unit a sockg:ExperimentalUnit ;\n        sockg:unitHasResidueManagement ?rm .\n  ?rm a sockg:ResidueManagement ;\n      sockg:withCuttingHeight ?ch .\n  ?ch a sockg:CuttingHeight ;\n      rdfs:label ?heightLabel .\n}\nGROUP BY ?heightLabel\nORDER BY DESC(?unitCount)\nLIMIT 3"
+  },
+  {
+   "id": "129",
+   "texts": {
+    "en": "What are the start dates of experimental units that have grazing management plans involving beef cattle?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?startDate WHERE {\n  ?unit a sockg:ExperimentalUnit ;\n        sockg:startDate ?startDate ;\n        sockg:unitHasGrazingManagement ?mgt .\n  ?mgt a sockg:GrazingManagement ;\n       sockg:hasAnimalSpecies ?species .\n  ?species a sockg:AnimalSpecies ;\n           rdfs:label \"Beef Cattle\" .\n}"
+  },
+  {
+   "id": "131",
+   "texts": {
+    "en": "Is there any experimental unit that has both a planting management operation and an amendment applied using an 'Airplane' pesticide placement?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nASK WHERE {\n  ?unit a sockg:ExperimentalUnit ;\n        sockg:unitHasPlantingManagement ?planting ;\n        sockg:unitHasAmendment ?amendment .\n  ?planting a sockg:PlantingManagement .\n  ?amendment a sockg:Amendment ;\n             sockg:withPesticidePlacement ?placement .\n  ?placement a sockg:PesticidePlacement ;\n             rdfs:label \"Airplane\" .\n}"
+  },
+  {
+   "id": "132",
+   "texts": {
+    "en": "How many locations are within the country of Ecuador or the United States?"
+   },
+   "gold_sparql": "PREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(DISTINCT ?loc) AS ?count)\nWHERE {\n  ?loc a sockg:Location ;\n       kwg-ont:sfWithin ?country .\n  ?country a kwg-ont:AdministrativeRegion_0 .\n  { ?country rdfs:label \"Ecuador\" } UNION { ?country rdfs:label \"United States\" }\n}"
+  },
+  {
+   "id": "134",
+   "texts": {
+    "en": "How many treatments use a low grazing rate and either a synthetic or an organic fertilizer amendment?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> SELECT (COUNT(DISTINCT ?treatment) AS ?numTreatments) WHERE { ?treatment a sockg:Treatment ; sockg:hasGrazingRate <https://idir.uta.edu/sockg-ontology/individuals/GrazingRate.LOW> . { ?treatment sockg:usesFertilizerAmendment <https://idir.uta.edu/sockg-ontology/individuals/FertilizerAmendment.Synthetic> } UNION { ?treatment sockg:usesFertilizerAmendment <https://idir.uta.edu/sockg-ontology/individuals/FertilizerAmendment.Organic> } }"
+  },
+  {
+   "id": "136",
+   "texts": {
+    "en": "Does the United States contain any level-2 administrative region that is topologically connected to a site?"
+   },
+   "gold_sparql": "PREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX spatial: <http://purl.org/spatialai/spatial/spatial-full#>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nASK\nWHERE {\n  ?country a kwg-ont:AdministrativeRegion_0 ;\n           rdfs:label ?label ;\n           kwg-ont:sfContains ?region2 .\n  FILTER(STR(?label) = \"United States\")\n  ?region2 a kwg-ont:AdministrativeRegion_2 .\n  ?site a sockg:Site ;\n        spatial:connectedTo ?region2 .\n}"
+  },
+  {
+   "id": "137",
+   "texts": {
+    "en": "What are the start and end dates for locations named either \"GRACEnet\" or \"REAP\"?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?loc ?startDate ?endDate WHERE {\n  ?loc a sockg:Location ;\n       rdfs:label ?label ;\n       sockg:startDate ?startDate ;\n       sockg:endDate ?endDate .\n  FILTER(STR(?label) IN (\"GRACEnet\", \"REAP\"))\n}"
+  },
+  {
+   "id": "138",
+   "texts": {
+    "en": "How many locations are funded by 'USDA-ARS' and are located in the United States?"
+   },
+   "gold_sparql": "PREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(DISTINCT ?location) AS ?count) WHERE {\n  ?region a kwg-ont:AdministrativeRegion_0 ;\n          rdfs:label \"United States\" ;\n          kwg-ont:sfContains ?location .\n  ?location a sockg:Location ;\n            sockg:fundedBy ?fundingSource .\n  ?fundingSource a sockg:FundingSource ;\n                 rdfs:label \"USDA-ARS\" .\n}"
+  },
+  {
+   "id": "140",
+   "texts": {
+    "en": "How many experimental units located at a site, which also have documented growth stage management, have tillage management that started after January 1, 1995?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT (COUNT(DISTINCT ?unit) AS ?count) WHERE {\n  ?unit a sockg:ExperimentalUnit ;\n        kwg:sfWithin ?site ;\n        sockg:unitHasTillageManagement ?tillage .\n  ?site a sockg:Site .\n  ?tillage a sockg:TillageManagement ;\n           sockg:startDate ?startDate .\n  FILTER(?startDate > \"1995-01-01\"^^xsd:date)\n  FILTER EXISTS { ?unit sockg:unitHasGrowthStageManagement ?growth }\n}"
+  },
+  {
+   "id": "144",
+   "texts": {
+    "en": "Which treatments use either partial or no residue removal, use poultry litter as a fertilizer amendment, and do not have tile drainage?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX ind: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?treatment\nWHERE {\n  ?treatment a sockg:Treatment ;\n             sockg:usesFertilizerAmendment ind:FertilizerAmendment.Poultry_litter ;\n             sockg:tileDrainage false .\n  {\n    ?treatment sockg:usesResidueRemoval ind:ResidueRemoval.PARTIAL .\n  } UNION {\n    ?treatment sockg:usesResidueRemoval ind:ResidueRemoval.NO .\n  }\n}"
+  },
+  {
+   "id": "146",
+   "texts": {
+    "en": "What growth stage management practices are applied to the experimental units located at the NFLD site?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nSELECT ?gsm WHERE {\n  <https://idir.uta.edu/sockg-ontology/individuals/Site.NFLD> kwg-ont:sfContains ?eu .\n  ?eu sockg:unitHasGrowthStageManagement ?gsm .\n}"
+  },
+  {
+   "id": "149",
+   "texts": {
+    "en": "Are there any harvest fractions that have a growth stage of 'Tasseling' and a plant fraction of 'Grain'?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nASK\nWHERE {\n  ?harvestFraction a sockg:HarvestFraction ;\n                   sockg:hasGrowthStage ?growthStage ;\n                   sockg:hasPlantFraction ?plantFraction .\n  ?growthStage rdfs:label \"Tasseling\" .\n  ?plantFraction rdfs:label \"Grain\" .\n}"
+  },
+  {
+   "id": "150",
+   "texts": {
+    "en": "What are 50 wind erosion areas that have an interval of either 'Start' or 'Stop'?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?area WHERE {\n  ?area a sockg:WindErosionArea .\n  {\n    ?area sockg:withStartStopInterval ?interval .\n    ?interval rdfs:label \"Start\" .\n  } UNION {\n    ?area sockg:withStartStopInterval ?interval .\n    ?interval rdfs:label \"Stop\" .\n  }\n} LIMIT 50"
+  },
+  {
+   "id": "151",
+   "texts": {
+    "en": "Which active ingredients are used in amendments applied via the 'Broadcast Spray' placement?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?aiLabel\nWHERE {\n  ?amendment a sockg:Amendment ;\n             sockg:withPlacement ?placement ;\n             sockg:hasPesticideActiveIngredient ?ai .\n  ?placement rdfs:label \"Broadcast Spray\" .\n  ?ai rdfs:label ?aiLabel .\n}"
+  },
+  {
+   "id": "153",
+   "texts": {
+    "en": "How many yield nutrient uptake measurements are associated with either the 'Leaves' or 'Roots' plant fraction?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT (COUNT(?uptake) AS ?count) WHERE {\n  ?uptake a sockg:YieldNutrientUptake ;\n          sockg:hasPlantFraction ?plantFraction .\n  {\n    ?plantFraction rdfs:label \"Leaves\" .\n  } UNION {\n    ?plantFraction rdfs:label \"Roots\" .\n  }\n}"
+  },
+  {
+   "id": "157",
+   "texts": {
+    "en": "Which simulation models are used for both gas nutrient loss and water quality concentration measurements?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?modelLabel WHERE {\n  ?gasLoss a sockg:GasNutrientLoss ;\n           sockg:usesModel ?model .\n  ?waterQuality a sockg:WaterQualityConcentration ;\n                sockg:usesModel ?model .\n  ?model a sockg:SimulationModel ;\n         rdfs:label ?modelLabel .\n}"
+  },
+  {
+   "id": "158",
+   "texts": {
+    "en": "What is the number of grazing management practices associated with each animal species, sorted in descending order?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?speciesLabel (COUNT(DISTINCT ?grazing) AS ?practiceCount) WHERE { ?grazing a sockg:GrazingManagement ; sockg:hasAnimalSpecies ?species . ?species a sockg:AnimalSpecies ; rdfs:label ?speciesLabel . } GROUP BY ?speciesLabel ORDER BY DESC(?practiceCount)"
+  },
+  {
+   "id": "161",
+   "texts": {
+    "en": "How many wind erosion areas are associated with a loss or deposition event?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> SELECT (COUNT(?windArea) AS ?count) WHERE { ?windArea a sockg:WindErosionArea ; sockg:hasLossesOrDeposition ?lossOrDeposition . ?lossOrDeposition a sockg:LossesOrDeposition . }"
+  },
+  {
+   "id": "163",
+   "texts": {
+    "en": "How many grazing plant measurements or wind erosion areas are recorded for each growth stage?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?stageLabel (COUNT(?entity) AS ?count)\nWHERE {\n  {\n    ?entity a sockg:GrazingPlants .\n  }\n  UNION\n  {\n    ?entity a sockg:WindErosionArea .\n  }\n  ?entity sockg:hasGrowthStage ?stage .\n  ?stage a sockg:GrowthStage ;\n         rdfs:label ?stageLabel .\n}\nGROUP BY ?stageLabel\nORDER BY DESC(?count)"
+  },
+  {
+   "id": "167",
+   "texts": {
+    "en": "What are the names of the equipment used for residue management in treatments that also incorporate growth stage management, and what are the start dates of those treatments if recorded?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?equipmentLabel ?startDate\nWHERE {\n  ?treatment a sockg:Treatment ;\n             sockg:treatmentHasGrowthStageManagement ?growthMgt ;\n             sockg:treatmentHasResidueManagement ?residueMgt .\n  ?growthMgt a sockg:GrowthStageManagement .\n  ?residueMgt a sockg:ResidueManagement ;\n              sockg:usesEquipment ?equipment .\n  ?equipment a sockg:Equipment ;\n             rdfs:label ?equipmentLabel .\n  OPTIONAL {\n    ?treatment sockg:startDate ?startDate .\n  }\n}"
+  },
+  {
+   "id": "169",
+   "texts": {
+    "en": "What are the different units used to measure the lower depth of soil physical samples that use a simulation model?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX qudt: <http://qudt.org/schema/qudt/>\nSELECT DISTINCT ?unit WHERE {\n  ?sample a sockg:SoilPhysicalSample ;\n          sockg:usesModel ?model ;\n          sockg:lowerDepth ?depth .\n  ?model a sockg:SimulationModel .\n  ?depth a qudt:QuantityValue ;\n         qudt:hasUnit ?unit .\n  ?unit a qudt:Unit .\n}"
+  },
+  {
+   "id": "172",
+   "texts": {
+    "en": "Does any biologist work at a location that contains an experimental unit?"
+   },
+   "gold_sparql": "PREFIX schema: <https://schema.org/>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nASK\nWHERE {\n  ?person a schema:Person .\n  ?person schema:hasOccupation ?occupation .\n  ?occupation rdfs:label \"Biologist\" .\n  ?person schema:workLocation ?location .\n  ?location a sockg:Location .\n  ?location kwg-ont:sfContains/kwg-ont:sfContains ?eu .\n  ?eu a sockg:ExperimentalUnit .\n}"
+  },
+  {
+   "id": "175",
+   "texts": {
+    "en": "How many residue measurements are associated with either the \"Peak Biomass\" or \"Combine Harvest\" growth stages?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(DISTINCT ?residue) AS ?count)\nWHERE {\n  ?residue a sockg:ResidueMeasurement ;\n           sockg:hasGrowthStage ?stage .\n  ?stage a sockg:GrowthStage .\n  {\n    ?stage rdfs:label \"Peak Biomass\" .\n  }\n  UNION\n  {\n    ?stage rdfs:label \"Combine Harvest\" .\n  }\n}"
+  },
+  {
+   "id": "176",
+   "texts": {
+    "en": "What are the start-stop intervals associated with wind erosion areas that use a simulation model?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT DISTINCT ?interval\nWHERE {\n  ?area a sockg:WindErosionArea ;\n        sockg:usesModel ?model ;\n        sockg:withStartStopInterval ?interval .\n}"
+  },
+  {
+   "id": "180",
+   "texts": {
+    "en": "How many water quality concentration measurements are classified as 'Leaching' and use the 'Linear Proportional' simulation model?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(?conc) AS ?count)\nWHERE {\n  ?conc a sockg:WaterQualityConcentration ;\n        sockg:hasSurfaceOrLeaching ?sol ;\n        sockg:usesModel ?model .\n  ?sol rdfs:label \"Leaching\" .\n  ?model rdfs:label \"Linear Proportional\" .\n}"
+  },
+  {
+   "id": "182",
+   "texts": {
+    "en": "What are the top 10 sites with the highest number of experimental units that have grazing management applied, and how many such units are in each?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT ?site (COUNT(DISTINCT ?unit) AS ?unitCount) WHERE {\n  ?site a sockg:Site ;\n        kwg-ont:sfContains ?unit .\n  ?unit a sockg:ExperimentalUnit ;\n        sockg:unitHasGrazingManagement ?grazing .\n  ?grazing a sockg:GrazingManagement .\n}\nGROUP BY ?site\nORDER BY DESC(?unitCount)\nLIMIT 10"
+  },
+  {
+   "id": "186",
+   "texts": {
+    "en": "What are the top 3 plant fractions with the highest number of recorded biomass energy measurements, and what are their counts?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?fractionName (COUNT(?measurement) AS ?measurementCount) WHERE {\n  ?measurement a sockg:BiomassEnergy ;\n               sockg:hasPlantFraction ?fraction .\n  ?fraction a sockg:PlantFraction ;\n            rdfs:label ?fractionName .\n}\nGROUP BY ?fractionName\nORDER BY DESC(?measurementCount)\nLIMIT 3"
+  },
+  {
+   "id": "187",
+   "texts": {
+    "en": "What planting methods are used in planting management activities for treatments at various locations?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?methodLabel WHERE {\n  ?loc a sockg:Location ;\n       sockg:hasTreatment ?treatment .\n  ?treatment a sockg:Treatment ;\n             sockg:treatmentHasPlantingManagement ?mgt .\n  ?mgt a sockg:PlantingManagement ;\n       sockg:usesPlantingMethod ?method .\n  ?method a sockg:PlantingMethod ;\n          rdfs:label ?methodLabel .\n}"
+  },
+  {
+   "id": "188",
+   "texts": {
+    "en": "What are the postal codes of sites that are spatially connected to locations funded by 'USDA-ARS'?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX spatial: <http://purl.org/spatialai/spatial/spatial-full#>\n\nSELECT ?postalCode WHERE {\n  ?fundingSource a sockg:FundingSource ;\n                 rdfs:label \"USDA-ARS\" .\n  ?location a sockg:Location ;\n            sockg:fundedBy ?fundingSource .\n  ?site a sockg:Site ;\n        spatial:connectedTo ?location ;\n        sockg:postalCode ?postalCode .\n}"
+  },
+  {
+   "id": "189",
+   "texts": {
+    "en": "Which crops have both greenhouse gas flux and soil cover measurements, and what is the timing of those soil cover measurements, if recorded?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX nalt: <https://lod.nal.usda.gov/nalt/>\nSELECT DISTINCT ?crop ?timing\nWHERE {\n  ?crop a nalt:7140 .\n  ?ghg a sockg:GHGFlux ;\n       sockg:hasCrop ?crop .\n  ?soilCover a sockg:SoilCover ;\n             sockg:hasCrop ?crop .\n  OPTIONAL {\n    ?soilCover sockg:hasTiming ?timing .\n  }\n}"
+  },
+  {
+   "id": "190",
+   "texts": {
+    "en": "What are the names of the top 3 locations with the highest number of valid weather observations (where the bad value flag is false), and what are their exact observation counts?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?locationLabel (COUNT(?obs) AS ?observationCount)\nWHERE {\n  ?obs a sockg:WeatherObservation ;\n       sockg:weatherAt ?location ;\n       sockg:badValueFlag \"0\"^^xsd:boolean .\n  ?location a sockg:Location ;\n            rdfs:label ?locationLabel .\n}\nGROUP BY ?locationLabel\nORDER BY DESC(?observationCount)\nLIMIT 3"
+  },
+  {
+   "id": "191",
+   "texts": {
+    "en": "What are the names of up to 3 locations in the United States that have recorded weather observations with at least one measurement, sorted alphabetically?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX kwg-res: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?locationLabel\nWHERE {\n    kwg-res:administrativeRegion.USA kwg-ont:sfContains ?location .\n    ?location a sockg:Location .\n    ?location rdfs:label ?locationLabel .\n    ?obs a sockg:WeatherObservation ;\n         sockg:weatherAt ?location .\n    FILTER EXISTS {\n        ?obs sockg:hasMeasurement ?measurement .\n    }\n}\nORDER BY ?locationLabel\nLIMIT 3"
+  },
+  {
+   "id": "196",
+   "texts": {
+    "en": "Which sites are located within the administrative region ND?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?site\nWHERE {\n  ?region a kwg-ont:AdministrativeRegion_1 ;\n          rdfs:label \"ND\" ;\n          kwg-ont:sfContains ?site .\n  ?site a sockg:Site .\n}"
+  },
+  {
+   "id": "198",
+   "texts": {
+    "en": "What treatments use partial residue removal, and what tillage practices are associated with them?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nSELECT ?treatment ?tillage\nWHERE {\n  ?treatment a sockg:Treatment ;\n             sockg:usesResidueRemoval <https://idir.uta.edu/sockg-ontology/individuals/ResidueRemoval.PARTIAL> ;\n             sockg:hasTillage ?tillage .\n}"
+  },
+  {
+   "id": "200",
+   "texts": {
+    "en": "What are the start and end dates for locations that contain at least one experimental unit and have at least one treatment applied?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg-ont: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT DISTINCT ?location ?startDate ?endDate\nWHERE {\n  ?location a sockg:Location ;\n            kwg-ont:sfContains ?eu .\n  ?eu a sockg:ExperimentalUnit .\n  ?location sockg:startDate ?startDate ;\n            sockg:endDate ?endDate .\n  FILTER EXISTS { \n    ?location sockg:hasTreatment ?treatment .\n    ?treatment a sockg:Treatment .\n  }\n}"
+  },
+  {
+   "id": "201",
+   "texts": {
+    "en": "What are 10 experimental units that have recorded greenhouse gas flux data, along with their planting management practices and any optional residue management practices?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nSELECT DISTINCT ?unit ?planting ?residue\nWHERE {\n  ?flux a sockg:GHGFlux ;\n        sockg:fromUnit ?unit .\n  ?unit a sockg:ExperimentalUnit ;\n        sockg:unitHasPlantingManagement ?planting .\n  ?planting a sockg:PlantingManagement .\n  OPTIONAL {\n    ?unit sockg:unitHasResidueManagement ?residue .\n    ?residue a sockg:ResidueManagement .\n  }\n}\nLIMIT 10"
+  },
+  {
+   "id": "203",
+   "texts": {
+    "en": "What are the names of the chamber placements used for greenhouse gas flux measurements?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?label WHERE {\n  ?flux a sockg:GHGFlux ;\n        sockg:hasChamberPlacement ?chamber .\n  ?chamber a sockg:ChamberPlacement ;\n           rdfs:label ?label .\n}"
+  },
+  {
+   "id": "204",
+   "texts": {
+    "en": "How many treatments that started after January 1, 1990 include both a tillage management plan and a growth stage management plan?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nSELECT (COUNT(DISTINCT ?treatment) AS ?count) WHERE {\n  ?treatment a sockg:Treatment ;\n             sockg:startDate ?startDate ;\n             sockg:treatmentHasTillageManagement ?tillageMgt ;\n             sockg:treatmentHasGrowthStageManagement ?growthMgt .\n  FILTER(?startDate > \"1990-01-01\"^^xsd:date)\n}"
+  },
+  {
+   "id": "209",
+   "texts": {
+    "en": "Are there any growth stages that are associated with both a harvest fraction and a nutrient efficiency measurement?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nASK WHERE {\n  ?gs a sockg:GrowthStage .\n  ?hf a sockg:HarvestFraction ;\n      sockg:hasGrowthStage ?gs .\n  ?ne a sockg:NutrientEfficiency ;\n      sockg:hasGrowthStage ?gs .\n}"
+  },
+  {
+   "id": "212",
+   "texts": {
+    "en": "How many soil covers have both a specified timing and a crop?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX nalt: <https://lod.nal.usda.gov/nalt/>\n\nSELECT (COUNT(DISTINCT ?soilCover) AS ?count) WHERE {\n  ?soilCover a sockg:SoilCover ;\n             sockg:hasTiming ?timing ;\n             sockg:hasCrop ?crop .\n  ?timing a sockg:Timing .\n  ?crop a nalt:7140 .\n}"
+  },
+  {
+   "id": "215",
+   "texts": {
+    "en": "How many wind erosion area measurements have a start-stop interval of 'Stop'?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT (COUNT(?wea) AS ?count) WHERE {\n  ?wea a sockg:WindErosionArea ;\n       sockg:withStartStopInterval ?interval .\n  ?interval a sockg:StartStopInterval ;\n            rdfs:label \"Stop\" .\n}"
+  },
+  {
+   "id": "217",
+   "texts": {
+    "en": "How many wind erosion areas use the 'Mass Balance 2' simulation model?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(DISTINCT ?wea) AS ?count) WHERE {\n  ?wea a sockg:WindErosionArea ;\n       sockg:usesModel ?model .\n  ?model a sockg:SimulationModel ;\n         rdfs:label ?modelLabel .\n  FILTER(STR(?modelLabel) = \"Mass Balance 2\")\n}"
+  },
+  {
+   "id": "218",
+   "texts": {
+    "en": "What are the names of the growth stages associated with either nutrient efficiency measurements or growth stage management?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT DISTINCT ?label WHERE {\n  {\n    ?ne a sockg:NutrientEfficiency ;\n        sockg:hasGrowthStage ?gs .\n  } UNION {\n    ?gsm a sockg:GrowthStageManagement ;\n         sockg:hasGrowthStage ?gs .\n  }\n  ?gs a sockg:GrowthStage ;\n      rdfs:label ?label .\n}"
+  },
+  {
+   "id": "219",
+   "texts": {
+    "en": "Which residue measurements have an associated growth stage, and what are those stages for up to 100 measurements?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?residueMeasurement ?growthStageLabel\nWHERE {\n  ?residueMeasurement a sockg:ResidueMeasurement ;\n                      sockg:hasGrowthStage ?growthStage .\n  ?growthStage rdfs:label ?growthStageLabel .\n}\nLIMIT 100"
+  },
+  {
+   "id": "222",
+   "texts": {
+    "en": "Which 5 first-level administrative regions have the highest number of distinct locations with recorded weather observations?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> PREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/> SELECT ?region (COUNT(DISTINCT ?loc) AS ?locationCount) WHERE { ?region a kwg:AdministrativeRegion_1 . ?loc a sockg:Location ; kwg:sfWithin ?region . ?obs a sockg:WeatherObservation ; sockg:weatherAt ?loc . } GROUP BY ?region ORDER BY DESC(?locationCount) LIMIT 5"
+  },
+  {
+   "id": "224",
+   "texts": {
+    "en": "How many measurements in weather observations have interpolated values?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX qudt: <http://qudt.org/schema/qudt/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT (COUNT(DISTINCT ?meas) AS ?count)\nWHERE {\n  ?obs a sockg:WeatherObservation ;\n       sockg:hasMeasurement ?meas .\n  ?meas a sockg:Measurement ;\n        qudt:quantityValue ?qv .\n  ?qv a qudt:QuantityValue ;\n      sockg:isInterpolated \"1\"^^xsd:boolean .\n}"
+  },
+  {
+   "id": "225",
+   "texts": {
+    "en": "What are the names of the top 5 plant fractions with the highest number of biomass carbohydrate measurements, and what are their exact counts?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT ?label (COUNT(?carb) AS ?carbCount) WHERE { ?carb a sockg:BiomassCarbohydrate ; sockg:hasPlantFraction ?fraction . ?fraction a sockg:PlantFraction ; rdfs:label ?label . } GROUP BY ?label ORDER BY DESC(?carbCount) LIMIT 5"
+  },
+  {
+   "id": "227",
+   "texts": {
+    "en": "How many residue measurements were taken during either the \"Pre-plant\" or \"Emergence\" growth stages?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> SELECT (COUNT(?rm) AS ?count) WHERE { ?rm a sockg:ResidueMeasurement ; sockg:hasGrowthStage ?stage . ?stage a sockg:GrowthStage . { ?stage rdfs:label \"Pre-plant\" . } UNION { ?stage rdfs:label \"Emergence\" . } }"
+  },
+  {
+   "id": "229",
+   "texts": {
+    "en": "Which experimental units have management amendments that include pesticide active ingredients, and how many distinct active ingredients are associated with each unit?"
+   },
+   "gold_sparql": "PREFIX iusi177: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX ius2: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w102105: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT ?unit (COUNT(DISTINCT ?ai) AS ?activeIngredientCount)\nWHERE {\n  ?unit ius2:unitHasAmendment ?amendment .\n  ?amendment ius2:hasPesticideActiveIngredient ?ai .\n}\nGROUP BY ?unit\nORDER BY DESC(?activeIngredientCount)\nLIMIT 100"
+  },
+  {
+   "id": "230",
+   "texts": {
+    "en": "List up to 100 GHG flux measurements associated with the GHG flux parameter, along with their quantity value nodes and units (if available)."
+   },
+   "gold_sparql": "PREFIX iusi177: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX ius2: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w102105: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX qsq142: <http://qudt.org/schema/qudt/>\n\nSELECT ?measurement ?value ?unit\nWHERE {\n  ?measurement w102105:type ius2:Measurement .\n  ?measurement ius2:of iusi177:Parameter.MeasGHGFlux.16 .\n  ?measurement qsq142:quantityValue ?value .\n  OPTIONAL { ?value qsq142:hasUnit ?unit . }\n}\nLIMIT 100"
+  },
+  {
+   "id": "231",
+   "texts": {
+    "en": "Which treatments include amendments that have at least one recorded measurement, and how many amendment measurements are associated with each treatment?"
+   },
+   "gold_sparql": "PREFIX psss166: <http://purl.org/spatialai/spatial/spatial-full#>\nPREFIX iusi178: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX sgul182: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX ius3: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w20o83: <http://www.w3.org/2002/07/owl#>\nPREFIX w20r188: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sgulr166: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\nPREFIX w102106: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX oog107: <http://www.opengis.net/ont/geosparql#>\nPREFIX pdt152: <http://purl.org/dc/terms/>\n\nSELECT ?t (COUNT(DISTINCT ?meas) AS ?numAmendmentMeasurements)\nWHERE {\n  ?t w102106:type ius3:Treatment .\n  ?t ius3:treatmentHasAmendment ?am .\n  ?am w102106:type ius3:Amendment .\n  ?am ius3:hasMeasurement ?meas .\n  ?meas w102106:type ius3:Measurement .\n}\nGROUP BY ?t\nORDER BY DESC(?numAmendmentMeasurements)\nLIMIT 100"
+  },
+  {
+   "id": "232",
+   "texts": {
+    "en": "How many measurement records explicitly specify both the crop being measured and the chamber placement used?"
+   },
+   "gold_sparql": "PREFIX iusi179: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX sgul183: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX sgulr167: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\nPREFIX ius4: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w102107: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX oog108: <http://www.opengis.net/ont/geosparql#>\nPREFIX qsq143: <http://qudt.org/schema/qudt/>\nPREFIX dbg105: <https://datacommons.org/browser/geoId/>\nPREFIX w20r189: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX psss167: <http://purl.org/spatialai/spatial/spatial-full#>\nPREFIX w20o84: <http://www.w3.org/2002/07/owl#>\nPREFIX pdt153: <http://purl.org/dc/terms/>\n\nSELECT (COUNT(DISTINCT ?m) AS ?count)\nWHERE {\n  ?m w102107:type ius4:MeasurableEntity .\n  ?m ius4:hasCrop ?crop .\n  ?m ius4:hasChamberPlacement ?cp .\n}\nLIMIT 1"
+  },
+  {
+   "id": "237",
+   "texts": {
+    "en": "How many experimental units are also modeled as GeoSPARQL Features?"
+   },
+   "gold_sparql": "PREFIX iusi182: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX ius7: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w102110: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX w20o87: <http://www.w3.org/2002/07/owl#>\nPREFIX qsq145: <http://qudt.org/schema/qudt/>\nPREFIX oog111: <http://www.opengis.net/ont/geosparql#>\nPREFIX w20r192: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT (COUNT(DISTINCT ?unit) AS ?numExperimentalUnits)\nWHERE {\n  ?unit w102110:type ius7:ExperimentalUnit .\n  ?unit w102110:type oog111:Feature .\n}\nLIMIT 1"
+  },
+  {
+   "id": "243",
+   "texts": {
+    "en": "Among GHG flux measurements, how many are associated with treatments using each tillage practice?"
+   },
+   "gold_sparql": "PREFIX iusi186: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX ius11: <https://idir.uta.edu/sockg-ontology#>\nPREFIX w102114: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX oog115: <http://www.opengis.net/ont/geosparql#>\nPREFIX sgulr170: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\nPREFIX lnun8: <https://lod.nal.usda.gov/nalt/>\nPREFIX sgul189: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX qsq149: <http://qudt.org/schema/qudt/>\nPREFIX w20r196: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX psss172: <http://purl.org/spatialai/spatial/spatial-full#>\nPREFIX w20o91: <http://www.w3.org/2002/07/owl#>\nPREFIX pdt157: <http://purl.org/dc/terms/>\n\nSELECT ?tillage (COUNT(DISTINCT ?ghg) AS ?nMeasurements)\nWHERE {\n  ?ghg w102114:type ius11:GHGFlux .\n  ?ghg ius11:usesTreatment ?treatment .\n  ?treatment ius11:hasTillage ?tillage .\n}\nGROUP BY ?tillage\nORDER BY DESC(?nMeasurements)\nLIMIT 100"
+  },
+  {
+   "id": "v2_2",
+   "texts": {
+    "en": "Which amendments associated with treatments managed at the high grazing rate began on June 25 or June 26, 1996, and on which date did each begin?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?amendment ?startDate\nWHERE {\n  ?treatment a iueso:Treatment ;\n             iueso:hasGrazingRate iuesoi:GrazingRate.HIGH ;\n             iueso:treatmentHasAmendment ?amendment .\n  ?amendment a iueso:Amendment ;\n             iueso:startDate ?startDate .\n  FILTER (\n    ?startDate >= \"1996-06-25\"^^xsd:date &&\n    ?startDate <= \"1996-06-26\"^^xsd:date\n  )\n}\nORDER BY ?startDate ?amendment"
+  },
+  {
+   "id": "v2_5",
+   "texts": {
+    "en": "Which planting start dates after May 15, 2009, were recorded for the MTSIFERE_CSW-G treatment under no-till management and a medium grazing rate?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?startDate\nWHERE {\n  iuesoi:Treatment.MTSIFERE_CSW-G\n      iueso:hasTillage iuesoi:Tillage.NO_TILL ;\n      iueso:hasGrazingRate iuesoi:GrazingRate.MEDIUM ;\n      iueso:treatmentHasPlantingManagement ?plantingManagement .\n  ?plantingManagement iueso:startDate ?startDate .\n  FILTER(?startDate > \"2009-05-15\"^^xsd:date)\n}\nORDER BY ?startDate"
+  },
+  {
+   "id": "v2_6",
+   "texts": {
+    "en": "Which plant fraction with biomass-carbohydrate measurements has the greatest number of distinct nutrient-efficiency measurements, and what is that number?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?plantFraction\n       (COUNT(DISTINCT ?nutrientEfficiency) AS ?nutrientEfficiencyCount)\nWHERE {\n  ?plantFraction a iueso:PlantFraction .\n  ?nutrientEfficiency a iueso:NutrientEfficiency ;\n                      iueso:hasPlantFraction ?plantFraction .\n  ?biomassCarbohydrate a iueso:BiomassCarbohydrate ;\n                       iueso:hasPlantFraction ?plantFraction .\n}\nGROUP BY ?plantFraction\nORDER BY DESC(?nutrientEfficiencyCount)\nLIMIT 1"
+  },
+  {
+   "id": "v2_7",
+   "texts": {
+    "en": "Which treatments at GAJPCSR1 combined no-till management with either a high or low grazing rate and were non-irrigated, non-organic, and not tile-drained?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?treatment\nWHERE {\n  iuesoi:Location.GAJPCSR1 iueso:hasTreatment ?treatment .\n  ?treatment iueso:hasTillage iuesoi:Tillage.NO_TILL ;\n             iueso:irrigation false ;\n             iueso:organicManagement false ;\n             iueso:tileDrainage false .\n\n  {\n    ?treatment iueso:hasGrazingRate iuesoi:GrazingRate.HIGH .\n  }\n  UNION\n  {\n    ?treatment iueso:hasGrazingRate iuesoi:GrazingRate.LOW .\n  }\n}\nORDER BY ?treatment"
+  },
+  {
+   "id": "v2_12",
+   "texts": {
+    "en": "Which locations in the United States have at least one weather observation not flagged as bad on each of the 365 calendar dates in 2009, and what are the recorded end date and geometry in WKT format for each location?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX geo: <http://www.opengis.net/ont/geosparql#>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX kwgr: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\n\nSELECT DISTINCT ?location ?endDate ?wkt\nWHERE {\n  {\n    SELECT ?location (COUNT(DISTINCT ?observationDate) AS ?validDateCount)\n    WHERE {\n      ?observation rdf:type iueso:WeatherObservation ;\n                   iueso:weatherAt ?location ;\n                   dcterms:date ?observationDate ;\n                   iueso:badValueFlag false .\n      FILTER(?observationDate >= \"2009-01-01\"^^xsd:date &&\n             ?observationDate < \"2010-01-01\"^^xsd:date)\n    }\n    GROUP BY ?location\n    HAVING(COUNT(DISTINCT ?observationDate) = 365)\n  }\n  ?location rdf:type iueso:Location ;\n            kwg:sfWithin kwgr:administrativeRegion.USA ;\n            iueso:endDate ?endDate ;\n            geo:hasGeometry ?geometry .\n  ?geometry rdf:type geo:Geometry ;\n            geo:asWKT ?wkt .\n}\nORDER BY ?location"
+  },
+  {
+   "id": "v2_14",
+   "texts": {
+    "en": "Which plant fractions have both nutrient-efficiency and biomass-energy measurements, and how many distinct measurements of each kind concern each fraction?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?plantFraction ?nutrientEfficiencyCount ?biomassEnergyCount\nWHERE {\n  ?plantFraction rdf:type iueso:PlantFraction .\n\n  {\n    SELECT ?plantFraction\n           (COUNT(DISTINCT ?nutrientEfficiencyMeasurement) AS ?nutrientEfficiencyCount)\n    WHERE {\n      ?nutrientEfficiencyMeasurement rdf:type iueso:NutrientEfficiency ;\n                                     iueso:hasPlantFraction ?plantFraction .\n    }\n    GROUP BY ?plantFraction\n  }\n\n  {\n    SELECT ?plantFraction\n           (COUNT(DISTINCT ?biomassEnergyMeasurement) AS ?biomassEnergyCount)\n    WHERE {\n      ?biomassEnergyMeasurement rdf:type iueso:BiomassEnergy ;\n                                iueso:hasPlantFraction ?plantFraction .\n    }\n    GROUP BY ?plantFraction\n  }\n}\nORDER BY ?plantFraction"
+  },
+  {
+   "id": "v2_17",
+   "texts": {
+    "en": "For amendments that began in 2013 and used lateral-move sprinkler irrigation, which placement methods were used, and how many amendments used each method?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT ?placement (COUNT(DISTINCT ?amendment) AS ?amendmentCount)\nWHERE {\n  ?amendment a iueso:Amendment ;\n             iueso:usesIrrigation iuesoi:Irrigation.1 ;\n             iueso:withPlacement ?placement ;\n             iueso:startDate ?startDate .\n  ?placement a iueso:AmendmentPlacement .\n  FILTER(YEAR(?startDate) = 2013)\n}\nGROUP BY ?placement\nORDER BY DESC(?amendmentCount) ?placement"
+  },
+  {
+   "id": "v2_23",
+   "texts": {
+    "en": "Which combination of amendment type and pesticide placement occurs in the greatest number of amendment applications with recorded start dates, and what are the earliest and latest of those dates?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?amendmentType ?pesticidePlacement\n       (COUNT(DISTINCT ?amendment) AS ?applicationCount)\n       (MIN(?startDate) AS ?earliestStartDate)\n       (MAX(?startDate) AS ?latestStartDate)\nWHERE {\n  ?amendment a iueso:Amendment ;\n             iueso:hasAmendmentType ?amendmentType ;\n             iueso:withPesticidePlacement ?pesticidePlacement ;\n             iueso:startDate ?startDate .\n}\nGROUP BY ?amendmentType ?pesticidePlacement\nORDER BY DESC(?applicationCount) ?amendmentType ?pesticidePlacement\nLIMIT 1"
+  },
+  {
+   "id": "v2_25",
+   "texts": {
+    "en": "What types of amendments containing atrazine (CAS number 1912-24-9) began on May 6, 2005?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX wocvc: <http://w3id.org/coso/v1/contaminoso#>\n\nSELECT DISTINCT ?amendmentType\nWHERE {\n  ?amendment a iueso:Amendment ;\n             iueso:hasAmendmentType ?amendmentType ;\n             iueso:hasPesticideActiveIngredient iuesoi:ActiveIngredient.10 ;\n             iueso:startDate ?startDate .\n  iuesoi:ActiveIngredient.10 wocvc:casNumber \"1912-24-9\" .\n  FILTER(STR(?startDate) = \"2005-05-06\")\n}\nORDER BY ?amendmentType"
+  },
+  {
+   "id": "v2_27",
+   "texts": {
+    "en": "Which treatment with a medium grazing rate had the greatest number of associated residue-management records that began on September 15, 2009?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT ?treatment (COUNT(DISTINCT ?residueManagement) AS ?recordCount)\nWHERE {\n  ?treatment\n      rdf:type iueso:Treatment ;\n      iueso:hasGrazingRate iuesoi:GrazingRate.MEDIUM ;\n      iueso:treatmentHasResidueManagement ?residueManagement .\n  ?residueManagement\n      rdf:type iueso:ResidueManagement ;\n      iueso:startDate \"2009-09-15\"^^xsd:date .\n}\nGROUP BY ?treatment\nORDER BY DESC(?recordCount)\nLIMIT 1"
+  },
+  {
+   "id": "v2_28",
+   "texts": {
+    "en": "At which growth stages are both gas nutrient loss measurements and measurements of grazing plants recorded, and how many distinct measurements of each type are associated with each stage?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?growthStage ?gasMeasurementCount ?grazingPlantMeasurementCount\nWHERE {\n  ?growthStage rdf:type iueso:GrowthStage .\n\n  {\n    SELECT ?growthStage (COUNT(DISTINCT ?gasMeasurement) AS ?gasMeasurementCount)\n    WHERE {\n      ?gasMeasurement rdf:type iueso:GasNutrientLoss ;\n                      iueso:hasGrowthStage ?growthStage .\n    }\n    GROUP BY ?growthStage\n  }\n\n  {\n    SELECT ?growthStage (COUNT(DISTINCT ?grazingPlantMeasurement) AS ?grazingPlantMeasurementCount)\n    WHERE {\n      ?grazingPlantMeasurement rdf:type iueso:GrazingPlants ;\n                               iueso:hasGrowthStage ?growthStage .\n    }\n    GROUP BY ?growthStage\n  }\n}\nORDER BY ?growthStage"
+  },
+  {
+   "id": "v2_32",
+   "texts": {
+    "en": "At which growth stages were harvest fractions measured for grain and for at least one other plant fraction?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?growthStage\nWHERE {\n  ?measurement rdf:type iueso:HarvestFraction ;\n               iueso:hasPlantFraction iuesoi:PlantFraction.16 ;\n               iueso:hasGrowthStage ?growthStage .\n  ?growthStage rdf:type iueso:GrowthStage .\n\n  FILTER EXISTS {\n    ?otherMeasurement rdf:type iueso:HarvestFraction ;\n                      iueso:hasPlantFraction ?otherPlantFraction ;\n                      iueso:hasGrowthStage ?growthStage .\n    ?otherPlantFraction rdf:type iueso:PlantFraction .\n    FILTER (?otherPlantFraction != iuesoi:PlantFraction.16)\n  }\n}"
+  },
+  {
+   "id": "v2_35",
+   "texts": {
+    "en": "Which soil biological samples have an upper depth of exactly 120 centimeters or an upper depth equal to the maximum recorded among all soil biological samples with measurements in centimeters?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX qosq: <http://qudt.org/schema/qudt/>\nPREFIX qovu: <http://qudt.org/vocab/unit/>\n\nSELECT DISTINCT ?sample\nWHERE {\n  ?sample a iueso:SoilBiologicalSample ;\n          iueso:upperDepth ?upperDepth .\n  ?upperDepth qosq:hasUnit qovu:CentiM .\n\n  {\n    ?upperDepth qosq:numericValue ?depth .\n    FILTER(?depth = 120.0)\n  }\n  UNION\n  {\n    ?upperDepth qosq:numericValue ?depth .\n    {\n      SELECT (MAX(?candidateDepth) AS ?maximumDepthCm)\n      WHERE {\n        ?candidateSample a iueso:SoilBiologicalSample ;\n                         iueso:upperDepth ?candidateUpperDepth .\n        ?candidateUpperDepth qosq:numericValue ?candidateDepth ;\n                             qosq:hasUnit qovu:CentiM .\n      }\n    }\n    FILTER(?depth = ?maximumDepthCm)\n  }\n}\nORDER BY ?sample"
+  },
+  {
+   "id": "v2_38",
+   "texts": {
+    "en": "For each growth stage and simulation model, how many distinct gas nutrient-loss measurements use that model, and how many gas nutrient-loss measurements are recorded at that growth stage in total?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?growthStage ?simulationModel ?modelMeasurementCount ?stageMeasurementCount\nWHERE {\n  {\n    SELECT ?growthStage\n           (COUNT(DISTINCT ?stageMeasurement) AS ?stageMeasurementCount)\n    WHERE {\n      ?stageMeasurement rdf:type iueso:GasNutrientLoss ;\n                        iueso:hasGrowthStage ?growthStage .\n      ?growthStage rdf:type iueso:GrowthStage .\n    }\n    GROUP BY ?growthStage\n  }\n  {\n    SELECT ?growthStage ?simulationModel\n           (COUNT(DISTINCT ?modelMeasurement) AS ?modelMeasurementCount)\n    WHERE {\n      ?modelMeasurement rdf:type iueso:GasNutrientLoss ;\n                        iueso:hasGrowthStage ?growthStage ;\n                        iueso:usesModel ?simulationModel .\n      ?growthStage rdf:type iueso:GrowthStage .\n      ?simulationModel rdf:type iueso:SimulationModel .\n    }\n    GROUP BY ?growthStage ?simulationModel\n  }\n}\nORDER BY ?growthStage ?simulationModel"
+  },
+  {
+   "id": "v2_44",
+   "texts": {
+    "en": "Which non-irrigated treatments in the GRACEnet.1 project scenario use neither organic management nor tile drainage, and which of their residue-management activities started on October 14, 2009?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?treatment ?residueManagement ?startDate\nWHERE {\n  ?treatment a iueso:Treatment ;\n             iueso:hasProjectScenario iuesoi:ProjectScenario.GRACEnet.1 ;\n             iueso:irrigation \"false\"^^xsd:boolean ;\n             iueso:organicManagement \"false\"^^xsd:boolean ;\n             iueso:tileDrainage \"false\"^^xsd:boolean ;\n             iueso:treatmentHasResidueManagement ?residueManagement .\n  ?residueManagement a iueso:ResidueManagement ;\n                     iueso:startDate ?startDate .\n  FILTER(?startDate = \"2009-10-14\"^^xsd:date)\n}\nORDER BY ?treatment ?residueManagement"
+  },
+  {
+   "id": "v2_50",
+   "texts": {
+    "en": "How many distinct level-13 S2 cells and first-level administrative regions are within the United States, with a separate total for each category?"
+   },
+   "gold_sparql": "PREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX skguelr: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\n\nSELECT ?unitType (COUNT(DISTINCT ?unit) AS ?unitCount)\nWHERE {\n  {\n    ?unit a skguelo:S2Cell_Level13 ;\n          skguelo:sfWithin skguelr:administrativeRegion.USA .\n    BIND(skguelo:S2Cell_Level13 AS ?unitType)\n  }\n  UNION\n  {\n    ?unit a skguelo:AdministrativeRegion_1 ;\n          skguelo:sfWithin skguelr:administrativeRegion.USA .\n    BIND(skguelo:AdministrativeRegion_1 AS ?unitType)\n  }\n}\nGROUP BY ?unitType"
+  },
+  {
+   "id": "v2_53",
+   "texts": {
+    "en": "Which organically managed treatments use neither irrigation nor tile drainage and are associated with at least one grazing-plant measurement and at least one harvest-fraction measurement, and for each treatment, what project does it belong to and what amendments and amendment start dates are associated with it?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT DISTINCT ?project ?treatment ?amendment ?amendmentStartDate\nWHERE {\n  ?project rdf:type iueso:Project .\n  ?treatment rdf:type iueso:Treatment ;\n             iueso:fromProject ?project ;\n             iueso:organicManagement true ;\n             iueso:irrigation false ;\n             iueso:tileDrainage false ;\n             iueso:treatmentHasAmendment ?amendment .\n  ?amendment rdf:type iueso:Amendment ;\n             iueso:startDate ?amendmentStartDate .\n\n  FILTER EXISTS {\n    ?grazingMeasurement rdf:type iueso:GrazingPlants ;\n                        iueso:usesTreatment ?treatment .\n  }\n  FILTER EXISTS {\n    ?harvestMeasurement rdf:type iueso:HarvestFraction ;\n                        iueso:usesTreatment ?treatment .\n  }\n}\nORDER BY ?project ?treatment ?amendmentStartDate"
+  },
+  {
+   "id": "v2_47",
+   "texts": {
+    "en": "Which plant-fraction and growth-stage combinations have more biomass mineral measurements than the average across all observed combinations, and what are their measurement counts and the overall average? List them in descending order of measurement count, breaking ties by plant fraction and then growth stage in ascending order."
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?plantFraction ?growthStage ?measurementCount ?averageMeasurementCount\nWHERE {\n  {\n    SELECT ?plantFraction ?growthStage\n           (COUNT(DISTINCT ?measurement) AS ?measurementCount)\n    WHERE {\n      ?measurement rdf:type iueso:BiomassMineral ;\n                   iueso:hasPlantFraction ?plantFraction ;\n                   iueso:hasGrowthStage ?growthStage .\n      ?plantFraction rdf:type iueso:PlantFraction .\n      ?growthStage rdf:type iueso:GrowthStage .\n    }\n    GROUP BY ?plantFraction ?growthStage\n  }\n  {\n    SELECT (AVG(?combinationCount) AS ?averageMeasurementCount)\n    WHERE {\n      {\n        SELECT ?averagePlantFraction ?averageGrowthStage\n               (COUNT(DISTINCT ?averageMeasurement) AS ?combinationCount)\n        WHERE {\n          ?averageMeasurement rdf:type iueso:BiomassMineral ;\n                              iueso:hasPlantFraction ?averagePlantFraction ;\n                              iueso:hasGrowthStage ?averageGrowthStage .\n          ?averagePlantFraction rdf:type iueso:PlantFraction .\n          ?averageGrowthStage rdf:type iueso:GrowthStage .\n        }\n        GROUP BY ?averagePlantFraction ?averageGrowthStage\n      }\n    }\n  }\n  FILTER(?measurementCount > ?averageMeasurementCount)\n}\nORDER BY DESC(?measurementCount) ?plantFraction ?growthStage"
+  },
+  {
+   "id": "v2_61",
+   "texts": {
+    "en": "Which sites spatially connected to the CONUNRBS research location are in Colorado, what is each site's postal code, and which administrative regions either contain them at the state level or are spatially connected to them at the county level?"
+   },
+   "gold_sparql": "PREFIX so: <https://schema.org/>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX posssf: <http://purl.org/spatialai/spatial/spatial-full#>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX skguelr: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\n\nSELECT DISTINCT ?site ?postalCode ?administrativeRegion\nWHERE {\n  iuesoi:Location.CONUNRBS a iueso:Location ;\n      posssf:connectedTo ?site .\n  ?site a iueso:Site ;\n      skguelo:sfWithin skguelr:administrativeRegion.USA.08 ;\n      so:postalCode ?postalCode .\n  {\n    ?site skguelo:sfWithin ?administrativeRegion .\n    ?administrativeRegion a skguelo:AdministrativeRegion_1 .\n  }\n  UNION\n  {\n    ?site posssf:connectedTo ?administrativeRegion .\n    ?administrativeRegion a skguelo:AdministrativeRegion_2 .\n  }\n}\nORDER BY ?site ?administrativeRegion"
+  },
+  {
+   "id": "v2_66",
+   "texts": {
+    "en": "Which treatments in the GRACENET project used neither irrigation nor organic management and had no tile drainage, and which residue-management records did each treatment have and when did each record start?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?treatment ?residueManagement ?startDate\nWHERE {\n  iuesoi:Project.GRACENET a iueso:Project .\n  ?treatment a iueso:Treatment ;\n             iueso:fromProject iuesoi:Project.GRACENET ;\n             iueso:irrigation ?irrigation ;\n             iueso:organicManagement ?organicManagement ;\n             iueso:tileDrainage ?tileDrainage ;\n             iueso:treatmentHasResidueManagement ?residueManagement .\n  ?residueManagement a iueso:ResidueManagement ;\n                     iueso:startDate ?startDate .\n  FILTER(\n    ?irrigation = false &&\n    ?organicManagement = false &&\n    ?tileDrainage = false\n  )\n}\nORDER BY ?treatment ?startDate ?residueManagement"
+  },
+  {
+   "id": "v2_68",
+   "texts": {
+    "en": "Which experimental units are located within the location designated MNMOABP, and what is each unit's web address, if available?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT DISTINCT ?experimentalUnit ?unitUrl\nWHERE {\n  iuesoi:Location.MNMOABP a iueso:Location ;\n      skguelo:sfContains ?experimentalUnit .\n  ?experimentalUnit a iueso:ExperimentalUnit .\n  OPTIONAL {\n    ?experimentalUnit iueso:unitUrl ?unitUrl .\n  }\n}\nORDER BY ?experimentalUnit"
+  },
+  {
+   "id": "v2_72",
+   "texts": {
+    "en": "Which organically managed treatments were used in grain harvest-fraction measurements, and were irrigation and tile drainage enabled for each?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?treatment ?irrigation ?tileDrainage\nWHERE {\n  ?harvestFraction rdf:type iueso:HarvestFraction ;\n                   iueso:hasPlantFraction iuesoi:PlantFraction.16 ;\n                   iueso:usesTreatment ?treatment .\n  ?treatment rdf:type iueso:Treatment ;\n             iueso:irrigation ?irrigation ;\n             iueso:organicManagement ?organicManagement ;\n             iueso:tileDrainage ?tileDrainage .\n  FILTER(?organicManagement = true)\n}\nORDER BY ?treatment"
+  },
+  {
+   "id": "v2_81",
+   "texts": {
+    "en": "How many non-irrigated treatments that are not organically managed and do not use tile drainage have at least one amendment that began after one of the treatment's grazing periods ended?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT (COUNT(DISTINCT ?treatment) AS ?treatmentCount)\nWHERE {\n  ?treatment a iueso:Treatment ;\n             iueso:treatmentHasGrazingManagement ?grazingManagement ;\n             iueso:treatmentHasAmendment ?amendment ;\n             iueso:irrigation false ;\n             iueso:organicManagement false ;\n             iueso:tileDrainage false .\n  ?grazingManagement a iueso:GrazingManagement ;\n                     iueso:endDate ?grazingEnd .\n  ?amendment a iueso:Amendment ;\n             iueso:startDate ?amendmentStart .\n\n  FILTER (xsd:date(?amendmentStart) > xsd:date(?grazingEnd))\n}"
+  },
+  {
+   "id": "v2_84",
+   "texts": {
+    "en": "Among treatments assigned a crop rotation, which 10 have the highest counts of distinct associated tillage management practices, and what is the count for each treatment?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?treatment (COUNT(DISTINCT ?tillageManagement) AS ?tillageManagementCount)\nWHERE {\n  ?treatment rdf:type iueso:Treatment ;\n             iueso:hasRotation ?rotation .\n  ?rotation rdf:type iueso:Rotation .\n  OPTIONAL {\n    ?treatment iueso:treatmentHasTillageManagement ?tillageManagement .\n    ?tillageManagement rdf:type iueso:TillageManagement .\n  }\n}\nGROUP BY ?treatment\nORDER BY DESC(?tillageManagementCount)\nLIMIT 10"
+  },
+  {
+   "id": "v2_88",
+   "texts": {
+    "en": "Which two crop rotations are used by the largest numbers of irrigated, non-organically managed treatments without tile drainage in GRACEnet project scenario 1, and how many such treatments use each rotation?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT ?rotation (COUNT(DISTINCT ?treatment) AS ?treatmentCount)\nWHERE {\n  ?treatment a iueso:Treatment ;\n             iueso:hasRotation ?rotation ;\n             iueso:hasProjectScenario iuesoi:ProjectScenario.GRACEnet.1 ;\n             iueso:irrigation ?irrigation ;\n             iueso:organicManagement ?organicManagement ;\n             iueso:tileDrainage ?tileDrainage .\n  ?rotation a iueso:Rotation .\n  FILTER(\n    ?irrigation = true &&\n    ?organicManagement = false &&\n    ?tileDrainage = false\n  )\n}\nGROUP BY ?rotation\nORDER BY DESC(?treatmentCount) ?rotation\nLIMIT 2"
+  },
+  {
+   "id": "v2_91",
+   "texts": {
+    "en": "Among irrigated, non-organic treatments with no residue removal that were used in both nutrient-efficiency and greenhouse-gas-flux measurements, which three were used in the greatest number of distinct nutrient-efficiency measurements, and how many such measurements used each treatment?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT ?treatment (COUNT(DISTINCT ?nutrientEfficiency) AS ?nutrientEfficiencyCount)\nWHERE {\n  ?nutrientEfficiency rdf:type iueso:NutrientEfficiency ;\n                      iueso:usesTreatment ?treatment .\n  ?ghgFlux rdf:type iueso:GHGFlux ;\n           iueso:usesTreatment ?treatment .\n  ?treatment rdf:type iueso:Treatment ;\n             iueso:irrigation true ;\n             iueso:organicManagement false ;\n             iueso:usesResidueRemoval iuesoi:ResidueRemoval.NO .\n  iuesoi:ResidueRemoval.NO rdf:type iueso:ResidueRemoval .\n}\nGROUP BY ?treatment\nORDER BY DESC(?nutrientEfficiencyCount)\nLIMIT 3"
+  },
+  {
+   "id": "v2_93",
+   "texts": {
+    "en": "Which treatments that were irrigated, organically managed, or both had amendments containing 2,4-D (CAS No. 94-75-7), and when did those amendments begin?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX wocvc: <http://w3id.org/coso/v1/contaminoso#>\n\nSELECT DISTINCT ?treatment ?startDate\nWHERE {\n  ?treatment rdf:type iueso:Treatment ;\n             iueso:treatmentHasAmendment ?amendment .\n  {\n    ?treatment iueso:irrigation true .\n  }\n  UNION\n  {\n    ?treatment iueso:organicManagement true .\n  }\n  ?amendment rdf:type iueso:Amendment ;\n             iueso:startDate ?startDate ;\n             iueso:hasPesticideActiveIngredient iuesoi:ActiveIngredient.1 .\n  iuesoi:ActiveIngredient.1 rdf:type iueso:ActiveIngredient ;\n                            wocvc:casNumber \"94-75-7\" .\n}\nORDER BY ?startDate ?treatment"
+  },
+  {
+   "id": "v2_99",
+   "texts": {
+    "en": "How many distinct plant fractions have biomass energy measurements but no biomass mineral measurements?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT (COUNT(?plantFraction) AS ?plantFractionCount)\nWHERE {\n  {\n    SELECT DISTINCT ?plantFraction\n    WHERE {\n      ?plantFraction rdf:type iueso:PlantFraction .\n      ?energyMeasurement rdf:type iueso:BiomassEnergy ;\n                         iueso:hasPlantFraction ?plantFraction .\n      FILTER NOT EXISTS {\n        ?mineralMeasurement rdf:type iueso:BiomassMineral ;\n                            iueso:hasPlantFraction ?plantFraction .\n      }\n    }\n  }\n}"
+  },
+  {
+   "id": "v2_101",
+   "texts": {
+    "en": "Which three observed combinations of growth stage and harvested fraction have the largest numbers of distinct residue measurements?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?growthStage ?harvestedFraction\n       (COUNT(DISTINCT ?residueMeasurement) AS ?measurementCount)\nWHERE {\n  ?residueMeasurement rdf:type iueso:ResidueMeasurement ;\n                      iueso:hasGrowthStage ?growthStage ;\n                      iueso:hasHarvestedFraction ?harvestedFraction .\n  ?growthStage rdf:type iueso:GrowthStage .\n  ?harvestedFraction rdf:type iueso:HarvestedFraction .\n}\nGROUP BY ?growthStage ?harvestedFraction\nORDER BY DESC(?measurementCount)\nLIMIT 3"
+  },
+  {
+   "id": "v2_102",
+   "texts": {
+    "en": "What cover crops are used in treatments that are neither irrigated nor organically managed, have no tile drainage, and are represented in both greenhouse-gas flux and nutrient-efficiency measurements?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT DISTINCT ?coverCrop\nWHERE {\n  ?ghgMeasurement a sockg:GHGFlux ;\n                  sockg:usesTreatment ?treatment .\n  ?nutrientMeasurement a sockg:NutrientEfficiency ;\n                       sockg:usesTreatment ?treatment .\n  ?treatment a sockg:Treatment ;\n             sockg:usesCoverCrop ?coverCrop .\n  ?coverCrop a sockg:CoverCrop .\n\n  FILTER EXISTS {\n    ?treatment sockg:irrigation false ;\n               sockg:organicManagement false ;\n               sockg:tileDrainage false .\n  }\n}"
+  },
+  {
+   "id": "v2_103",
+   "texts": {
+    "en": "For each experimental unit at GRACEnet, which amendment or amendments began most recently, what pesticide-placement method did each use, and what was the latest start date?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX resource: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?experimentalUnit ?amendment ?placement ?placementMethod ?latestStartDate\nWHERE {\n  {\n    SELECT ?experimentalUnit (MAX(?candidateStartDate) AS ?latestStartDate)\n    WHERE {\n      ?experimentalUnit a sockg:ExperimentalUnit ;\n                        kwg:sfWithin resource:Location.PAHAW ;\n                        sockg:unitHasAmendment ?candidateAmendment .\n      ?candidateAmendment a sockg:Amendment ;\n                          sockg:startDate ?candidateStartDate .\n    }\n    GROUP BY ?experimentalUnit\n  }\n\n  ?experimentalUnit sockg:unitHasAmendment ?amendment .\n  ?amendment a sockg:Amendment ;\n             sockg:startDate ?latestStartDate ;\n             sockg:withPesticidePlacement ?placement .\n  ?placement a sockg:PesticidePlacement ;\n             rdfs:label ?placementMethod .\n}\nORDER BY ?experimentalUnit ?placementMethod"
+  },
+  {
+   "id": "v2_104",
+   "texts": {
+    "en": "Which ten experimental units with both biological and chemical soil samples and recorded tillage management have the latest end dates, and where are they located, what are those dates, and what tillage management is recorded for them?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT DISTINCT ?unit ?location ?endDate ?tillageManagement\nWHERE {\n  {\n    SELECT ?unit (MAX(?candidateEndDate) AS ?endDate)\n    WHERE {\n      ?unit a sockg:ExperimentalUnit ;\n            sockg:endDate ?candidateEndDate ;\n            sockg:unitHasTillageManagement ?candidateTillageManagement .\n      ?candidateTillageManagement a sockg:TillageManagement .\n\n      ?biologicalSample a sockg:SoilBiologicalSample ;\n                        sockg:fromUnit ?unit .\n      ?chemicalSample a sockg:SoilChemicalSample ;\n                      sockg:fromUnit ?unit .\n    }\n    GROUP BY ?unit\n    ORDER BY DESC(?endDate) ?unit\n    LIMIT 10\n  }\n\n  ?unit kwg:sfWithin ?location ;\n        sockg:unitHasTillageManagement ?tillageManagement .\n  ?tillageManagement a sockg:TillageManagement .\n}\nORDER BY DESC(?endDate) ?unit ?tillageManagement"
+  },
+  {
+   "id": "v2_105",
+   "texts": {
+    "en": "Which combinations of amendment placement and pesticide application method were recorded for atrazine (CAS No. 1912-24-9), and how many distinct amendment records used each combination? Order the results by amendment placement and then by pesticide application method."
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX contaminoso: <http://w3id.org/coso/v1/contaminoso#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?amendmentPlacement ?pesticideApplicationMethod ?amendmentCount\nWHERE {\n  {\n    SELECT ?placement ?pesticidePlacement\n           (COUNT(DISTINCT ?amendment) AS ?amendmentCount)\n    WHERE {\n      ?amendment a sockg:Amendment ;\n                 sockg:hasPesticideActiveIngredient ?ingredient ;\n                 sockg:withPlacement ?placement ;\n                 sockg:withPesticidePlacement ?pesticidePlacement .\n      ?ingredient a sockg:ActiveIngredient ;\n                  contaminoso:casNumber \"1912-24-9\" .\n    }\n    GROUP BY ?placement ?pesticidePlacement\n  }\n  ?placement rdfs:label ?amendmentPlacement .\n  ?pesticidePlacement rdfs:label ?pesticideApplicationMethod .\n}\nORDER BY ?amendmentPlacement ?pesticideApplicationMethod"
+  },
+  {
+   "id": "v2_107",
+   "texts": {
+    "en": "Which five amendment start dates are associated with the largest numbers of distinct soil biological samples among experimental units that have recorded tillage management, and how many distinct samples are associated with each date? Rank them by descending sample count, breaking ties by ascending amendment start date."
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?amendmentStartDate\n       (COUNT(DISTINCT ?soilBiologicalSample) AS ?sampleCount)\nWHERE {\n  ?soilBiologicalSample a sockg:SoilBiologicalSample ;\n                        sockg:fromUnit ?experimentalUnit .\n  ?experimentalUnit a sockg:ExperimentalUnit ;\n                    sockg:unitHasTillageManagement ?tillageManagement ;\n                    sockg:unitHasAmendment ?amendment .\n  ?tillageManagement a sockg:TillageManagement .\n  ?amendment a sockg:Amendment ;\n             sockg:startDate ?amendmentStartDate .\n}\nGROUP BY ?amendmentStartDate\nORDER BY DESC(?sampleCount) ?amendmentStartDate\nLIMIT 5"
+  },
+  {
+   "id": "v2_108",
+   "texts": {
+    "en": "Which of REAP and GRACEnet is associated with the most distinct sites, and what are the earliest and latest recorded end dates for that program's locations?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT ?locationName\n       (COUNT(DISTINCT ?site) AS ?siteCount)\n       (MIN(?endDate) AS ?earliestEndDate)\n       (MAX(?endDate) AS ?latestEndDate)\nWHERE {\n  ?site rdf:type sockg:Site ;\n        kwg:sfWithin ?location .\n  ?location rdf:type sockg:Location ;\n            rdfs:label ?locationName .\n  FILTER(STR(?locationName) IN (\"REAP\", \"GRACEnet\"))\n  OPTIONAL { ?location sockg:endDate ?endDate . }\n}\nGROUP BY ?locationName\nORDER BY DESC(?siteCount) ?locationName\nLIMIT 1"
+  },
+  {
+   "id": "v2_109",
+   "texts": {
+    "en": "Which three calendar years had the most distinct planting records associated with irrigated, non-organic NUONET treatments used in greenhouse gas flux measurements, and for each year, how many records were there and what were the earliest and latest planting dates?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX resource: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT ?plantingYear\n       (COUNT(DISTINCT ?planting) AS ?plantingRecordCount)\n       (MIN(?plantingDate) AS ?earliestPlantingDate)\n       (MAX(?plantingDate) AS ?latestPlantingDate)\nWHERE {\n  ?flux a sockg:GHGFlux ;\n        sockg:usesTreatment ?treatment .\n  ?treatment a sockg:Treatment ;\n             sockg:fromProject resource:Project.NUONET ;\n             sockg:irrigation true ;\n             sockg:organicManagement false ;\n             sockg:treatmentHasPlantingManagement ?planting .\n  ?planting a sockg:PlantingManagement ;\n            sockg:startDate ?plantingDate .\n  BIND(YEAR(?plantingDate) AS ?plantingYear)\n}\nGROUP BY ?plantingYear\nORDER BY DESC(?plantingRecordCount)\nLIMIT 3"
+  },
+  {
+   "id": "v2_111",
+   "texts": {
+    "en": "Which greenhouse gas flux measurements use treatments with a medium grazing rate, and what are those treatments and the start dates of their associated planting management activities, considering only activities that began on or after August 3, 2004?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX sockginst: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?ghgFlux ?treatment ?plantingStartDate\nWHERE {\n  ?ghgFlux a sockg:GHGFlux ;\n      sockg:usesTreatment ?treatment .\n  ?treatment a sockg:Treatment ;\n      sockg:hasGrazingRate sockginst:GrazingRate.MEDIUM ;\n      sockg:treatmentHasPlantingManagement ?plantingManagement .\n  ?plantingManagement a sockg:PlantingManagement ;\n      sockg:startDate ?plantingStartDate .\n  FILTER(?plantingStartDate >= \"2004-08-03\"^^xsd:date)\n}"
+  },
+  {
+   "id": "v2_114",
+   "texts": {
+    "en": "Among grazing-plant measurements associated with treatments from the GRACEnet project for which irrigation, organic management, and tile drainage were all disabled, which growth stage had the highest number of distinct measurements, and what was that number?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX sockgi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?growthStageLabel\n       (COUNT(DISTINCT ?measurement) AS ?measurementCount)\nWHERE {\n  ?measurement rdf:type sockg:GrazingPlants ;\n               sockg:hasGrowthStage ?growthStage ;\n               sockg:usesTreatment ?treatment .\n  ?growthStage rdf:type sockg:GrowthStage ;\n               rdfs:label ?growthStageLabel .\n  ?treatment rdf:type sockg:Treatment ;\n             sockg:fromProject sockgi:Project.GRACENET ;\n             sockg:irrigation ?irrigation ;\n             sockg:organicManagement ?organicManagement ;\n             sockg:tileDrainage ?tileDrainage .\n  FILTER(\n    ?irrigation = false &&\n    ?organicManagement = false &&\n    ?tileDrainage = false\n  )\n}\nGROUP BY ?growthStage ?growthStageLabel\nORDER BY DESC(?measurementCount)\nLIMIT 1"
+  },
+  {
+   "id": "v2_116",
+   "texts": {
+    "en": "Which growth stages are associated with both grazing plants and residue measurements originating from experimental units with a recorded end date?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT DISTINCT ?growthStage\nWHERE {\n  ?growthStage a sockg:GrowthStage .\n  ?grazingPlant a sockg:GrazingPlants ;\n                sockg:hasGrowthStage ?growthStage .\n\n  FILTER EXISTS {\n    ?residueMeasurement a sockg:ResidueMeasurement ;\n                        sockg:hasGrowthStage ?growthStage ;\n                        sockg:fromUnit ?experimentalUnit .\n    ?experimentalUnit a sockg:ExperimentalUnit ;\n                      sockg:endDate ?endDate .\n  }\n}\nORDER BY ?growthStage"
+  },
+  {
+   "id": "v2_120",
+   "texts": {
+    "en": "Among GRACEnet sites, what is the latest recorded end date, and which country is that site in?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT DISTINCT ?endDate ?country ?countryName\nWHERE {\n  ?site a sockg:Location ;\n        rdfs:label ?siteLabel ;\n        sockg:endDate ?endDate ;\n        kwg:sfWithin ?country .\n  FILTER(STR(?siteLabel) = \"GRACEnet\")\n\n  ?country a kwg:AdministrativeRegion_0 ;\n           rdfs:label ?countryName .\n}\nORDER BY DESC(?endDate)\nLIMIT 1"
+  },
+  {
+   "id": "v2_71",
+   "texts": {
+    "en": "For each treatment, how many distinct experimental units at INWLWQFS had B364 row plantings on May 24, 2009, and what proportion of all distinct experimental units matching those planting conditions did that treatment represent? Order the treatments by decreasing experimental-unit count and, for ties, by ascending treatment identifier."
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT ?treatment ?experimentalUnitCount\n       (xsd:decimal(?experimentalUnitCount) / xsd:decimal(?totalExperimentalUnitCount) AS ?proportionOfMatchingUnits)\nWHERE {\n  {\n    SELECT ?treatment\n           (COUNT(DISTINCT ?experimentalUnit) AS ?experimentalUnitCount)\n    WHERE {\n      ?experimentalUnit a iueso:ExperimentalUnit ;\n          skguelo:sfWithin iuesoi:Location.INWLWQFS ;\n          iueso:unitHasPlantingManagement ?plantingManagement .\n      ?treatment a iueso:Treatment ;\n          iueso:treatmentHasPlantingManagement ?plantingManagement .\n      ?plantingManagement a iueso:PlantingManagement ;\n          iueso:hasCultivar iuesoi:Cultivar.1 ;\n          iueso:usesPlantingMethod iuesoi:PlantingMethod.5 ;\n          iueso:startDate \"2009-05-24\"^^xsd:date .\n    }\n    GROUP BY ?treatment\n  }\n  {\n    SELECT (COUNT(DISTINCT ?allExperimentalUnit) AS ?totalExperimentalUnitCount)\n    WHERE {\n      ?allExperimentalUnit a iueso:ExperimentalUnit ;\n          skguelo:sfWithin iuesoi:Location.INWLWQFS ;\n          iueso:unitHasPlantingManagement ?allPlantingManagement .\n      ?allTreatment a iueso:Treatment ;\n          iueso:treatmentHasPlantingManagement ?allPlantingManagement .\n      ?allPlantingManagement a iueso:PlantingManagement ;\n          iueso:hasCultivar iuesoi:Cultivar.1 ;\n          iueso:usesPlantingMethod iuesoi:PlantingMethod.5 ;\n          iueso:startDate \"2009-05-24\"^^xsd:date .\n    }\n  }\n}\nORDER BY DESC(?experimentalUnitCount) ?treatment"
+  },
+  {
+   "id": "v2_76",
+   "texts": {
+    "en": "Which organically managed, non-irrigated, non-tile-drained treatments use the Integrated fertilizer amendment, which tillage management practices are associated with each treatment, and how many distinct tillage management practices are associated with each one?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\n\nSELECT DISTINCT ?treatment ?tillageManagement ?tillageManagementCount\nWHERE {\n  {\n    SELECT ?treatment\n           (COUNT(DISTINCT ?countedTillageManagement) AS ?tillageManagementCount)\n    WHERE {\n      ?treatment a iueso:Treatment ;\n                 iueso:organicManagement true ;\n                 iueso:irrigation false ;\n                 iueso:tileDrainage false ;\n                 iueso:usesFertilizerAmendment iuesoi:FertilizerAmendment.Integrated ;\n                 iueso:treatmentHasTillageManagement ?countedTillageManagement .\n      iuesoi:FertilizerAmendment.Integrated a iueso:FertilizerAmendment .\n      ?countedTillageManagement a iueso:TillageManagement .\n    }\n    GROUP BY ?treatment\n  }\n\n  ?treatment iueso:treatmentHasTillageManagement ?tillageManagement .\n  ?tillageManagement a iueso:TillageManagement .\n}"
+  },
+  {
+   "id": "v2_87",
+   "texts": {
+    "en": "In the surface-versus-leaching categorization, which category is assigned to the greatest number of distinct water-quality concentration measurements, and how many measurements are assigned to it?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?classification (COUNT(DISTINCT ?concentrationMeasurement) AS ?measurementCount)\nWHERE {\n  ?concentrationMeasurement rdf:type iueso:WaterQualityConcentration ;\n                            iueso:hasSurfaceOrLeaching ?classification .\n}\nGROUP BY ?classification\nORDER BY DESC(?measurementCount)\nLIMIT 1"
+  },
+  {
+   "id": "v2_95",
+   "texts": {
+    "en": "Which three experimental units within the INWLWQFS site that had B364 planted in rows on 24 May 2009 had the most residue measurements, how many did each have, and which measurements came from each unit?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT DISTINCT ?experimentalUnit ?measurementCount ?residueMeasurement\nWHERE {\n  {\n    SELECT ?experimentalUnit\n           (COUNT(DISTINCT ?rankedMeasurement) AS ?measurementCount)\n    WHERE {\n      ?rankedMeasurement rdf:type iueso:ResidueMeasurement ;\n                         iueso:fromUnit ?experimentalUnit .\n      ?experimentalUnit rdf:type iueso:ExperimentalUnit ;\n                        skguelo:sfWithin iuesoi:Location.INWLWQFS ;\n                        iueso:unitHasPlantingManagement ?plantingManagement .\n      ?plantingManagement rdf:type iueso:PlantingManagement ;\n                          iueso:hasCultivar iuesoi:Cultivar.1 ;\n                          iueso:usesPlantingMethod iuesoi:PlantingMethod.5 ;\n                          iueso:startDate \"2009-05-24\"^^xsd:date .\n    }\n    GROUP BY ?experimentalUnit\n    ORDER BY DESC(?measurementCount) ?experimentalUnit\n    LIMIT 3\n  }\n\n  ?residueMeasurement rdf:type iueso:ResidueMeasurement ;\n                      iueso:fromUnit ?experimentalUnit .\n}\nORDER BY DESC(?measurementCount) ?experimentalUnit ?residueMeasurement"
+  },
+  {
+   "id": "v2_98",
+   "texts": {
+    "en": "Among measurements of wind erosion area that share a start-and-stop interval with at least one water-quality concentration measurement, what are the three most common combinations of simulation model and classification as loss or deposition, ranked by the number of distinct wind erosion area measurements in each combination?"
+   },
+   "gold_sparql": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\n\nSELECT ?simulationModel ?classification\n       (COUNT(DISTINCT ?windErosionMeasurement) AS ?measurementCount)\nWHERE {\n  ?windErosionMeasurement rdf:type iueso:WindErosionArea ;\n                          iueso:withStartStopInterval ?interval ;\n                          iueso:usesModel ?simulationModel ;\n                          iueso:hasLossesOrDeposition ?classification .\n  ?interval rdf:type iueso:StartStopInterval .\n  ?waterQualityMeasurement rdf:type iueso:WaterQualityConcentration ;\n                           iueso:withStartStopInterval ?interval .\n  ?simulationModel rdf:type iueso:SimulationModel .\n  ?classification rdf:type iueso:LossesOrDeposition .\n}\nGROUP BY ?simulationModel ?classification\nORDER BY DESC(?measurementCount)\nLIMIT 3"
+  },
+  {
+   "id": "v2_100",
+   "texts": {
+    "en": "Which experimental unit or units at the PAHAW site had the highest number of distinct residue measurements among units with an amendment that used under-soil pesticide placement with a planter, what was that number for each unit, and what web address, if any, is associated with each?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT ?unit ?measurementCount ?unitUrl\nWHERE {\n  {\n    SELECT ?unit (COUNT(DISTINCT ?measurement) AS ?measurementCount)\n    WHERE {\n      ?unit skguelo:sfWithin iuesoi:Site.PAHAW ;\n            iueso:unitHasAmendment ?amendment .\n      ?amendment iueso:withPesticidePlacement iuesoi:PestPlacement.5 .\n      ?measurement iueso:fromUnit ?unit .\n    }\n    GROUP BY ?unit\n  }\n  {\n    SELECT (MAX(?candidateCount) AS ?maxCount)\n    WHERE {\n      {\n        SELECT ?candidateUnit (COUNT(DISTINCT ?candidateMeasurement) AS ?candidateCount)\n        WHERE {\n          ?candidateUnit skguelo:sfWithin iuesoi:Site.PAHAW ;\n                         iueso:unitHasAmendment ?candidateAmendment .\n          ?candidateAmendment iueso:withPesticidePlacement iuesoi:PestPlacement.5 .\n          ?candidateMeasurement iueso:fromUnit ?candidateUnit .\n        }\n        GROUP BY ?candidateUnit\n      }\n    }\n  }\n  FILTER (?measurementCount = ?maxCount)\n  OPTIONAL {\n    ?unit iueso:unitUrl ?unitUrl .\n  }\n}\nORDER BY ?unit"
+  },
+  {
+   "id": "v2_106",
+   "texts": {
+    "en": "At MNMOFS, for each experimental unit and each lower sampling depth recorded for its soil biological samples, how many distinct soil biological samples come from the unit at that depth, how many distinct tillage management records does the unit have, and what is its end date?"
+   },
+   "gold_sparql": "PREFIX qudt: <http://qudt.org/schema/qudt/>\nPREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX sockgi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX geo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT ?experimentalUnit ?lowerDepth ?sampleCount ?tillageManagementCount ?endDate\nWHERE {\n  {\n    SELECT ?experimentalUnit ?lowerDepth\n           (COUNT(DISTINCT ?sample) AS ?sampleCount)\n           (COUNT(DISTINCT ?tillageManagement) AS ?tillageManagementCount)\n    WHERE {\n      ?sample a sockg:SoilBiologicalSample ;\n              sockg:lowerDepth ?depthValue ;\n              sockg:fromUnit ?experimentalUnit .\n      ?depthValue a qudt:QuantityValue ;\n                  qudt:numericValue ?lowerDepth .\n      ?experimentalUnit a sockg:ExperimentalUnit ;\n                        geo:sfWithin sockgi:Location.MNMOFS ;\n                        sockg:unitHasTillageManagement ?tillageManagement .\n      ?tillageManagement a sockg:TillageManagement .\n    }\n    GROUP BY ?experimentalUnit ?lowerDepth\n  }\n  ?experimentalUnit sockg:endDate ?endDate .\n}\nORDER BY ?experimentalUnit ?lowerDepth"
+  },
+  {
+   "id": "v2_83",
+   "texts": {
+    "en": "Of the GRACEnet location connected to Native Rangeland and the REAP location connected to Chokio, which had the later end date, what was that date, and what WKT geometry is recorded for the later-ending location?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX iuesoi: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX geo: <http://www.opengis.net/ont/geosparql#>\nPREFIX posssf: <http://purl.org/spatialai/spatial/spatial-full#>\n\nSELECT ?location ?endDate ?geometryWKT\nWHERE {\n  {\n    SELECT ?location ?endDate\n    WHERE {\n      VALUES (?site ?location) {\n        (iuesoi:Site.NATIVE_RANGELAND iuesoi:Location.CONUNRBS)\n        (iuesoi:Site.CHOKIO iuesoi:Location.MNMOONFM)\n      }\n      ?site posssf:connectedTo ?location .\n      ?location iueso:endDate ?endDate .\n    }\n    ORDER BY DESC(?endDate)\n    LIMIT 1\n  }\n  ?location geo:hasGeometry/geo:asWKT ?geometryWKT .\n}"
+  },
+  {
+   "id": "v2_110",
+   "texts": {
+    "en": "Which experimental units at MTSIFERE have residue measurements, grazing management, and amendments, and what are the grazing-management start and end dates, amendment start dates, and any recorded URLs for each unit?"
+   },
+   "gold_sparql": "PREFIX sockg: <https://idir.uta.edu/sockg-ontology#>\nPREFIX sockg-ind: <https://idir.uta.edu/sockg-ontology/individuals/>\nPREFIX kwg: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\n\nSELECT DISTINCT ?experimentalUnit ?grazingStart ?grazingEnd ?amendmentStart ?unitUrl\nWHERE {\n  ?measurement a sockg:ResidueMeasurement ;\n               sockg:fromUnit ?experimentalUnit .\n  ?experimentalUnit a sockg:ExperimentalUnit ;\n                    kwg:sfWithin sockg-ind:Location.MTSIFERE ;\n                    sockg:unitHasGrazingManagement ?grazingManagement ;\n                    sockg:unitHasAmendment ?amendment .\n  ?grazingManagement a sockg:GrazingManagement ;\n                     sockg:startDate ?grazingStart ;\n                     sockg:endDate ?grazingEnd .\n  ?amendment a sockg:Amendment ;\n             sockg:startDate ?amendmentStart .\n  OPTIONAL {\n    ?experimentalUnit sockg:unitUrl ?unitUrl .\n  }\n}\nORDER BY ?experimentalUnit"
+  },
+  {
+   "id": "v2_39",
+   "texts": {
+    "en": "Which U.S. states contain locations with at least two distinct recorded end dates, and what are the earliest and latest end dates among the locations in each such state?"
+   },
+   "gold_sparql": "PREFIX iueso: <https://idir.uta.edu/sockg-ontology#>\nPREFIX skguelo: <http://stko-kwg.geog.ucsb.edu/lod/ontology/>\nPREFIX skguelr: <http://stko-kwg.geog.ucsb.edu/lod/resource/>\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\n\nSELECT ?state\n       (MIN(?endDate) AS ?earliestEndDate)\n       (MAX(?endDate) AS ?latestEndDate)\nWHERE {\n  skguelr:administrativeRegion.USA skguelo:sfContains ?state .\n  ?state skguelo:sfContains ?location .\n  ?location rdf:type iueso:Location ;\n            iueso:endDate ?endDate .\n}\nGROUP BY ?state\nHAVING (COUNT(DISTINCT ?endDate) >= 2)\nORDER BY ?state"
+  }
+ ]
+}
